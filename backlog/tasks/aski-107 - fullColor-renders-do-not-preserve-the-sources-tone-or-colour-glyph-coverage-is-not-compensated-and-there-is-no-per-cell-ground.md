@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-12T21:48:00Z'
-updated_date: '2026-11-30T04:23:31Z'
+updated_date: '2026-11-30T05:16:32Z'
 labels:
   - correctness
   - rendering
@@ -25,7 +25,7 @@ A fullColor render gives each glyph its cell's source colour and draws it on one
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 A reproducible measurement (script or test) reports light kept and mean cell error against the source for a fullColor render, on at least one high-key and one low-key corpus image
-- [ ] #2 Decide and record the approach: coverage-compensated glyph colour on a flat ground, an optional per-cell ground colour (two colours per cell, as terminals do with foreground and background), or both
+- [x] #2 Decide and record the approach: coverage-compensated glyph colour on a flat ground, an optional per-cell ground colour (two colours per cell, as terminals do with foreground and background), or both
 - [ ] #3 With the chosen option enabled, rendered cell averages match the source within a tolerance frozen before the decisive measurement, without glyphs vanishing into their ground
 - [ ] #4 The per-cell colours are available to consumers that draw the grid themselves (grid output or manifest), not only in the PNG renderer
 - [ ] #5 Default output is unchanged unless the decision record says otherwise
@@ -41,4 +41,6 @@ Audit 2026-11-24: correction to the note above: ASKI-57 covers only the blocks s
 2026-11-24: the perceptual reopen of ASKI-30's tone result is filed as ASKI-113.
 
 2026-11-30 AC#1 measurement: `aski lab color fullcolor-baseline`; protocol and results in docs/Research/2026-11-30-aski107-fullcolor-tone-baseline.md and docs/Research/Results/2026-11-30-aski107-fullcolor-baseline/. Default fullColor at 132 columns, 1760 px: corpus high-key portraits on #000000 keep 18.7% and 16.4% of light (mean channel error 109 and 85 of 255); low-key images keep 6.9% and 12.4%; on #FFFFFF the high-key images reach 148.7% and 266.5%. 18/18 instrument validation rows pass, including four known-wrong cases. These are different photographs from the task's, so the task's 17/13% figures are neither confirmed nor contradicted. Research input for AC#2 (literature leg, 2026-11-30; proposals, not a decision): recommend one solver covering both options: a per-cell two-colour least-squares pair in linear light (d = Cov(alpha,s)/Var(alpha), B = m - k*d, F = m + (1-k)*d, which preserves the cell mean exactly), with a flat-ground mode that pins B. Glyph-colour compensation on one flat ground cannot meet AC#3 on high-key images because a glyph of coverage k only spans a window k wide (no cell reached k = 0.20 in the baseline). Proposed contrast floor OKLab delta-L >= 0.10 between glyph and ground; the value is an inference, no source sets a legibility floor for character art. Owner decisions for AC#2: the approach, and whether the mean or the floor gives way in highlight cells where both cannot hold.
+
+2026-11-30 AC#2 decision (owner delegated the choice to the lead): both options, implemented as one solver. Per cell, solve a glyph colour F and a ground colour B in linear light from the rendered coverage alpha of the picked glyph (d = Cov(alpha,s)/Var(alpha), B = m - k*d, F = m + (1-k)*d), which preserves the cell mean exactly; the flat-ground mode is the same solver with B pinned, for consumers that cannot paint grounds. A glyph-to-ground contrast floor applies, moving F and B apart along the mean-preserving line and clipping at the gamut. Where the floor and the exact mean cannot both hold (bright glyph in a highlight cell, dark glyph in a dark cell), the floor is kept and the mean drifts, because AC#3 forbids glyphs vanishing into their ground. Glyph stays brighter than ground (ASKI-60 killed a global polarity flip). The floor value and the AC#3 tolerances are frozen before the decisive measurement; the research leg's proposals (OKLab delta-L >= 0.10; light kept within 0.97..1.03; mean channel error <= 4/255; mean delta-E <= 0.02, p95 <= 0.05) are the starting point and are inference, not sourced values. Default output stays unchanged (AC#5): the solver is opt-in. Measure with aski lab color fullcolor-baseline.
 <!-- SECTION:NOTES:END -->

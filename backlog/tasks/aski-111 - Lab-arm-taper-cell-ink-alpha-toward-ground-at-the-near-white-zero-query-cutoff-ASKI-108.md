@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-24T20:45:57Z'
-updated_date: '2026-11-30T04:23:30Z'
+updated_date: '2026-11-30T05:16:32Z'
 labels:
   - research
   - matcher
@@ -42,4 +42,6 @@ The note fixed the control as bc0e31f's canonical preset. PR #30 retired that pr
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-30 run 1 (batch/2026-11-29): control replay addendum added to the ASKI-108 note (portrait byte-identical; the two diagram fixtures differ in 5 and 4 cells on macOS 27.2.1 / Swift 6.4.2, recorded as the AC#2 deviation). Arm is lab-only: `aski lab color near-white-taper` and `near-white-taper-packet`, plus the read-only @_spi(AskiResearch) `ASCIIConverter.cellQueryMaximumSampleWeights` (remove with the arm on KILL). Pre-result checks pass: NearWhiteTaperArmTests 10/10, NearWhiteGroundContractTests 3/3, zero invariant violations on the portrait and all 21 held-out fixtures. A blinded review packet was generated outside the repository with its key saved separately before any review. AC#4 (blinded review) and AC#5 (verdict) remain; the reviewer has not been named.
+
+2026-11-30 owner decision: PARKED. The blinded review (AC#4) will not be sat for now, so no verdict (AC#5) is recorded and no treatment result has been read. The lab arm and its research SPI stay lab-only while parked. The review packet and its key are kept outside the repository on the owner's machine; the key must stay unopened until a review is sat. If conversion code changes materially before then, regenerate the packet from the then-current commit.
 <!-- SECTION:NOTES:END -->

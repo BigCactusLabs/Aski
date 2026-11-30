@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-01T21:42:00Z'
-updated_date: '2026-11-30T03:49:33Z'
+updated_date: '2026-11-30T05:16:32Z'
 labels:
   - research
   - arbiter
@@ -101,6 +101,8 @@ Audit 2026-11-24 (owner decision): ASKI-62 stops depending on the private archiv
 2026-11-30: AC#6 and AC#7 done (batch/2026-11-29). The addendum in docs/Research/2026-09-04-aski62-arbiter-v2-validation.md names public commit 11d3f401c7cb97c8c45f29a140e92b733d90bcf0 and was committed before generation; release-build stimuli were generated at that commit with the registered parameters and their SHA-256 hashes are in docs/Research/Results/2026-11-30-aski62-arbiter-v2-refreeze/ (per-file triplet hashes withheld, one digest instead). A second generation matched 206 of 207 files; manifest.json differs only in its recorded output path. The bundle is kept outside the repository on the owner's machine. Family counts were not checked because they exist only in key.json.
 
 2026-11-30 owner decision: PARKED. The owner will not run the sitting for a while, so AC#4 and AC#8 are not started and no VLM call was made. The owner also said the judge pin can be unfixed; as recorded here that means the VLM judge may be changed when the task resumes, and under AC#8 a changed judge is a new judge config that must pass its own section 5.1 gate. Confirm the new judge with the owner before collecting. If conversion code changes materially before the sitting, check whether this freeze is still the one to sit.
+
+2026-11-30 owner confirmation: "unfix" means un-pinning the VLM judge, as recorded above. The re-freeze commits stay.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

@@ -3,10 +3,10 @@ id: ASKI-115
 title: >-
   Same ImageIO-backed input renders differently once about 256 Core Image reads
   are alive in a process
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-25T19:02:28Z'
-updated_date: '2026-11-30T04:35:46Z'
+updated_date: '2026-11-30T05:16:32Z'
 labels:
   - rendering
   - determinism
@@ -50,4 +50,12 @@ Fix options (ASKI-112 r2 report): materialize caller images into an owned bitmap
 2026-11-30 (repair round 1, brief r3): review of f85a7ec found three defects, each reproduced before the fix. (1) A mask attached with masking(_:) or copy(maskingColorComponents:) was lost because the copy holds only the data-provider color samples (probe alpha sum 424,436 -> 1,387,200; maskedImageIOBackgroundKeepsTransparency failed at f85a7ec). (2) Content headroom was lost: a CGImage(headroom: 2.4) bitmap came back 0, and gain-map JPEG/HEIC decoded with kCGImageSourceDecodeToHDR came back 4.93 instead of 2.4, which changed a headroom tone map by 608 and 12,256 bytes. (3) Every image was copied, including bitmaps that never had the defect. Fix: OwnedBitmapImage.materialize now copies only images ImageIO created (utType non-nil), builds the copy with CGImage(headroom:) when the plain initializer would change headroom or the tone-map flag, and returns the original when the copy's alpha-only Core Graphics coverage differs from the original's (an attached mask; CGImage exposes no mask getter). Discriminator evidence: utType is non-nil for CGImageSourceCreateImageAtIndex images (JPEG, PNG, TIFF, EXR, HEIC, gain-map HDR decodes) and stays through masking(_:), copy(maskingColorComponents:) and copy(colorSpace:); it is nil for bitmap-context, data-provider, thumbnail, cropped and CGImage(headroom:) images. Under 300 live same-type reads, only images with utType switched: JPEG (64x85 and 975x1280), copy(colorSpace:) of a JPEG, gain-map JPEG SDR and HDR decodes, and HEIC at 975x1280 (not at 64x85). Masked JPEGs, a 975x1280 crop of a JPEG, PNG/TIFF at 64x85 and all non-ImageIO images did not switch. The regression test now also requires each render to equal the render of an owned canonical-decode bitmap, records the positive control as a warning when the switch is absent, and compares active pixel bytes row by row. New tests cover masked backgrounds, a tagged headroom bitmap, gain-map JPEG and HEIC HDR decodes, and pass-through of non-ImageIO images. Approved goldens unchanged. AC4 re-measured because the JPEG path now adds a coverage draw (debug build, before -> after, same session): corpus 18.0 -> 14.4 ms, 167 -> 182 MB; 12 MP 21.9 -> 33.0 ms, 272 -> 442 MB; 12 MP background plus fallback 24.3 -> 51.5 ms, 291 -> 580 MB.
 
 2026-11-30 lead: AC#3 checked. Moved goldens are the four the owner approved (docc-mask-ground-before/after snapshots and the two DocC PNGs), listed and explained in CHANGELOG; they did not move again in repair round 1 (beb2b54). No FrozenRenderReference golden moved, so no census was needed. Repair round 1 closed the cross-model review findings: only ImageIO-created images (non-nil utType) are copied, content headroom is preserved, and an image whose attached mask the copy would drop is passed through unchanged.
+
+2026-11-30: merged in PR #37 (4dcb731). Owner accepted the 12 MP memory and time cost for now.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+An ImageIO-created caller image (non-nil utType) used as an .original or .blurred background or an .originalImage mask fallback is copied into a bitmap Aski owns before Core Image reads it, keeping layout and content headroom; images whose attached mask the copy would drop, and all non-ImageIO images, pass through unchanged. Four approved mask-ground goldens were re-recorded. Merged in PR #37 (4dcb731). Accepted cost (owner, 2026-11-30, for now): a 12 MP JPEG background costs about 11 ms and 170 MB more at peak on a debug build.
+<!-- SECTION:FINAL_SUMMARY:END -->
