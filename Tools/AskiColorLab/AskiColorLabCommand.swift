@@ -45,6 +45,7 @@ public struct AskiColorLabCommand: ParsableCommand {
             ConventionAblationSubcommand.self,
             PolarityGateSubcommand.self,
             TargetWidthGateSubcommand.self,
+            FullColorBaselineSubcommand.self,
             ArbiterSubcommand.self,
         ]
     )
@@ -1078,6 +1079,32 @@ public struct TargetWidthGateSubcommand: ParsableCommand {
             atomically: true,
             encoding: .utf8
         )
+    }
+}
+
+public struct FullColorBaselineSubcommand: ParsableCommand {
+    public static let configuration = CommandConfiguration(
+        commandName: FullColorBaseline.commandName,
+        abstract: "ASKI-107: measure light kept, cell colour error and glyph-ground contrast of fullColor renders."
+    )
+
+    @Option(
+        name: .customLong("corpus-root"),
+        help: "Corpus directory whose <corpus>/assets images are ranked for selection."
+    )
+    public var corpusRoot: String = "docs/Research/Corpus"
+
+    @OptionGroup public var provenance: ProvenanceOptions
+
+    public init() {}
+
+    public func run() throws {
+        let passed = try FullColorBaseline.run(
+            corpusRoot: corpusRoot,
+            outputDirectory: provenance.outputDirectory,
+            gitSHA: GitSHA.resolve(override: provenance.gitShaOverride)
+        )
+        guard passed else { throw ExitCode(LabExitCode.failure.rawValue) }
     }
 }
 
