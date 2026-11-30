@@ -14,7 +14,7 @@ next_action: "AC#1 costing is recorded. The owner decision of 2026-11-24 stands:
 
 # ASKI-78 AC#1 - ShapeData drift selection census and per-OS raster cost
 
-**Task:** ASKI-78, AC#1 only. **Executed:** 2026-11-30 (UTC). **Base:** `11d3f40c`.
+**Task:** ASKI-78, AC#1 only. **Executed:** 2026-11-30 (UTC). **Base:** `11d3f40`.
 This note is a costing readout. It records no decision and no mechanism; the
 [2026-11-24 owner decision](2026-11-24-aski78-rasterizer-options.md#owner-decision-2026-11-24)
 stands, and ShapeData regeneration stays blocked. No `.bin` file is written or committed.
@@ -35,7 +35,7 @@ and 27.0.1 on a different host; this is the first audit recorded on macOS 27.2.1
 
 ## 2. Audit reproduction (read before the census)
 
-`just audit-vectors --output-dir <scratch>` (debug build, the documented recipe) at `11d3f40c`
+`just audit-vectors --output-dir <scratch>` (debug build, the documented recipe) at `11d3f40`
 exits 1 with `Vector drift audit: 10 sets; max delta 0.0451757461; sort permutation changed:
 yes; trigger: FIRED`. Its outputs are retained as [audit-glyph-drift.csv](Results/2026-11-30-aski78-drift-census/audit-glyph-drift.csv),
 `audit-set-summary.csv` and `audit-summary.md` in the same result directory.
@@ -104,7 +104,7 @@ as a pass. Those values are context only here.
 
 ## 4. Maintenance cost of per-OS rasters
 
-Facts from the repository at `11d3f40c`; the recommendation stays the one in the 2026-11-24 note.
+Facts from the repository at `11d3f40`; the recommendation stays the one in the 2026-11-24 note.
 
 - **Files.** Ten ShapeData v3 files in `Sources/Aski/Resources/ShapeData/`, 119,534 bytes in total;
   braille.bin is 73,759 bytes and the nine Core Text sets are 45,775 bytes. `Package.swift`
@@ -233,7 +233,7 @@ those seven sets.
   committed bytes picks the same glyph as `StandardCharacterSet` in every cell of one corpus fixture
   for all ten sets under both recipes; the `--shape-data` default is `committed`.
 - Committed ShapeData was not written: the ten SHA-256 values at the end of the run equal those at
-  `11d3f40c`.
+  `11d3f40`.
 
 ## 7. Reading
 

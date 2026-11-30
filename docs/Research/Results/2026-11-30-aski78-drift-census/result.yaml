@@ -6,9 +6,9 @@ datasets: [docs/Research/Corpus/nasa-steerable-v1, docs/Research/Corpus/nasa-str
 provenance:
   - "Apple M5 Max (Mac17,11), macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64"
   - "Readout pre-registered at a47e5ad before any census run; instrument at 74f4b3b; release build; each run under the shared gate lock with a 4 GB RSS abort (not triggered); all four runs exit 0"
-  - "Audit: just audit-vectors --output-dir <scratch>/audit-debug at 11d3f40c, debug build, exit 1 (TRIGGERED); files copied with an audit- prefix, absolute scratch path redacted in audit-summary.md"
+  - "Audit: just audit-vectors --output-dir <scratch>/audit-debug at 11d3f40, debug build, exit 1 (TRIGGERED); files copied with an audit- prefix, absolute scratch path redacted in audit-summary.md"
   - "ratios.csv derived from the arm P rows of the four census CSVs and the two paired CSVs"
-  - "Committed ShapeData untouched; SHA-256 of all ten .bin files unchanged from 11d3f40c"
+  - "Committed ShapeData untouched; SHA-256 of all ten .bin files unchanged from 11d3f40"
 outputs:
   - audit-glyph-drift.csv
   - audit-set-summary.csv
