@@ -5442,6 +5442,168 @@
                     "lab",
                     "motion"
                   ]
+                },
+                {
+                  "abstract" : "ASKI-4 research: one control or chunked-join GIF encode of the frozen long-GIF workload; writes a JSON peak-memory record.",
+                  "arguments" : [
+                    {
+                      "abstract" : "control (ASCIIGIFEncoder.write over a retained frame array) | chunked.",
+                      "allValues" : [
+                        "control",
+                        "chunked"
+                      ],
+                      "completionKind" : {
+                        "list" : {
+                          "values" : [
+                            "control",
+                            "chunked"
+                          ]
+                        }
+                      },
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "encoder"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "encoder"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "encoder"
+                    },
+                    {
+                      "abstract" : "Frames per in-memory ImageIO chunk (chunked only; 1...4096).",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "chunk-size"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "chunk-size"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "chunk-size"
+                    },
+                    {
+                      "abstract" : "Rendered frames to encode (1...20000).",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "frames"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "frames"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "frames"
+                    },
+                    {
+                      "abstract" : "New JSON record path; must not exist.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "report"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "report"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "report"
+                    },
+                    {
+                      "abstract" : "Abort when phys_footprint exceeds this many bytes.",
+                      "defaultValue" : "4294967296",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "footprint-limit"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "footprint-limit"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "footprint-limit"
+                    },
+                    {
+                      "abstract" : "Show the version.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "version"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "version"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "version"
+                    },
+                    {
+                      "abstract" : "Show help information.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "short",
+                          "name" : "h"
+                        },
+                        {
+                          "kind" : "long",
+                          "name" : "help"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "help"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "help"
+                    }
+                  ],
+                  "commandName" : "gif-chunk-capture",
+                  "shouldDisplay" : true,
+                  "superCommands" : [
+                    "aski",
+                    "lab",
+                    "motion"
+                  ]
                 }
               ],
               "superCommands" : [
@@ -11504,6 +11666,167 @@
                 }
               ],
               "commandName" : "source-tether",
+              "shouldDisplay" : true,
+              "superCommands" : [
+                "lab",
+                "motion"
+              ]
+            },
+            {
+              "abstract" : "ASKI-4 research: one control or chunked-join GIF encode of the frozen long-GIF workload; writes a JSON peak-memory record.",
+              "arguments" : [
+                {
+                  "abstract" : "control (ASCIIGIFEncoder.write over a retained frame array) | chunked.",
+                  "allValues" : [
+                    "control",
+                    "chunked"
+                  ],
+                  "completionKind" : {
+                    "list" : {
+                      "values" : [
+                        "control",
+                        "chunked"
+                      ]
+                    }
+                  },
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "encoder"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "encoder"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "encoder"
+                },
+                {
+                  "abstract" : "Frames per in-memory ImageIO chunk (chunked only; 1...4096).",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "chunk-size"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "chunk-size"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "chunk-size"
+                },
+                {
+                  "abstract" : "Rendered frames to encode (1...20000).",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "frames"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "frames"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "frames"
+                },
+                {
+                  "abstract" : "New JSON record path; must not exist.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "report"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "report"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "report"
+                },
+                {
+                  "abstract" : "Abort when phys_footprint exceeds this many bytes.",
+                  "defaultValue" : "4294967296",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "footprint-limit"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "footprint-limit"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "footprint-limit"
+                },
+                {
+                  "abstract" : "Show the version.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "version"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "version"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "version"
+                },
+                {
+                  "abstract" : "Show help information.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "short",
+                      "name" : "h"
+                    },
+                    {
+                      "kind" : "long",
+                      "name" : "help"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "help"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "help"
+                }
+              ],
+              "commandName" : "gif-chunk-capture",
               "shouldDisplay" : true,
               "superCommands" : [
                 "lab",
@@ -18547,6 +18870,166 @@
           ]
         },
         {
+          "abstract" : "ASKI-4 research: one control or chunked-join GIF encode of the frozen long-GIF workload; writes a JSON peak-memory record.",
+          "arguments" : [
+            {
+              "abstract" : "control (ASCIIGIFEncoder.write over a retained frame array) | chunked.",
+              "allValues" : [
+                "control",
+                "chunked"
+              ],
+              "completionKind" : {
+                "list" : {
+                  "values" : [
+                    "control",
+                    "chunked"
+                  ]
+                }
+              },
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "encoder"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "encoder"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "encoder"
+            },
+            {
+              "abstract" : "Frames per in-memory ImageIO chunk (chunked only; 1...4096).",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "chunk-size"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "chunk-size"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "chunk-size"
+            },
+            {
+              "abstract" : "Rendered frames to encode (1...20000).",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "frames"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "frames"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "frames"
+            },
+            {
+              "abstract" : "New JSON record path; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "report"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "report"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "report"
+            },
+            {
+              "abstract" : "Abort when phys_footprint exceeds this many bytes.",
+              "defaultValue" : "4294967296",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "footprint-limit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "footprint-limit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "footprint-limit"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "gif-chunk-capture",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "motion"
+          ]
+        },
+        {
           "abstract" : "Show subcommand help information.",
           "arguments" : [
             {
@@ -25416,6 +25899,166 @@
             }
           ],
           "commandName" : "source-tether",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "AskiMotionLab"
+          ]
+        },
+        {
+          "abstract" : "ASKI-4 research: one control or chunked-join GIF encode of the frozen long-GIF workload; writes a JSON peak-memory record.",
+          "arguments" : [
+            {
+              "abstract" : "control (ASCIIGIFEncoder.write over a retained frame array) | chunked.",
+              "allValues" : [
+                "control",
+                "chunked"
+              ],
+              "completionKind" : {
+                "list" : {
+                  "values" : [
+                    "control",
+                    "chunked"
+                  ]
+                }
+              },
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "encoder"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "encoder"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "encoder"
+            },
+            {
+              "abstract" : "Frames per in-memory ImageIO chunk (chunked only; 1...4096).",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "chunk-size"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "chunk-size"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "chunk-size"
+            },
+            {
+              "abstract" : "Rendered frames to encode (1...20000).",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "frames"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "frames"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "frames"
+            },
+            {
+              "abstract" : "New JSON record path; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "report"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "report"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "report"
+            },
+            {
+              "abstract" : "Abort when phys_footprint exceeds this many bytes.",
+              "defaultValue" : "4294967296",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "footprint-limit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "footprint-limit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "footprint-limit"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "gif-chunk-capture",
           "shouldDisplay" : true,
           "superCommands" : [
             "AskiMotionLab"

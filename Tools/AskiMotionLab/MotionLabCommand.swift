@@ -23,7 +23,10 @@ public struct MotionLabCommand: ParsableCommand {
         abstract:
             "Deterministic ASCII motion frames, GIF spike, and the ASTSK-41 temporal-prior / ASTSK-45 source-tether gates.",
         version: ToolVersion.current,
-        subcommands: [AnimateSubcommand.self, TemporalPriorSubcommand.self, SourceTetherSubcommand.self],
+        subcommands: [
+            AnimateSubcommand.self, TemporalPriorSubcommand.self, SourceTetherSubcommand.self,
+            GIFChunkCaptureSubcommand.self,
+        ],
         defaultSubcommand: AnimateSubcommand.self
     )
 
