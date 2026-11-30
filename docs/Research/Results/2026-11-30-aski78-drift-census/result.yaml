@@ -1,16 +1,30 @@
 ---
 schema_version: "1"
 date: 2026-11-30
-aski_git_sha: "11d3f401c7cb97c8c45f29a140e92b733d90bcf0"
+aski_git_sha: "74f4b3ba006b94950e05d668d67cbb4d8be8bfd9"
+datasets: [docs/Research/Corpus/nasa-steerable-v1, docs/Research/Corpus/nasa-structure-v1]
 provenance:
   - "Apple M5 Max (Mac17,11), macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64"
+  - "Readout pre-registered at a47e5ad before any census run; instrument at 74f4b3b; release build; each run under the shared gate lock with a 4 GB RSS abort (not triggered); all four runs exit 0"
   - "Audit: just audit-vectors --output-dir <scratch>/audit-debug at 11d3f40c, debug build, exit 1 (TRIGGERED); files copied with an audit- prefix, absolute scratch path redacted in audit-summary.md"
-  - "Committed ShapeData untouched; the audit generates bins in memory only"
+  - "ratios.csv derived from the arm P rows of the four census CSVs and the two paired CSVs"
+  - "Committed ShapeData untouched; SHA-256 of all ten .bin files unchanged from 11d3f40c"
 outputs:
   - audit-glyph-drift.csv
   - audit-set-summary.csv
   - audit-summary.md
-runner: "BuildStandardVectors"
-command: "just audit-vectors --output-dir <scratch>/audit-debug"
-summary: "ASKI-78 AC#1 evidence. The ASKI-51 audit on macOS 27.2.1 reproduces the ASKI-97 macOS 27.0.1 CSVs row for row: 9 of 10 sets drift, largest loaded-channel delta 0.00594 (brightness), retired-block maximum 0.0452, braille byte-identical. Census CSVs follow the pre-registered readout."
+  - control-steer.csv
+  - control-steer.log
+  - control-struct.csv
+  - control-struct.log
+  - treatment-steer.csv
+  - treatment-steer.log
+  - treatment-steer-paired.csv
+  - treatment-struct.csv
+  - treatment-struct.log
+  - treatment-struct-paired.csv
+  - ratios.csv
+runner: "AskiColorLab"
+command: "AskiColorLab selection-ceiling --charset standard,minimal,blocks,dots,lines,diagonal,cross,diamond,mixed,braille --columns 76 --oversample 2 --corpus <corpus> [--shape-data regenerated] --output <file>.csv"
+summary: "ASKI-78 AC#1 costing readout (no verdict). Committed versus in-memory regenerated ShapeData on macOS 27.2.1: frozen-reference blocks R_MAE and R_GMSD 1.0000 on both corpora with 0 and 1 of 7752 cells changed; standard 61 and 98 cells changed, R_MAE 0.9998 and 0.9994; braille identical; five sparse sets render all-blank on both sides. The audit reproduces the ASKI-97 CSVs row for row."
 ---
