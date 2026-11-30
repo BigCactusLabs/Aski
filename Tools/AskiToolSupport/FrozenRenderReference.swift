@@ -25,6 +25,8 @@ package enum FrozenRenderReference {
 
     package struct Palette: ASCIIPalette {
         package let content = PaletteContent.fixed([ink, accent])
+
+        package init() {}
     }
 
     package static var font: ASCIIFont { .courierPrime(size: fontSize) }

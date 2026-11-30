@@ -2623,6 +2623,26 @@
                       "valueName" : "error-diffusion"
                     },
                     {
+                      "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+                      "defaultValue" : "committed",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "shape-data"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "shape-data"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "shape-data"
+                    },
+                    {
                       "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
                       "isOptional" : true,
                       "isRepeating" : false,
@@ -8574,6 +8594,26 @@
                   },
                   "shouldDisplay" : true,
                   "valueName" : "error-diffusion"
+                },
+                {
+                  "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+                  "defaultValue" : "committed",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "shape-data"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "shape-data"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "shape-data"
                 },
                 {
                   "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
@@ -14661,6 +14701,26 @@
               },
               "shouldDisplay" : true,
               "valueName" : "error-diffusion"
+            },
+            {
+              "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+              "defaultValue" : "committed",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "shape-data"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "shape-data"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "shape-data"
             },
             {
               "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
@@ -20831,6 +20891,26 @@
               },
               "shouldDisplay" : true,
               "valueName" : "error-diffusion"
+            },
+            {
+              "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+              "defaultValue" : "committed",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "shape-data"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "shape-data"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "shape-data"
             },
             {
               "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",

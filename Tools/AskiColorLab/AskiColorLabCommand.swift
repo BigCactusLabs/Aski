@@ -440,6 +440,12 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
     )
     public var errorDiffusion: String?
     @Option(
+        name: .customLong("shape-data"),
+        help:
+            "ShapeData the converter selects with: committed (default, the shipped Resources/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings."
+    )
+    public var shapeData: String = RegeneratedShapeData.Source.committed.rawValue
+    @Option(
         name: .customLong("output"),
         help:
             "Write the machine-readable arm census to this CSV path. The frozen ASKI-28/30 rule is applied to this file and to nothing else; the stdout table is unaffected."
@@ -454,6 +460,9 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
 
     public func validate() throws {
         try ToolValidation.requireSafeGitSHA(gitShaOverride)
+        guard RegeneratedShapeData.Source(rawValue: shapeData) != nil else {
+            throw ValidationError("--shape-data must be committed or regenerated")
+        }
         // Arm A2 mirrors DotMatrixKernel, which clamps its strength to 0...1.
         if let errorDiffusion,
             try parseFloatList(errorDiffusion, flag: "--error-diffusion").contains(where: { $0 > 1 })
@@ -493,13 +502,25 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
             throw ValidationError("--z-normalized needs a --tone-weight grid to run at")
         }
 
+        let source = RegeneratedShapeData.Source(rawValue: shapeData) ?? .committed
+        let oversamples = try parseIntList(oversample, flag: "--oversample")
         let census = try SelectionCeiling.census(
             columns: columns,
-            oversamples: try parseIntList(oversample, flag: "--oversample"),
+            oversamples: oversamples,
             charsetNames: names, footprint: footprint, stride: stride, corpus: corpus,
             sweeps: sweeps, gitSHA: GitSHA.resolve(override: gitShaOverride),
-            shapeQueryPolarity: shapeQueryPolarityOption.shapeQueryPolarity)
+            shapeQueryPolarity: shapeQueryPolarityOption.shapeQueryPolarity,
+            shapeData: source)
         print(SelectionCeiling.format(census.rows, stride: stride))
+
+        var paired: [RegeneratedShapeData.PairedRow] = []
+        if source == .regenerated {
+            paired = try RegeneratedShapeData.paired(
+                columns: columns, oversamples: oversamples, charsetNames: names, corpus: corpus,
+                gitSHA: GitSHA.resolve(override: gitShaOverride),
+                shapeQueryPolarity: shapeQueryPolarityOption.shapeQueryPolarity)
+            print(RegeneratedShapeData.formatPaired(paired))
+        }
 
         if let output {
             let url = URL(fileURLWithPath: output)
@@ -507,6 +528,12 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try (SelectionCeiling.csv(census.armRows) + "\n")
                 .write(to: url, atomically: true, encoding: .utf8)
+            if source == .regenerated {
+                let stem = url.deletingPathExtension().lastPathComponent
+                let pairedURL = url.deletingLastPathComponent().appending(path: "\(stem)-paired.csv")
+                try (RegeneratedShapeData.pairedCSV(paired) + "\n")
+                    .write(to: pairedURL, atomically: true, encoding: .utf8)
+            }
         }
     }
 }
