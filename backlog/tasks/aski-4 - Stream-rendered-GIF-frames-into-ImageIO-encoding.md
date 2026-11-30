@@ -4,7 +4,7 @@ title: Stream rendered GIF frames into ImageIO encoding
 status: To Do
 assignee: []
 created_date: '2026-08-18T18:01:00Z'
-updated_date: '2026-11-30T05:16:32Z'
+updated_date: '2026-11-30T05:47:08Z'
 labels:
   - performance
   - video
@@ -64,4 +64,6 @@ Audit 2026-11-24 (owner-approved): unchecked AC#2, #3, #5 and #6 and returned th
 2026-11-30 research leg (proposals, not a decision): next arm should be chunked in-memory ImageIO destinations (CGImageDestinationCreateWithData, K frames each, finalize and release) joined at byte level into one library-written GIF89a file, with later chunks' palettes written as local colour tables. No new dependency. Three unrelated macOS projects shipped this design in 2026 and report flat memory. The lazy/mmap/purgeable provider arm is not recommended: external evidence and this project's RSS slope both place the per-frame cost inside CGImageDestinationFinalize. Fallback: an own dependency-free Swift GIF89a writer; gifski and libimagequant are ruled out by licence for an Apache-2.0 library. Proposed AC#2 split: byte-identical output when frame count <= K, and a pre-registered decoded-colour tolerance when it exceeds K, since per-chunk palettes differ. Check first: ImageIO's exact GIF byte layout (global or local table, disposal, extra extensions), by dumping a 3-frame and a 2-chunk ImageIO GIF. All external measurements are macOS; iOS is unmeasured. Stream output to a FileHandle and keep per-chunk encoding in memory so only the library-written file sits in the staging directory.
 
 2026-11-30 owner go-ahead: start the chunked in-memory ImageIO destination arm with a byte-level join, as proposed in the research leg above.
+
+2026-11-30 arm 1 (chunked in-memory ImageIO destinations with a byte-level join): INCONCLUSIVE, research stage, measured with a substituted ru_maxrss instrument that does not satisfy AC#4 as frozen. Live source bitmaps stayed at K+1 or fewer. RSS growth from 240 to 1,200 frames was within the 16,777,216-byte limit at K = 4, 8 and 16 (5.6 to 11.2 MB; control grew 1.23 GB) and failed at K = 1. The registered colour rule failed at every memory-passing K, only on transparent-background frames with 1 to 5 opaque pixels. Files were 37 to 530 times larger than the production encoder's on the identical-frame workload, because each chunk starts with a full-canvas frame. Note: docs/Research/2026-11-30-aski4-chunked-gif-join.md. The candidate is lab-only (Tools/AskiMotionLab/ChunkedGIFWriter.swift, aski lab motion gif-chunk-capture); production is unchanged and no AC is checked. Owed before any promotion: a re-registered colour rule, a file-size answer, confirmation on the frozen package-benchmark peakMemoryResident workload, AC#6, and an iOS measurement.
 <!-- SECTION:NOTES:END -->
