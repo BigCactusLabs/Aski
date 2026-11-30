@@ -2,9 +2,11 @@
 title: "ASKI-107 — fullColor tone and colour baseline"
 slug: 2026-11-30-aski107-fullcolor-tone-baseline
 date: 2026-11-30
-status: active
+status: complete
 subsystem: [color-science]
-summary: "Protocol and instrument for ASKI-107 AC#1: how much of the source's light, colour and glyph-ground contrast a default fullColor render keeps, measured from the PNG against the source on the same cell grid, on two high-key and two low-key corpus images over black and white grounds. Baseline only; no approach is judged."
+summary: "Baseline for ASKI-107 AC#1. A default fullColor render at 132 columns and 1760 px keeps 16 to 19 percent of the light of two high-key corpus portraits on #000000 (mean channel error 85 and 109 of 255) and 7 to 12 percent of two low-key images; on #FFFFFF the high-key images reach 149 and 267 percent. The instrument passed all 18 recorded validation rows, including four known-wrong cases. No approach is judged."
+next_action: "Owner decision on ASKI-107 AC#2 (approach); this instrument is the measurement for it."
+results: [docs/Research/Results/2026-11-30-aski107-fullcolor-baseline]
 related_specs: [Sources/Aski/Aski.docc/Rendering.md]
 runners: [AskiColorLab]
 ---
@@ -172,4 +174,56 @@ on the committed instrument.
 
 ## Results
 
-To be filled from the capture on the committed instrument.
+Captured at `b0e4ab57d24b713649bab017c6ea8ab8f10b3e28` (the commit that added
+this protocol and the instrument, clean tree) on one Apple M5 Max, macOS 27.2.1,
+Xcode 27.2, Swift 6.4.2. Files, hashes and provenance are in the
+[results directory](Results/2026-11-30-aski107-fullcolor-baseline/README.md).
+All 18 validation rows passed. A second run of the same binary on the
+development tree gave byte-identical `selection.csv` and `validation.csv`, and
+a `summary.csv` identical except for the git SHA column.
+
+Selection: 24 eligible images of 39 files (2 repeated bytes, 9 single-channel,
+4 line-art). High-key: `james-lovell-portrait` (mean linear luminance 0.633)
+and `mark-lee-portrait` (0.343). Low-key: `multicolor-aurora` (0.0082) and
+`earthrise-artemis` (0.0058).
+
+All cells:
+
+| Image | Ground | Light kept | Channel error (0-255) | Mean ΔE | p95 ΔE | Mean k | Median ΔL | p05 ΔL | Median WCAG | Share WCAG < 1.5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| james-lovell-portrait | #000000 | 18.7% | 109.0 | 0.362 | 0.413 | 0.172 | 0.791 | 0.394 | 12.19 | 0.011 |
+| james-lovell-portrait | #FFFFFF | 148.7% | 49.1 | 0.156 | 0.495 | 0.172 | 0.069 | 0.011 | 1.22 | 0.650 |
+| mark-lee-portrait | #000000 | 16.4% | 85.2 | 0.305 | 0.381 | 0.137 | 0.625 | 0.261 | 6.66 | 0.073 |
+| mark-lee-portrait | #FFFFFF | 266.5% | 101.1 | 0.331 | 0.825 | 0.137 | 0.195 | 0.084 | 1.83 | 0.219 |
+| multicolor-aurora | #000000 | 6.9% | 14.6 | 0.144 | 0.189 | 0.017 | 0.226 | 0.179 | 1.25 | 0.828 |
+| multicolor-aurora | #FFFFFF | 12020% | 236.6 | 0.825 | 0.903 | 0.017 | 0.431 | 0.275 | 4.50 | 0.000 |
+| earthrise-artemis | #000000 | 12.4% | 5.2 | 0.104 | 0.125 | 0.003 | 0.455 | 0.207 | 3.11 | 0.189 |
+| earthrise-artemis | #FFFFFF | 17221% | 248.6 | 0.890 | 0.924 | 0.003 | 0.273 | 0.110 | 2.42 | 0.098 |
+
+Contrast columns count only cells with both glyph and ground pixels (10,273,
+9,244, 1,351 and 254 cells respectively). Light kept is a ratio of sums, so on
+the two low-key images, whose mean source luminance is below 0.01, a white
+ground gives ratios in the hundreds.
+
+Band facts read from `summary.csv`:
+
+- No cell in any image reaches mean coverage 0.20 with the standard charset;
+  the `k_0.20_0.30` and `k_ge0.30` bands are empty everywhere.
+- On #000000, light kept in the `k_0.10_0.20` band is 0.157 to 0.187 for the
+  three images that have such cells, against a band mean coverage of 0.142 to 0.176.
+- On #000000, source cells brighter than 220 of 255 keep 0.192 to 0.196 of
+  their light, with a mean channel error of 119 to 125.
+- On #FFFFFF, the same bright source cells keep 1.11 to 1.24 of their light
+  with a channel error of 12 to 23, and every one of their cells has glyph-ground
+  ΔL below 0.10 and WCAG below 1.5.
+- On #000000, source cells darker than 30 of 255 have a median WCAG ratio of
+  1.15 to 1.21 where they have glyph pixels.
+
+Against the task's figures: the high-key portraits on #000000 (16.4 and 18.7
+percent, errors 85 and 109) are the same quantities as the task's 17 and 13
+percent with errors 75 and 52, on different photographs. This run neither
+confirms nor contradicts those two values.
+
+No file under `Sources/Aski` changed and no golden moved except the
+command-surface golden, re-recorded for the new subcommand. The generated
+research index was not regenerated in this change.

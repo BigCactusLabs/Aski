@@ -1,0 +1,21 @@
+---
+schema_version: "1"
+date: 2026-11-30
+aski_git_sha: b0e4ab57d24b713649bab017c6ea8ab8f10b3e28
+command: "xcrun swift run -c release aski lab color fullcolor-baseline --output-dir <new-dir>"
+runner: AskiColorLab
+provenance:
+  - "Protocol and instrument committed at b0e4ab5 before the recorded capture; clean tree"
+  - "Apple M5 Max, macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64"
+  - "Capture exit 0; 18 of 18 validation rows pass; 4 images x 2 grounds"
+  - "A development-tree run of the same binary gave identical selection and validation CSVs and a summary CSV identical except for the git SHA column"
+outputs:
+  - README.md
+  - selection.csv
+  - validation.csv
+  - summary.csv
+  - run.json
+  - capture.log
+  - SHA256SUMS
+summary: "Default fullColor at 132 columns and 1760 px keeps 16.4 and 18.7 percent of the light of two high-key corpus portraits on #000000 and 6.9 and 12.4 percent of two low-key images; on #FFFFFF the high-key images reach 148.7 and 266.5 percent. Baseline only."
+---

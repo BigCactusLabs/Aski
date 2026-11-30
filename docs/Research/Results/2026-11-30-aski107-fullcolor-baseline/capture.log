@@ -1,0 +1,28 @@
+Building for production...
+Build complete! (29.19 sec)
+validation PASS synthetic-two-colour max cell mean error (linear) observed 0.000000
+validation PASS synthetic-two-colour max coverage error observed 0.000000
+validation PASS synthetic-two-colour max glyph-ground delta L error observed 0.000000
+validation PASS synthetic-two-colour light kept minus closed form observed 0.000000
+validation PASS known-wrong-darkened-render light kept ratio to undarkened observed 0.500000
+validation PASS known-wrong-darkened-render mean channel error increase observed 20.970929
+validation PASS known-wrong-grid-mismatch refused observed 1.000000
+validation PASS known-wrong-height refused observed 1.000000
+validation PASS real-white-on-black-equals-mask max linear pixel difference observed 0.000000
+validation PASS real-white-on-black-equals-mask light kept minus mean coverage observed 0.000000
+validation PASS real-white-on-black-equals-mask mean coverage observed 0.195189
+validation PASS real-white-on-white light kept observed 1.000000
+validation PASS real-white-on-white mean channel error 0-255 observed 0.000000
+validation PASS real-white-on-white mean OKLab delta E observed 0.000000
+validation PASS real-stripes-registration space cells observed 1216
+validation PASS real-stripes-registration mean coverage of space cells observed 0.000019
+validation PASS real-stripes-registration mean coverage of glyph cells observed 0.185574
+validation PASS known-wrong-half-cell-shift mean coverage of space cells observed 0.021282
+earthrise-artemis black: light kept 0.123694, channel error 5.248692, mean dE 0.104358
+earthrise-artemis white: light kept 172.208584, channel error 248.641021, mean dE 0.889689
+james-lovell-portrait black: light kept 0.187003, channel error 109.024801, mean dE 0.362310
+james-lovell-portrait white: light kept 1.487331, channel error 49.058219, mean dE 0.156050
+mark-lee-portrait black: light kept 0.163721, channel error 85.248778, mean dE 0.305440
+mark-lee-portrait white: light kept 2.665065, channel error 101.107579, mean dE 0.330913
+multicolor-aurora black: light kept 0.069334, channel error 14.586573, mean dE 0.144046
+multicolor-aurora white: light kept 120.202345, channel error 236.594799, mean dE 0.824637
