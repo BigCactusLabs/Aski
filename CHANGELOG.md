@@ -147,23 +147,29 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ### Fixed
 
 - **An ImageIO-backed background renders the same whatever the process holds (ASKI-115).**
-  Core Image read a lazily decoded ImageIO image (a JPEG from
+  Core Image read a lazily decoded ImageIO image (a JPEG, or a HEIC at photo size, from
   `CGImageSourceCreateImageAtIndex`) through its own decode until about 256 such reads
   were alive in one process, then through a different decode, so the same photo used as
   an `.original` or `.blurred` background or an `.originalImage` mask fallback changed
   across the whole image mid-session (up to 22 levels on a 288×336 render). Aski now
-  copies each such caller image into a bitmap it owns before Core Image reads it. The
-  canonical decode is the one Core Graphics exposes through the image's data provider,
-  which the converter also reads, so background and glyph colors now come from the same
-  pixels. The copy keeps the image's pixel format (color space, bits per component,
-  float components, alpha). Output changes for JPEG and other ImageIO-decoded
+  copies such an image into a bitmap it owns before Core Image reads it. Only images
+  ImageIO created (non-nil `utType`) are copied; bitmap-context, data-provider, thumbnail
+  and cropped images keep the direct Core Image read and render as before. The canonical
+  decode is the one Core Graphics exposes through the image's data provider, which the
+  converter also reads, so background and glyph colors now come from the same pixels.
+  The copy keeps the image's pixel format (color space, bits per component, float
+  components, alpha) and its content headroom, so an HDR decode such as a gain-map JPEG
+  read with `kCGImageSourceDecodeToHDR` keeps its headroom. An ImageIO image with an
+  attached mask (`masking(_:)`, `copy(maskingColorComponents:)`) is not copied, because
+  the copy would drop the mask. Output changes for JPEG and other ImageIO-decoded
   backgrounds and fallbacks: the `docc-mask-ground-before` and `docc-mask-ground-after`
   goldens and the DocC `mask-ground-before.png` and `mask-ground-after.png` images were
-  re-recorded (69,583 and 49,865 of 96,768 pixels differ, at most 21 levels).
-  Bitmap-backed inputs render as before. The copy costs a decode per source per render;
-  render time on a 975×1280 and a 12 MP JPEG did not change measurably, and peak
-  footprint rose by 14 MB and 123 MB. An image used as both background and mask
-  fallback is copied twice (12 MP: 244 MB more at peak).
+  re-recorded (69,583 and 49,865 of 96,768 pixels differ, at most 21 levels). The copy and
+  a one-byte-per-pixel coverage check cost a draw per source per render: on a debug build,
+  a render with a 975×1280 JPEG background took 14 ms against 18 ms before (within run-to-run
+  noise) with 15 MB more peak footprint, and a 12 MP JPEG went from 22 to 33 ms and 272 to 442 MB at peak. An image
+  used as both background and mask fallback is copied twice (12 MP: 24 to 52 ms, 291 to
+  580 MB at peak).
 
 - **Rendering in a loop no longer accumulates memory until the loop ends.** The image
   render paths created autoreleased Core Text, Core Graphics and Core Image temporaries

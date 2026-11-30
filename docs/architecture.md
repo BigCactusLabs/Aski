@@ -161,10 +161,12 @@ canvas; text preserves supplied row lengths. Missing positions retain the
 canvas during mask composition rather than receiving fallback or ground paint.
 [Renderers](../Sources/Aski/Renderers/) produce plain text, attributed text, and
 CoreGraphics images. [Effects](../Sources/Aski/Effects/) builds the Core Image
-composition and effect graph. A caller image used as an `.original` or `.blurred`
-background or an `.originalImage` mask fallback is first copied into a bitmap Aski
-owns, holding the decode Core Graphics exposes, so the background and the converter
-read the same pixels whatever else the process holds (ASKI-115).
+composition and effect graph. An ImageIO-created caller image (non-nil `utType`) used
+as an `.original` or `.blurred` background or an `.originalImage` mask fallback is
+first copied into a bitmap Aski owns, holding the decode Core Graphics exposes with the
+image's layout and headroom, so the background and the converter read the same pixels
+whatever else the process holds (ASKI-115). Other images, and ImageIO images with an
+attached mask, go to Core Image as they are.
 
 The exact-width image overload renders at four times the requested width, then
 area-averages in linear light. `ASCIIGrid.maxTargetPixelWidth` accounts for the
