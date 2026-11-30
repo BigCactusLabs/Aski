@@ -92,6 +92,7 @@ Auto-generated index of top-level declarations in `Sources/Aski/`, grouped by di
 - `LightingApplicator.swift` — struct LightingApplicator
 - `MetalSupport.swift` — enum MetalSupport
 - `MetallibEffectKernel.swift` — struct MetallibEffectKernel
+- `OwnedBitmapImage.swift` — enum OwnedBitmapImage
 - `SharedCIContext.swift` — struct SharedCIContext
 - `StockCIEffectKernel.swift` — extension CIVector, struct StockCIEffectKernel, let stockCIEffectsLog
 - `WorkingColorSpace.swift` — enum WorkingColorSpace

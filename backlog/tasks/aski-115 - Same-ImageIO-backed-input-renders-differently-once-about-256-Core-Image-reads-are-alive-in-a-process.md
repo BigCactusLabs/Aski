@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-25T19:02:28Z'
-updated_date: '2026-11-25T19:18:55Z'
+updated_date: '2026-11-30T03:47:51Z'
 labels:
   - rendering
   - determinism
@@ -32,10 +32,10 @@ Fix options (ASKI-112 r2 report): materialize caller images into an owned bitmap
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A regression test (autoreleasepool per iteration, footprint guard) renders one ImageIO-backed JPEG source before and after holding at least 256 live Core Image reads and requires identical bytes
-- [ ] #2 Every entry point that hands caller-supplied CGImages to CIImage(cgImage:) gives the same output for an ImageIO-backed input regardless of process state, and the canonical decode is chosen and documented (recommended: the decode Core Graphics and the converter already read, so the background and glyph colours come from the same pixels)
+- [x] #1 A regression test (autoreleasepool per iteration, footprint guard) renders one ImageIO-backed JPEG source before and after holding at least 256 live Core Image reads and requires identical bytes
+- [x] #2 Every entry point that hands caller-supplied CGImages to CIImage(cgImage:) gives the same output for an ImageIO-backed input regardless of process state, and the canonical decode is chosen and documented (recommended: the decode Core Graphics and the converter already read, so the background and glyph colours come from the same pixels)
 - [ ] #3 Moved goldens are listed, re-recorded only with owner approval and explained in CHANGELOG; the frozen-reference no-harm census runs if any FrozenRenderReference golden moves
-- [ ] #4 Per-render time and peak memory are measured on the 975x1280 corpus JPEG and on a 12 MP JPEG and recorded with the decision; no benchmark threshold is loosened
+- [x] #4 Per-render time and peak memory are measured on the 975x1280 corpus JPEG and on a 12 MP JPEG and recorded with the decision; no benchmark threshold is loosened
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -44,4 +44,6 @@ Fix options (ASKI-112 r2 report): materialize caller images into an owned bitmap
 2026-11-25: the owner chose the production fix (materialize caller-supplied images into an owned bitmap before Core Image) over a test-only decode, and approved re-recording the goldens it moves: MaskSnapshotTests docc-mask-ground-before and docc-mask-ground-after and the DocC images mask-ground-before.png and mask-ground-after.png. Any other golden that moves needs a fresh ruling, and a FrozenRenderReference golden also needs the no-harm census.
 
 2026-11-25 progress (paused at the owner's request): implementation started on branch fix/aski-115-imageio-decode, based on the batch branch. Lead ruling: materialize inside BackgroundResolver.resolve, which covers both the composition background and the mask fallback without touching files that open PR #36 changes. A render that uses one image for both decodes it twice; AC4 measures that on a 12 MP input, and sharing one bitmap per render is a possible follow-up once PR #36 merges. The red regression test was drafted but not compiled or committed; no source change yet. No AC checked. Probe limit from the other session's PR #36 work: concurrent renders above about 150 per process can stall in Apple's attributed-string code (cause unconfirmed), so keep bursts at or below 150 and keep a timer-polled footprint abort.
+
+2026-11-30: fix implemented on branch fix/aski-115-imageio-decode. BackgroundResolver.resolve now passes each caller image through a new internal helper, OwnedBitmapImage.materialize (Sources/Aski/Effects/Internal/OwnedBitmapImage.swift), before CIImage(cgImage:). The helper copies the bytes the image's data provider exposes into a CGImage Aski owns, with the image's own width, height, bits per component and pixel, row bytes, color space, bitmap info, decode array, interpolation and intent. Canonical decode: the one Core Graphics exposes through the data provider (for an ImageIO image, its default decode), which the converter also reads. Entry points covered: Background.original and .blurred (BackgroundResolver), and MaskFallback.originalImage for ASCII and tile grids (MaskFallbackImageFactory calls the same resolve). The other CIImage(cgImage:) sites take Aski-owned bitmaps (CellRasterBuilder, ImageRenderer mask blend, StockCIEffectKernel noise, CoverageImageBuilder coverage) or AVFoundation frames already rendered through a CIContext (ASCIIVideoDecoder reorient); no public API takes a caller CIImage. Regression test: Tests/AskiTests/ImageIODecodeStabilityTests.swift renders a generated 64x85 JPEG through the four paths before and after holding 300 live Core Image reads; without the fix 2,454 to 5,448 of 16,384 bytes changed per path, with it none; about 0.3 s and under 200 MB footprint. A second test checks that a 16-bit Display P3 PNG and a 32-bit float extended-range TIFF keep their layout and bytes. AC4 (M5 Max, 120 columns, Courier Prime 8, 576x682 output, .original fill background, warm median of 5 renders, lifetime peak footprint; before -> after): 975x1280 corpus JPEG 12.6 -> 12.0 ms, 166 -> 180 MB; 12 MP (3072x4032) JPEG 18.3 -> 17.3 ms, 272 -> 395 MB; 12 MP as background and mask fallback 22.2 -> 21.7 ms, 291 -> 535 MB (decoded twice, the known cost; sharing one copy per render is a follow-up). Peak did not grow between 2 and 12 renders. Moved goldens (re-recorded under the 2026-11-25 approval): MaskSnapshotTests docc-mask-ground-before (69,583 of 96,768 pixels, max 21) and docc-mask-ground-after (49,865 pixels, max 20), and the identical DocC images mask-ground-before.png and mask-ground-after.png. No other snapshot or FrozenRenderReference golden moved.
 <!-- SECTION:NOTES:END -->

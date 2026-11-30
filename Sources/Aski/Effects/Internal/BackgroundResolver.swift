@@ -17,9 +17,9 @@ internal struct BackgroundResolver: Sendable {
         case .solid(let color):
             return CIImage(color: CIColor(cgColor: color)).cropped(to: outputExtent)
         case .original(let image, let sizing):
-            return apply(sizing, to: CIImage(cgImage: image), outputExtent: outputExtent)
+            return apply(sizing, to: CIImage(cgImage: OwnedBitmapImage.materialize(image)), outputExtent: outputExtent)
         case .blurred(let image, let radius, let opacity, let sizing):
-            let sized = apply(sizing, to: CIImage(cgImage: image), outputExtent: outputExtent)
+            let sized = apply(sizing, to: CIImage(cgImage: OwnedBitmapImage.materialize(image)), outputExtent: outputExtent)
             let blurred = sized.flatMap { applyBlur($0, radius: radius, extent: outputExtent) }
             return blurred.flatMap { applyOpacity($0, opacity: opacity) }
         }
