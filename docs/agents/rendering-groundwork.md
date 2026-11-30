@@ -30,6 +30,7 @@ cut that case by 78%, but two all-miss changing-seed dust cases regressed 4.2%
 and 2.8% against a 2% guard. The
 [result packet](../../Scripts/research/aski95-2026-11-25/README.md) retains the
 rule, rejected patch, evidence and the instrument flaws a follow-up must fix.
+ASKI-116 (To Do) is that follow-up.
 
 ## Delivered and still required
 
@@ -125,6 +126,10 @@ ground; preserve it in any optimization.
 
 ## ASKI-95: prove reachability, then consider render-local reuse
 
+This section is the groundwork written before the study; the
+[2026-11-25 study](../../Scripts/research/aski95-2026-11-25/README.md) has since
+run and rejected its cache candidate (status above).
+
 `FallbackNoiseGroundworkTests` forces
 `DeviceCapability.reducedQuality(.metallibUnsupported)` through the actual
 `MetallibEffectKernel` fallback dispatch and compares its pixels with the stock
@@ -164,7 +169,7 @@ CPU-generated raster in this code. No cache is introduced by this groundwork.
 ## Native verification and measurement
 
 The commands below are useful for regression checks and instrument discovery.
-ASKI-91 and ASKI-94 have completed the decisions above. A replay uses the recorded
+ASKI-91, ASKI-94 and ASKI-95 have completed the decisions above. A replay uses the recorded
 study revisions; any new optimization starts from a newly frozen control and rule.
 
 On the recorded Mac, use the normal single build before focused checks, then the
