@@ -1,0 +1,328 @@
+=== opaque-distinct: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=409
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=6 raw=21f9040504000600
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@174 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=6 raw=21f904050a000600
+@182 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=95
+@290 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=6 raw=21f9040532000600
+@298 IMAGE[2] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@408 TRAILER
+decoded frame 0: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== opaque-distinct: chunk A = frames 0-1
+header GIF87a bytes=291
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=5 raw=21f9040504000500
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@174 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=5 raw=21f904050a000500
+@182 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=95
+@290 TRAILER
+=== opaque-distinct: chunk B = frame 2
+header GIF87a bytes=175
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=4 raw=21f9040932000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@174 TRAILER
+=== opaque-static: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=1747
+LSD w=48 h=24 packed=0xf7 gct=true colorRes=7 sort=0 gctEntries=256 bgIndex=0 aspect=0
+@781 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@800 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=255 raw=21f904050400ff00
+@808 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=868
+@1692 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=255 raw=21f904050a00ff00
+@1700 IMAGE[1] left=24 top=12 w=2 h=2 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=1 lzwBytes=6
+@1719 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=255 raw=21f904053200ff00
+@1727 IMAGE[2] left=24 top=12 w=2 h=2 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=1 lzwBytes=6
+@1746 TRAILER
+decoded frame 0: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== opaque-static: chunk A = frames 0-1
+header GIF87a bytes=1720
+LSD w=48 h=24 packed=0xf7 gct=true colorRes=7 sort=0 gctEntries=256 bgIndex=0 aspect=0
+@781 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@800 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=255 raw=21f904050400ff00
+@808 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=868
+@1692 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=255 raw=21f904050a00ff00
+@1700 IMAGE[1] left=24 top=12 w=2 h=2 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=1 lzwBytes=6
+@1719 TRAILER
+=== opaque-static: chunk B = frame 2
+header GIF87a bytes=1693
+LSD w=48 h=24 packed=0xf7 gct=true colorRes=7 sort=0 gctEntries=256 bgIndex=0 aspect=0
+@781 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@800 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=255 raw=21f904093200ff00
+@808 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=868
+@1692 TRAILER
+=== opaque-subregion: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=186
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=6 raw=21f9040504000600
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=50
+@127 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=6 raw=21f904050a000600
+@135 IMAGE[1] left=10 top=5 w=10 h=7 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=8
+@156 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=6 raw=21f9040532000600
+@164 IMAGE[2] left=10 top=5 w=10 h=7 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=8
+@185 TRAILER
+decoded frame 0: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== opaque-subregion: chunk A = frames 0-1
+header GIF87a bytes=157
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=5 raw=21f9040504000500
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=50
+@127 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=5 raw=21f904050a000500
+@135 IMAGE[1] left=10 top=5 w=10 h=7 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=8
+@156 TRAILER
+=== opaque-subregion: chunk B = frame 2
+header GIF87a bytes=128
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=4 raw=21f9040932000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=50
+@127 TRAILER
+=== alpha-mixed: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=438
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=5 raw=21f9040904000500
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=102
+@179 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=5 raw=21f904090a000500
+@187 IMAGE[1] left=4 top=0 w=44 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=108
+@308 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=5 raw=21f9040932000500
+@316 IMAGE[2] left=0 top=0 w=44 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=108
+@437 TRAILER
+decoded frame 0: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== alpha-mixed: chunk A = frames 0-1
+header GIF87a bytes=309
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=4 raw=21f9040904000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=102
+@179 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@187 IMAGE[1] left=4 top=0 w=44 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=108
+@308 TRAILER
+=== alpha-mixed: chunk B = frame 2
+header GIF87a bytes=166
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=3 raw=21f9040932000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=100
+@165 TRAILER
+=== alpha-halftone: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=265
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=6 raw=21f9040904000600
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=65
+@142 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=6 raw=21f904090a000600
+@150 IMAGE[1] left=0 top=8 w=48 h=16 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=40
+@203 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=6 raw=21f9040932000600
+@211 IMAGE[2] left=0 top=8 w=48 h=16 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=40
+@264 TRAILER
+decoded frame 0: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== alpha-halftone: chunk A = frames 0-1
+header GIF87a bytes=204
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=5 raw=21f9040904000500
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=65
+@142 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=5 raw=21f904090a000500
+@150 IMAGE[1] left=0 top=8 w=48 h=16 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=40
+@203 TRAILER
+=== alpha-halftone: chunk B = frame 2
+header GIF87a bytes=143
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=4 raw=21f9040932000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=65
+@142 TRAILER
+=== many-colors: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=3398
+LSD w=48 h=24 packed=0xf7 gct=true colorRes=7 sort=0 gctEntries=256 bgIndex=0 aspect=0
+@781 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@800 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=255 raw=21f904050400ff00
+@808 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=835
+@1659 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=255 raw=21f904050a00ff00
+@1667 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=842
+@2525 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=255 raw=21f904053200ff00
+@2533 IMAGE[2] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=848
+@3397 TRAILER
+decoded frame 0: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== many-colors: chunk A = frames 0-1
+header GIF87a bytes=2564
+LSD w=48 h=24 packed=0xf7 gct=true colorRes=7 sort=0 gctEntries=256 bgIndex=0 aspect=0
+@781 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@800 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=255 raw=21f904050400ff00
+@808 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=857
+@1681 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=255 raw=21f904050a00ff00
+@1689 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=858
+@2563 TRAILER
+=== many-colors: chunk B = frame 2
+header GIF87a bytes=1785
+LSD w=48 h=24 packed=0xf7 gct=true colorRes=7 sort=0 gctEntries=256 bgIndex=0 aspect=0
+@781 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@800 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=255 raw=21f904093200ff00
+@808 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=8 subBlocks=4 lzwBytes=960
+@1784 TRAILER
+=== opaque-then-alpha: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=211
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=4 raw=21f9040904000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@111 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@119 IMAGE[1] left=24 top=0 w=24 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=23
+@155 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=4 raw=21f9040932000400
+@163 IMAGE[2] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@210 TRAILER
+decoded frame 0: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== opaque-then-alpha: chunk A = frames 0-1
+header GIF87a bytes=156
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=4 raw=21f9040904000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@111 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@119 IMAGE[1] left=24 top=0 w=24 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=23
+@155 TRAILER
+=== opaque-then-alpha: chunk B = frame 2
+header GIF87a bytes=98
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=3 raw=21f9040932000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=32
+@97 TRAILER
+=== alpha-then-opaque: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=250
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=4 raw=21f9040904000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=73
+@150 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@158 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@205 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=4 raw=21f9040932000400
+@213 IMAGE[2] left=0 top=0 w=24 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=23
+@249 TRAILER
+decoded frame 0: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== alpha-then-opaque: chunk A = frames 0-1
+header GIF87a bytes=206
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=4 raw=21f9040904000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=73
+@150 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@158 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@205 TRAILER
+=== alpha-then-opaque: chunk B = frame 2
+header GIF87a bytes=137
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=3 raw=21f9040932000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=71
+@136 TRAILER
+=== alpha-island: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=161
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=3 raw=21f9040904000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=43
+@108 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=3 raw=21f904090a000300
+@116 IMAGE[1] left=12 top=6 w=6 h=6 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=5
+@134 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=3 raw=21f9040932000300
+@142 IMAGE[2] left=20 top=6 w=6 h=6 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=5
+@160 TRAILER
+decoded frame 0: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== alpha-island: chunk A = frames 0-1
+header GIF87a bytes=135
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=3 raw=21f9040904000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=43
+@108 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=3 raw=21f904090a000300
+@116 IMAGE[1] left=12 top=6 w=6 h=6 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=5
+@134 TRAILER
+=== alpha-island: chunk B = frame 2
+header GIF87a bytes=109
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=3 raw=21f9040932000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=43
+@108 TRAILER
+=== opaque-then-island: 3 frames, one destination (in-memory) — byteIdenticalToURLDestination=true
+header GIF87a bytes=194
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=5 raw=21f9040904000500
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@111 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=5 raw=21f904090a000500
+@119 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@166 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=5 raw=21f9040932000500
+@174 IMAGE[2] left=20 top=6 w=6 h=6 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=6
+@193 TRAILER
+decoded frame 0: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 1: alphaValues=[255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+decoded frame 2: alphaValues=[0, 255] pixelsWhereDecodedAlphaDiffersFromThresholdedSource=0
+=== opaque-then-island: chunk A = frames 0-1
+header GIF87a bytes=167
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=4 transparentIndex=4 raw=21f9040504000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@111 GCE disposal=1 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904050a000400
+@119 IMAGE[1] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=34
+@166 TRAILER
+=== opaque-then-island: chunk B = frame 2
+header GIF87a bytes=109
+LSD w=48 h=24 packed=0x91 gct=true colorRes=1 sort=0 gctEntries=4 bgIndex=0 aspect=0
+@25 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@44 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=50 transparentIndex=3 raw=21f9040932000300
+@52 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=2 subBlocks=1 lzwBytes=43
+@108 TRAILER
+=== loop=0, 1 frame
+header GIF87a bytes=175
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301000000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@174 TRAILER
+=== loop=1, 1 frame
+header GIF87a bytes=156
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@45 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@155 TRAILER
+=== loop=2, 1 frame
+header GIF87a bytes=175
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301010000
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@174 TRAILER
+=== loop=32767, 1 frame
+header GIF87a bytes=175
+LSD w=48 h=24 packed=0xa2 gct=true colorRes=2 sort=0 gctEntries=8 bgIndex=0 aspect=0
+@37 APP id=NETSCAPE2.0 subBlocks=2 dataBytes=14 raw=21ff0b4e45545343415045322e300301fe7f00
+@56 GCE disposal=2 userInput=0 transparentFlag=1 delayCs=10 transparentIndex=4 raw=21f904090a000400
+@64 IMAGE[0] left=0 top=0 w=48 h=24 packed=0x00 lct=false interlace=0 sort=0 lctEntries=0 lzwMinCode=3 subBlocks=1 lzwBytes=97
+@174 TRAILER
+allInMemoryEqualURL=true

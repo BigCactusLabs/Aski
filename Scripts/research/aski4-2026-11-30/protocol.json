@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "task": "ASKI-4",
+  "arm": "chunked in-memory ImageIO destinations joined at byte level (first arm of 2026-11-30)",
+  "status": "frozen-before-capture",
+  "implementation_commit": "7252ad16a7e1e90210f88ab95014a6427efef81a",
+  "stage": "research only; nothing is promoted; production ASCIIGIFEncoder and public API unchanged",
+  "chunk_sizes_K": [
+    1,
+    4,
+    8,
+    16
+  ],
+  "control": "production ASCIIGIFEncoder().write over a retained array of every rendered frame (the 2026-11-13 'retained' workload, with current production code)",
+  "control_must_grow": true,
+  "workload": {
+    "source": "makeGradient(640, 360) exact Benchmarks body, DefaultConverter().convert(columns: 80)",
+    "render": "fresh grid.renderImage(font: .system(size: 10), backgroundColor: opaque black, scale: 1) per frame",
+    "delay_seconds": 0.04,
+    "loop_count": 0,
+    "treatment_append": "each render + append inside its own autoreleasepool (as the 2026-11-13 incremental arm)",
+    "control_append": "frames appended to an array without per-frame pools (as the 2026-11-13 retained arm)"
+  },
+  "ac1_provider_lifetime": {
+    "frozen_requirement": "independent live bitmap evidence must show no linear accumulation (2026-11-13 protocol, unchanged)",
+    "fixture": "frozen 2026-11-13 provider fixture: distinct immutable 640x360 RGBA8 payload per frame, 921,600 bytes, locked release counter",
+    "test": "AskiChunkedGIFProviderLifetimeTests/captureChunkedProviderLifetime",
+    "environment": {
+      "ASKI_GIF_CHUNK_PROVIDER_LIFETIME": "1",
+      "ASKI_GIF_CHUNK_PROVIDER_REPORT": "new absolute JSON path"
+    },
+    "frame_counts": [
+      24,
+      240,
+      1200
+    ],
+    "modes": [
+      "control",
+      "chunked-k1",
+      "chunked-k4",
+      "chunked-k8",
+      "chunked-k16"
+    ],
+    "operational_rule_per_K": "PASS iff final maxLiveCount at 1200 frames == final maxLiveCount at 240 frames, and maxLiveCount <= K + 1 (K buffered plus the held last frame of the previous chunk)",
+    "control_sensitivity": "control maxLiveCount must equal the frame count at 24, 240 and 1200; otherwise the fixture is insensitive and AC#1 is INCONCLUSIVE",
+    "footprint_abort_bytes": 4294967296
+  },
+  "ac4_rss": {
+    "frozen_statistic": "median peak RSS at 1200 frames minus median peak RSS at 240 frames (2026-11-13, unchanged)",
+    "frozen_limit": "max(16,777,216, 16 x observed rendered bytesPerRow x height)",
+    "expected_frame_bytes_note": "the 2026-11-13 capture observed 480 x 240, 1,920 bytes per row = 460,800 bytes, so the limit is 16,777,216; the limit is computed from the observed renderedFrameBytes in these records",
+    "instrument_substitution": {
+      "ruling": "lead ruling 2026-11-30: approved with conditions",
+      "frozen_instrument": "package-benchmark sampled peakMemoryResident from the Benchmarks workload gif-render-encode-{mode}-{count}frames",
+      "substituted_instrument": "getrusage(RUSAGE_SELF).ru_maxrss (bytes on Darwin) at the end of one `aski lab motion gif-chunk-capture` process, release build",
+      "descriptive_only": "sampledPeakFootprintBytes (phys_footprint after every frame), encodeWallSeconds, fileBytes",
+      "conditions": [
+        "control and treatment captured by the same instrument in the same AB/BA pairs",
+        "control must show growth under ru_maxrss (1200 minus 240 median above the limit); otherwise the instrument is invalid and the readout is INCONCLUSIVE",
+        "the readout is a research-stage result under a substituted instrument and does not satisfy AC#4 as frozen; confirmation on the original package-benchmark peakMemoryResident workload is owed before any promotion"
+      ]
+    },
+    "frame_counts": [
+      24,
+      240,
+      1200
+    ],
+    "pairs_per_K_and_count": 5,
+    "pair_order": [
+      "AB",
+      "BA",
+      "AB",
+      "BA",
+      "AB"
+    ],
+    "A": "control",
+    "B": "chunked at K",
+    "execution_order": "frame counts ascending; within a count, K ascending; five pairs per K",
+    "process": "one encode per process, separate process per capture, no warmup, no concurrent native work (whole matrix inside one machine gate-lock hold)",
+    "control_samples_used": "for K, the five control captures from that K's pairs; pooled control medians are descriptive",
+    "footprint_abort_bytes": 4294967296,
+    "invalid_capture": "nonzero exit, footprint abort, or decoded metadata mismatch (frame count, loop 0, every delay 0.04 s, canvas = rendered size); recorded, never retried or replaced"
+  },
+  "ac2": {
+    "byte_identity_when_N_le_K": "AskiChunkedGIFWriterTests/singleChunkIsByteIdenticalToCurrentEncoder: 7 fixtures x K in {1,4,8,16} x N in {1, min(3,K), K} x loop in {0,1,5}; joined bytes == ASCIIGIFEncoder file bytes",
+    "structure_when_N_gt_K": "AskiChunkedGIFWriterTests/multiChunkMatchesCurrentEncoderStructure: N = 2K + 3, loop in {0,1,3}; frame count, loop count, canvas, every unclamped delay, report subFloorDelayCount and minDelay equal the current encoder's; decoded composed alpha of every frame identical to the current encoder's (order follows from per-index equality)",
+    "colour_tolerance": {
+      "readout": "AskiChunkedGIFWriterTests/recordColourReadout with ASKI4_COLOUR_REPORT=<new path>; same fixtures, K and N = 2K + 3 as the structure test",
+      "rule": "for every frame: chunkedMAE <= 1.1 x controlMAE + 0.5, where MAE is the mean absolute 8-bit sRGB channel error of the decoded composed frame against the source frame over pixels with alpha 255 in the source and in both decodes",
+      "basis": "per-chunk palettes change ImageIO's quantization, so equality is impossible; the chunked output may not quantize the source more than 10% worse than the current encoder does, plus half a code value so a near-zero control error does not demand exactness",
+      "disclosure": "this rule was drafted in the test file before any colour number was read. Its first runs (2026-11-30, before this registration) failed for the renderedClear fixture at K = 4, 8 and 16, where frames have 0 to about 30 fully opaque pixels. The rule is registered unchanged; it was then moved from a gate assertion to this opt-in readout so the test gate does not fail on a measurement",
+      "descriptive": "chunkedVsControlMAE and opaquePixelsInAll per frame"
+    }
+  },
+  "failure_cleanup": "AskiChunkedGIFWriterTests: injected finalize failure (chunk 2 mid-stream and in finish), malformed chunk, canvas mismatch, empty input, invalid loop and chunk size; staging directory removed, destination absent or unchanged, later calls throw; staging holds only joined.gif while encoding",
+  "verdict_rule": {
+    "per_K_pass": "AC#1 PASS, AC#4 (substituted) within the limit with a growing control, AC#2 byte identity and structure tests pass, every colour readout row for that K within tolerance, no invalid capture for that K",
+    "PASS_to_next_stage": "at least one K passes; the next stage is the frozen-instrument confirmation (package-benchmark workload), AC#6 bench, and a design review before any production wiring",
+    "KILL": "with a valid (growing) control, the chunked RSS statistic exceeds the limit at every K, or AC#1 fails at every K, or the byte identity or structure/alpha tests fail",
+    "INCONCLUSIVE": "control does not grow under the instrument or the provider fixture; or memory passes for some K but the colour readout fails at every such K; or invalid captures leave no K with five valid pairs at 240 and 1200",
+    "time_and_size": "descriptive only: medians of encodeWallSeconds and fileBytes per K against the control; no speed claim, no benchmark budget",
+    "thresholds_changed_after_capture": false
+  },
+  "not_run_here": [
+    "just bench (AC#6)",
+    "frozen package-benchmark peakMemoryResident workload",
+    "iOS"
+  ]
+}
