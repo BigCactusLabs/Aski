@@ -2,6 +2,9 @@
 """ASKI-4 2026-11-30 readout against protocol.json. Run with python3 -I -B.
 
 usage: readout.py <evidence-dir> <provider.json> <colour.json> <new-output-dir>
+
+<provider.json> is either the full provider-lifetime capture or the compact
+per-run file (raw/provider-lifetime-runs.json in the results directory).
 """
 import csv, json, os, statistics, sys
 
@@ -67,8 +70,11 @@ for K in KS:
 prov = json.load(open(provider_path))
 lifetime = {}
 for run in prov["runs"]:
-    final = run["samples"][-1]
-    pre = next(s for s in run["samples"] if s["stage"] == "preFinalize")
+    if "samples" in run:  # full capture written by the provider-lifetime test
+        final = run["samples"][-1]
+        pre = next(s for s in run["samples"] if s["stage"] == "preFinalize")
+    else:  # committed compact per-run file
+        final, pre = run["finalSample"], run["preFinalizeSample"]
     lifetime.setdefault(run["mode"], {})[str(run["frameCount"])] = dict(
         maxLiveCount=final["maxLiveCount"], maxLiveBytes=final["maxLiveBytes"],
         liveCountPreFinalize=pre["liveCount"], liveBytesPreFinalize=pre["liveBytes"],

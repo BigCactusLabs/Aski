@@ -1,0 +1,21 @@
+{
+  "chunkSize" : 1,
+  "decodedCanvas" : [
+    480,
+    240
+  ],
+  "decodedDelaysAllMatch" : true,
+  "decodedFrameCount" : 24,
+  "decodedLoopCount" : 0,
+  "encodeWallSeconds" : 0.061384208,
+  "encoder" : "chunked",
+  "fileBytes" : 592617,
+  "frames" : 24,
+  "maxRSSBytes" : 24428544,
+  "renderedBytesPerRow" : 1920,
+  "renderedFrameBytes" : 460800,
+  "renderedHeight" : 240,
+  "renderedWidth" : 480,
+  "sampledPeakFootprintBytes" : 10846760,
+  "schemaVersion" : 1
+}

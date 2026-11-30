@@ -2,10 +2,11 @@
 title: "ASKI-4 — chunked in-memory ImageIO GIF destinations joined at byte level"
 slug: 2026-11-30-aski4-chunked-gif-join
 date: 2026-11-30
-status: active
-subsystem: [video]
-summary: "First arm of the 2026-11-30 ASKI-4 go-ahead. Layout probe recorded; decision rule, K sweep and the substituted RSS instrument pre-registered before any memory or timing capture. Results pending."
-next_action: "Run the registered captures and read them out against protocol.json."
+status: complete
+subsystem: [animation]
+summary: "INCONCLUSIVE under the registered rule. Chunked in-memory ImageIO destinations joined at byte level kept live source bitmaps at K + 1 or fewer at 24, 240 and 1,200 frames and, under a substituted ru_maxrss instrument with a control that grew by 1.23 GB, grew 5.6 to 11.2 MB from 240 to 1,200 frames at K = 4, 8 and 16 (limit 16.8 MB); K = 1 grew 28.8 MB and failed. Byte identity for N <= K, structure and alpha tests pass. The registered colour readout failed on a transparent-background rendered fixture at every memory-passing K, on frames with 1 to 5 opaque pixels. Files were 37 to 530 times larger than the production encoder's on the identical-frame workload. Nothing is promoted."
+next_action: "Owner or lead decision: re-register the colour instrument and address file size in a next arm, then confirm memory on the frozen package-benchmark workload before any promotion."
+results: [docs/Research/Results/2026-11-30-aski4-chunked-gif-join]
 related_specs: [Sources/Aski/Aski.docc/Video.md]
 runners: [AskiMotionLab]
 ---
@@ -140,4 +141,131 @@ committed before any memory or timing capture. In short:
 
 ## 3. Results
 
-Pending.
+Pre-registration commit 745caa0 at 2026-11-30T05:33:13Z; the release binary was
+built after it, and the first capture started at 05:34:05Z. All 120 RSS captures
+exited 0, passed their decoded-metadata checks (frame count, loop 0, every delay
+0.04 s, 480 × 240 canvas) and were neither retried nor replaced. The observed
+rendered frame is 480 × 240 at 1,920 bytes per row, 460,800 bytes, so the limit is
+16,777,216 bytes. Raw evidence, the readout and the replay command are in
+[the results directory](Results/2026-11-30-aski4-chunked-gif-join/README.md).
+
+### AC#1: live original bitmaps (frozen provider fixture)
+
+Final `maxLiveCount` over each run:
+
+| Mode | 24 frames | 240 frames | 1,200 frames | Rule |
+| --- | ---: | ---: | ---: | --- |
+| control (production encoder) | 24 | 240 | 1,200 | grows, as required |
+| chunked K = 1 | 2 | 2 | 2 | pass |
+| chunked K = 4 | 5 | 5 | 5 | pass |
+| chunked K = 8 | 9 | 9 | 9 | pass |
+| chunked K = 16 | 16 | 17 | 17 | pass |
+
+Immediately before `finish`, every chunked run had one live provider (921,600
+bytes, the held last frame); the control had all N (1,105,920,000 bytes at 1,200).
+All providers were released after each run. Callbacks cannot see ImageIO's
+internal copies; the RSS readout below is the independent check.
+
+### AC#4 under the substituted instrument (ru_maxrss)
+
+Medians of five captures per cell; growth is the median at 1,200 frames minus the
+median at 240 frames.
+
+| K | Control growth (bytes) | Chunked 240 | Chunked 1,200 | Chunked growth | Rule |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 1,232,961,536 | 30,064,640 | 58,884,096 | 28,819,456 | fail |
+| 4 | 1,233,043,456 | 44,089,344 | 49,692,672 | 5,603,328 | pass |
+| 8 | 1,232,977,920 | 47,513,600 | 58,720,256 | 11,206,656 | pass |
+| 16 | 1,233,059,840 | 50,495,488 | 59,817,984 | 9,322,496 | pass |
+
+The control grew by about 1.23 GB in every K's pairs (median 1,563.7 to 1,563.8 MB
+at 1,200 frames), so the instrument is sensitive. The chunked samples are noisy
+relative to the limit: at 1,200 frames the five K = 8 samples span 47.1 to 56.8
+MiB and the K = 4 samples 47.3 to 52.6 MiB, so the K = 8 and K = 16 margins
+(5.6 and 7.5 MB under the limit) are about one sample spread. Sampled
+`phys_footprint` (descriptive) at 1,200 frames had medians of 13.5 to 25.9 MB for
+chunked K values against 1,551 MB for the control.
+
+Hypothesis, not tested: K = 1's growth may come from the post-encode verification
+reading a 29.6 MB output file, whose mapped pages count as resident, rather than
+from the encoder; its sampled `phys_footprint` stayed at 16.0 MB at 1,200 frames.
+
+### AC#2: byte identity, structure, alpha and colour
+
+`AskiChunkedGIFWriterTests` passes: for N ≤ K the joined file equals the production
+encoder's file byte for byte (7 fixtures × 4 K × up to 3 frame counts × 3 loop
+counts); for N = 2K + 3 the frame count, loop count, canvas, every unclamped delay,
+the report's sub-floor count and minimum delay, and every frame's decoded alpha
+equal the production encoder's. The failure and cleanup tests pass.
+
+Colour readout against the registered per-frame rule:
+
+| K | Rows | Rows outside tolerance |
+| ---: | ---: | ---: |
+| 1 | 35 | 0 |
+| 4 | 77 | 1 |
+| 8 | 133 | 5 |
+| 16 | 245 | 6 |
+
+All 12 failing rows are the `renderedClear` fixture (Aski-rendered glyphs on a
+transparent background). In each, only 1 to 5 pixels are fully opaque in the
+source and both decodes, so one or two pixels decide the frame. The other six
+fixtures, including `manyColors` and the opaque rendered fixture, were within
+tolerance on every row. [colour-readout.csv](Results/2026-11-30-aski4-chunked-gif-join/colour-readout.csv)
+lists every row.
+
+### Time and file size (descriptive)
+
+Medians at 1,200 frames, one encode per process:
+
+| Encoder | Encode wall time (s) | File bytes |
+| --- | ---: | ---: |
+| control | 2.10 to 2.14 | 55,898 |
+| chunked K = 1 | 3.08 | 29,629,233 |
+| chunked K = 4 | 2.57 | 7,602,957 |
+| chunked K = 8 | 2.43 | 3,931,239 |
+| chunked K = 16 | 2.19 | 2,094,228 |
+
+The workload renders the same grid every frame. The production encoder writes
+each repeated frame as a 2 × 2 rectangle; the join must start each chunk with a
+full-canvas frame and a local colour table, so on this workload its files are 37
+(K = 16) to 530 (K = 1) times larger. Animations whose frames change everywhere
+would show a smaller ratio; this run did not measure one. No speed claim is made.
+
+## 4. Verdict
+
+**INCONCLUSIVE** under the registered rule. Memory passed at K = 4, 8 and 16 (AC#1
+and the substituted AC#4 check with a growing control), and K = 1 failed the RSS
+limit. The byte-identity and structure tests passed. But the colour readout failed
+at every memory-passing K, so no K passes every registered condition. The colour
+failures sit on frames where 1 to 5 pixels carry the statistic; that is a weakness
+of the registered colour instrument as much as a finding about the join, and it
+was visible before registration (section 2). Resolving it needs a re-registered
+colour rule, not a reinterpretation of this one.
+
+This is a research-stage result under a substituted instrument. It does not
+satisfy AC#4 as frozen: a confirmation on the original package-benchmark
+`peakMemoryResident` workload is owed before any promotion. No acceptance
+criterion is checked and nothing is wired into production.
+
+## 5. What a next stage needs
+
+- A colour rule registered before reading, for example pooled over all frames of
+  a fixture and including partially transparent source pixels, with a minimum
+  sample size. The current per-frame rule cannot judge near-empty frames.
+- A file-size answer. One untested hypothesis: encode each chunk with the
+  previous chunk's last image as a leading primer frame and drop the primer's
+  blocks when joining, so the chunk's first real frame is ImageIO's diff against
+  identical content. That would need its own layout probe (palettes differ
+  between chunks, so unchanged regions would keep the previous chunk's
+  quantization).
+- The frozen-instrument confirmation. Proposed (not made) Benchmarks/ change:
+  add `gif-render-encode-{control,chunked-k4,chunked-k8,chunked-k16}-{24,240,1200}frames`
+  behind `ASKI_GIF_MEMORY_MATRIX=1`, with the 2026-11-13 metrics and
+  one-iteration configuration. `AskiBenchmarks` depends only on `Aski`, so the
+  writer would first have to move into the library behind
+  `@_spi(AskiResearch)`, or the benchmark target would need a dependency on a
+  tool target (a `Package.swift` change).
+- AC#6: `just check` and `just bench` with unchanged thresholds, after any
+  production wiring. Not run here.
+- iOS: not measured.

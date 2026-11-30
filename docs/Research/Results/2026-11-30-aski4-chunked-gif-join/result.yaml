@@ -1,0 +1,20 @@
+---
+schema_version: "1"
+date: 2026-11-30
+aski_git_sha: 745caa055dec779ed92d2c6b37e0815814e7eddf
+runner: AskiMotionLab
+command: "Scripts/research/aski4-2026-11-30/run-matrix.sh <release-aski-binary> <new-evidence-dir>, then the provider and colour opt-in tests and readout.py (Scripts/research/aski4-2026-11-30/README.md)"
+provenance:
+  - "Protocol frozen at aski_git_sha (2026-11-30T05:33:13Z) before any capture; first capture 05:34:05Z"
+  - "Native macOS 27.2.1, Xcode 27.2, Swift 6.4.2 arm64; release aski binary built after the freeze"
+  - "120 RSS captures in one gate-lock hold, all exit 0 and metadata-valid, none retried"
+  - "AC#4 measured with a substituted ru_maxrss instrument (lead ruling 2026-11-30); not the frozen package-benchmark metric"
+  - "readout.py replay on the committed raw files reproduces summary.json and observations.csv byte for byte"
+outputs:
+  - README.md
+  - observations.csv
+  - summary.json
+  - colour-readout.csv
+  - raw
+summary: "INCONCLUSIVE. Chunked ImageIO join: live source bitmaps bounded at K+1 for K in {1,4,8,16}; ru_maxrss growth 240->1200 frames within 16.8 MB at K=4,8,16 (control +1.23 GB), K=1 fails; registered colour readout fails on a transparent-background rendered fixture at every memory-passing K; files 37-530x larger on the identical-frame workload."
+---
