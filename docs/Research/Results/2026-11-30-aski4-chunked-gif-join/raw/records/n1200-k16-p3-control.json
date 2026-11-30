@@ -1,0 +1,20 @@
+{
+  "decodedCanvas" : [
+    480,
+    240
+  ],
+  "decodedDelaysAllMatch" : true,
+  "decodedFrameCount" : 1200,
+  "decodedLoopCount" : 0,
+  "encodeWallSeconds" : 2.235870125,
+  "encoder" : "control",
+  "fileBytes" : 55898,
+  "frames" : 1200,
+  "maxRSSBytes" : 1563852800,
+  "renderedBytesPerRow" : 1920,
+  "renderedFrameBytes" : 460800,
+  "renderedHeight" : 240,
+  "renderedWidth" : 480,
+  "sampledPeakFootprintBytes" : 1551369920,
+  "schemaVersion" : 1
+}

@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 1,
+  "form": "compact",
+  "source": {
+    "file": "provider-lifetime.json (full capture, not committed)",
+    "sha256": "f3ce8705cdaa3281f4ad34e8262775a0854d2a3ceafe8a81d1cc260532255fa3",
+    "bytes": 1961145,
+    "samples": 7383
+  },
+  "runs": [
+    {
+      "mode": "control",
+      "chunkSize": null,
+      "frameCount": 24,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 29,
+      "maxLiveCount": 24,
+      "maxLiveBytes": 22118400,
+      "preFinalizeSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 22118400,
+        "liveCount": 24,
+        "maxLiveBytes": 22118400,
+        "maxLiveCount": 24,
+        "released": 0,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 22118400,
+        "maxLiveCount": 24,
+        "released": 24,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k1",
+      "chunkSize": 1,
+      "frameCount": 24,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 28,
+      "maxLiveCount": 2,
+      "maxLiveBytes": 1843200,
+      "preFinalizeSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 1843200,
+        "maxLiveCount": 2,
+        "released": 23,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 1843200,
+        "maxLiveCount": 2,
+        "released": 24,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k4",
+      "chunkSize": 4,
+      "frameCount": 24,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 28,
+      "maxLiveCount": 5,
+      "maxLiveBytes": 4608000,
+      "preFinalizeSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 4608000,
+        "maxLiveCount": 5,
+        "released": 23,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 4608000,
+        "maxLiveCount": 5,
+        "released": 24,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k8",
+      "chunkSize": 8,
+      "frameCount": 24,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 28,
+      "maxLiveCount": 9,
+      "maxLiveBytes": 8294400,
+      "preFinalizeSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 8294400,
+        "maxLiveCount": 9,
+        "released": 23,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 8294400,
+        "maxLiveCount": 9,
+        "released": 24,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k16",
+      "chunkSize": 16,
+      "frameCount": 24,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 28,
+      "maxLiveCount": 16,
+      "maxLiveBytes": 14745600,
+      "preFinalizeSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 8294400,
+        "liveCount": 9,
+        "maxLiveBytes": 14745600,
+        "maxLiveCount": 16,
+        "released": 15,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 24,
+        "created": 24,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 14745600,
+        "maxLiveCount": 16,
+        "released": 24,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "control",
+      "chunkSize": null,
+      "frameCount": 240,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 245,
+      "maxLiveCount": 240,
+      "maxLiveBytes": 221184000,
+      "preFinalizeSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 221184000,
+        "liveCount": 240,
+        "maxLiveBytes": 221184000,
+        "maxLiveCount": 240,
+        "released": 0,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 221184000,
+        "maxLiveCount": 240,
+        "released": 240,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k1",
+      "chunkSize": 1,
+      "frameCount": 240,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 244,
+      "maxLiveCount": 2,
+      "maxLiveBytes": 1843200,
+      "preFinalizeSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 1843200,
+        "maxLiveCount": 2,
+        "released": 239,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 1843200,
+        "maxLiveCount": 2,
+        "released": 240,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k4",
+      "chunkSize": 4,
+      "frameCount": 240,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 244,
+      "maxLiveCount": 5,
+      "maxLiveBytes": 4608000,
+      "preFinalizeSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 4608000,
+        "maxLiveCount": 5,
+        "released": 239,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 4608000,
+        "maxLiveCount": 5,
+        "released": 240,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k8",
+      "chunkSize": 8,
+      "frameCount": 240,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 244,
+      "maxLiveCount": 9,
+      "maxLiveBytes": 8294400,
+      "preFinalizeSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 8294400,
+        "maxLiveCount": 9,
+        "released": 239,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 8294400,
+        "maxLiveCount": 9,
+        "released": 240,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k16",
+      "chunkSize": 16,
+      "frameCount": 240,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 244,
+      "maxLiveCount": 17,
+      "maxLiveBytes": 15667200,
+      "preFinalizeSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 15667200,
+        "maxLiveCount": 17,
+        "released": 239,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 240,
+        "created": 240,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 15667200,
+        "maxLiveCount": 17,
+        "released": 240,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "control",
+      "chunkSize": null,
+      "frameCount": 1200,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 1205,
+      "maxLiveCount": 1200,
+      "maxLiveBytes": 1105920000,
+      "preFinalizeSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 1105920000,
+        "liveCount": 1200,
+        "maxLiveBytes": 1105920000,
+        "maxLiveCount": 1200,
+        "released": 0,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 1105920000,
+        "maxLiveCount": 1200,
+        "released": 1200,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k1",
+      "chunkSize": 1,
+      "frameCount": 1200,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 1204,
+      "maxLiveCount": 2,
+      "maxLiveBytes": 1843200,
+      "preFinalizeSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 1843200,
+        "maxLiveCount": 2,
+        "released": 1199,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 1843200,
+        "maxLiveCount": 2,
+        "released": 1200,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k4",
+      "chunkSize": 4,
+      "frameCount": 1200,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 1204,
+      "maxLiveCount": 5,
+      "maxLiveBytes": 4608000,
+      "preFinalizeSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 4608000,
+        "maxLiveCount": 5,
+        "released": 1199,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 4608000,
+        "maxLiveCount": 5,
+        "released": 1200,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k8",
+      "chunkSize": 8,
+      "frameCount": 1200,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 1204,
+      "maxLiveCount": 9,
+      "maxLiveBytes": 8294400,
+      "preFinalizeSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 8294400,
+        "maxLiveCount": 9,
+        "released": 1199,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 8294400,
+        "maxLiveCount": 9,
+        "released": 1200,
+        "stage": "afterSessionReleased"
+      }
+    },
+    {
+      "mode": "chunked-k16",
+      "chunkSize": 16,
+      "frameCount": 1200,
+      "width": 640,
+      "height": 360,
+      "bytesPerRow": 2560,
+      "sampleCount": 1204,
+      "maxLiveCount": 17,
+      "maxLiveBytes": 15667200,
+      "preFinalizeSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 921600,
+        "liveCount": 1,
+        "maxLiveBytes": 15667200,
+        "maxLiveCount": 17,
+        "released": 1199,
+        "stage": "preFinalize"
+      },
+      "finalSample": {
+        "appended": 1200,
+        "created": 1200,
+        "liveBytes": 0,
+        "liveCount": 0,
+        "maxLiveBytes": 15667200,
+        "maxLiveCount": 17,
+        "released": 1200,
+        "stage": "afterSessionReleased"
+      }
+    }
+  ]
+}
