@@ -1,0 +1,16 @@
+---
+schema_version: "1"
+date: 2026-11-30
+aski_git_sha: "11d3f401c7cb97c8c45f29a140e92b733d90bcf0"
+provenance:
+  - "Apple M5 Max (Mac17,11), macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64"
+  - "Audit: just audit-vectors --output-dir <scratch>/audit-debug at 11d3f40c, debug build, exit 1 (TRIGGERED); files copied with an audit- prefix, absolute scratch path redacted in audit-summary.md"
+  - "Committed ShapeData untouched; the audit generates bins in memory only"
+outputs:
+  - audit-glyph-drift.csv
+  - audit-set-summary.csv
+  - audit-summary.md
+runner: "BuildStandardVectors"
+command: "just audit-vectors --output-dir <scratch>/audit-debug"
+summary: "ASKI-78 AC#1 evidence. The ASKI-51 audit on macOS 27.2.1 reproduces the ASKI-97 macOS 27.0.1 CSVs row for row: 9 of 10 sets drift, largest loaded-channel delta 0.00594 (brightness), retired-block maximum 0.0452, braille byte-identical. Census CSVs follow the pre-registered readout."
+---
