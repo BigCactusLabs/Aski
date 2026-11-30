@@ -13,6 +13,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Added
 
+- Research-only lab commands (no rendering, default or public API change):
+  `aski lab color near-white-taper` and `near-white-taper-packet` with the
+  `@_spi(AskiResearch)` reflection `ASCIIConverter.cellQueryMaximumSampleWeights`
+  (ASKI-111 arm, verdict pending); `aski lab color selection-ceiling --shape-data regenerated`
+  (ASKI-78 drift census); and `aski lab color fullcolor-baseline`, which measures light
+  kept, cell colour error and glyph-ground contrast of fullColor renders (ASKI-107).
+
 - `just docs-check` validates maintained documentation paths, images, heading anchors,
   DocC article links, and same-repository `main` links without Xcode or network access.
   It also runs in the structural phase of `just check` and `just check-fast`, which
