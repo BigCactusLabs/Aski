@@ -1,0 +1,12 @@
+ASKI-62 arbiter v2 re-freeze: second-generation comparison
+date: 2026-11-30
+aski_git_sha: 11d3f401c7cb97c8c45f29a140e92b733d90bcf0
+build: release, xcrun swift build -c release --product aski, then the registered stimuli command
+runs: two generations from the same release build into two fresh sibling directories
+files_compared: 207
+byte_identical: 206
+differing: manifest.json
+manifest_difference: only the "command" field, which records the --output-dir string
+freeze_bundle_manifest_sha256: 59b17c0ee97ab9832430059c88ecbe3abbf1761e56323310031cc519f0f02962
+second_bundle_manifest_sha256: 59de502b46b310a4631dda34d0980329e28b9af54b74332b773604058b4f64d7
+freeze: the first bundle; SHA256SUMS lists its files
