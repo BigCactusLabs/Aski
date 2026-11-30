@@ -6,6 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-24T20:45:57Z'
+updated_date: '2026-11-30T04:23:30Z'
 labels:
   - research
   - matcher
@@ -30,9 +31,15 @@ The note fixed the control as bc0e31f's canonical preset. PR #30 retired that pr
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The arm is implemented lab-only (a lab command or @_spi(AskiResearch), with no new public API or production option) exactly as the ASKI-108 note specifies it, with no parameter sweep
-- [ ] #2 Before any treatment result is read, FrozenRenderReference control renders of the three ASKI-108 fixtures byte-match the committed canonical renders in docs/Research/Results/2026-11-14-aski108-near-white/, or the deviation is recorded in a dated addendum to the ASKI-108 note
-- [ ] #3 The note's pre-result checks pass at the committed implementation: gains 0, 0.5 and 1 at m = 0.05, 0.065 and 0.08; distinct pixels at half gain; a changed gray-ramp transition band with the white end still ground; existing near-white ground tests pass; no control zero-query cell gains ink and every cell with m >= 0.08 keeps its control state. Any violation is recorded as KILL before fixture scoring
+- [x] #1 The arm is implemented lab-only (a lab command or @_spi(AskiResearch), with no new public API or production option) exactly as the ASKI-108 note specifies it, with no parameter sweep
+- [x] #2 Before any treatment result is read, FrozenRenderReference control renders of the three ASKI-108 fixtures byte-match the committed canonical renders in docs/Research/Results/2026-11-14-aski108-near-white/, or the deviation is recorded in a dated addendum to the ASKI-108 note
+- [x] #3 The note's pre-result checks pass at the committed implementation: gains 0, 0.5 and 1 at m = 0.05, 0.065 and 0.08; distinct pixels at half gain; a changed gray-ramp transition band with the white end still ground; existing near-white ground tests pass; no control zero-query cell gains ink and every cell with m >= 0.08 keeps its control state. Any violation is recorded as KILL before fixture scoring
 - [ ] #4 Blinded review runs as registered: the treatment must be chosen as less abrupt at all four portrait sky sites, with randomized sides and the key saved before review (a tie or disagreement is inconclusive), and the 21 held-out nasa-occupancy-v1 assets show no new loss of legibility and no distracting halo (any confirmed regression kills the arm)
 - [ ] #5 The verdict is recorded as a research note whatever the sign, with per-fixture assessments and the unblinded key. A KILL removes the implementation and keeps the protocol and artifacts; a PASS opens a separate shipping-decision task that carries the selection-ceiling MAE/GMSD no-harm census and golden evidence
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-11-30 run 1 (batch/2026-11-29): control replay addendum added to the ASKI-108 note (portrait byte-identical; the two diagram fixtures differ in 5 and 4 cells on macOS 27.2.1 / Swift 6.4.2, recorded as the AC#2 deviation). Arm is lab-only: `aski lab color near-white-taper` and `near-white-taper-packet`, plus the read-only @_spi(AskiResearch) `ASCIIConverter.cellQueryMaximumSampleWeights` (remove with the arm on KILL). Pre-result checks pass: NearWhiteTaperArmTests 10/10, NearWhiteGroundContractTests 3/3, zero invariant violations on the portrait and all 21 held-out fixtures. A blinded review packet was generated outside the repository with its key saved separately before any review. AC#4 (blinded review) and AC#5 (verdict) remain; the reviewer has not been named.
+<!-- SECTION:NOTES:END -->

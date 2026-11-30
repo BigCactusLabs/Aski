@@ -123,5 +123,17 @@ package enum ShapeContext {
             }
             return histogram
         }
+
+        /// The largest weight among this footprint's admitted-disc samples,
+        /// before `histogram60`'s `weight < 0.05` rejection; `0` for a
+        /// degenerate footprint. Research reflection for ASKI-111's lab arm;
+        /// no histogram or conversion path calls it.
+        package func maximumSampleWeight(_ pixels: [Float]) -> Float {
+            var maximum: Float = 0
+            for index in bins.indices where bins[index] != 255 {
+                maximum = max(maximum, pixels[index])
+            }
+            return maximum
+        }
     }
 }

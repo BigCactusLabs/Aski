@@ -646,7 +646,8 @@ enum SelectionCeiling {
         corpus: String?,
         sweeps: Sweeps,
         gitSHA: String,
-        shapeQueryPolarity: ShapeQueryPolarity = .inverted
+        shapeQueryPolarity: ShapeQueryPolarity = .inverted,
+        shapeData: RegeneratedShapeData.Source = .committed
     ) throws -> Census {
         // Defaults to the 3072px `nasa-steerable-v1` corpus — the same native
         // side `ReferenceRecovery` resolves its cell block from, so the screen
@@ -659,8 +660,12 @@ enum SelectionCeiling {
         var rows: [Row] = []
         var armRows: [ArmRow] = []
 
-        for charsetName in charsetNames {
-            let characterSet = try Self.characterSet(named: charsetName)
+        // One charset's census. Generic so the ASKI-78 treatment can select
+        // with in-memory regenerated vectors while the committed sets keep
+        // `StandardCharacterSet`'s own path.
+        func censusCharset<Glyphs: ASCIICharacterSet>(
+            _ charsetName: String, _ characterSet: Glyphs
+        ) throws {
             let glyphs = characterSet.characters
             // Prerequisite 5: fail before scoring, not after mis-attributing.
             try Self.assertUniqueGlyphs(glyphs, charset: charsetName)
@@ -1119,6 +1124,16 @@ enum SelectionCeiling {
                             exactOptimalPercent: Double(accumulator.exactOptimal) * inverse * 100,
                             optInPoolPercent: Double(accumulator.optInPool) * inverse * 100))
                 }
+            }
+        }
+
+        for charsetName in charsetNames {
+            switch shapeData {
+            case .committed:
+                try censusCharset(charsetName, try Self.characterSet(named: charsetName))
+            case .regenerated:
+                try censusCharset(
+                    charsetName, try RegeneratedShapeData.characterSet(named: charsetName))
             }
         }
         return Census(rows: rows, armRows: armRows)

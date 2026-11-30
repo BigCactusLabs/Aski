@@ -47,7 +47,9 @@ Operational definitions:
 
 ## Replay
 
-From a checkout of `99fc4c7` (paths are examples; keep both arms under one parent):
+Run from a checkout that contains this packet. `99fc4c7` itself predates the packet and does not
+contain it, so only the two arm worktrees are at that commit; the scripts and the control patch are
+read from the current checkout (paths are examples; keep both arms under one parent):
 
 ```bash
 git worktree add --detach .build/aski75/arm-main 99fc4c7

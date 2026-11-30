@@ -22,8 +22,18 @@ were committed at `a06ef864e6ac4481c76987642c7eaebcc66b5a2a` before any timing.
 
 ## Replay
 
-Run from a checkout of `4b3aa643bf9c895ed4e9688739b7c6a0b2f05ea5` on an Apple-family-6 Mac. Wrap each
-command in the machine's gate lock if other work shares the host. Output paths
+The measured revision is `4b3aa643bf9c895ed4e9688739b7c6a0b2f05ea5`, which predates this packet and
+does not contain it. From a checkout that has this directory, create a detached worktree of the
+measured revision and copy the packet into it, then run the commands below inside that worktree on
+an Apple-family-6 Mac:
+
+```bash
+git worktree add --detach "$replay" 4b3aa643bf9c895ed4e9688739b7c6a0b2f05ea5
+cp -R Scripts/research/aski95-2026-11-25 "$replay/Scripts/research/"
+cd "$replay"
+```
+
+Wrap each command in the machine's gate lock if other work shares the host. Output paths
 must be new absolute files. The harness lives here and is copied into the test
 target only for the replay; delete the copy afterwards.
 

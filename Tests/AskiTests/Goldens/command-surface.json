@@ -2623,6 +2623,26 @@
                       "valueName" : "error-diffusion"
                     },
                     {
+                      "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+                      "defaultValue" : "committed",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "shape-data"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "shape-data"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "shape-data"
+                    },
+                    {
                       "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
                       "isOptional" : true,
                       "isRepeating" : false,
@@ -3026,6 +3046,228 @@
                     }
                   ],
                   "commandName" : "orthogonality-render-pair",
+                  "shouldDisplay" : true,
+                  "superCommands" : [
+                    "aski",
+                    "lab",
+                    "color"
+                  ]
+                },
+                {
+                  "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+                  "arguments" : [
+                    {
+                      "abstract" : "Source image path.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "input"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "input"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "input"
+                    },
+                    {
+                      "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "output-dir"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "output-dir"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "output-dir"
+                    },
+                    {
+                      "abstract" : "File-name prefix (default: none).",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "prefix"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "prefix"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "prefix"
+                    },
+                    {
+                      "abstract" : "Show the version.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "version"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "version"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "version"
+                    },
+                    {
+                      "abstract" : "Show help information.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "short",
+                          "name" : "h"
+                        },
+                        {
+                          "kind" : "long",
+                          "name" : "help"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "help"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "help"
+                    }
+                  ],
+                  "commandName" : "near-white-taper",
+                  "shouldDisplay" : true,
+                  "superCommands" : [
+                    "aski",
+                    "lab",
+                    "color"
+                  ]
+                },
+                {
+                  "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+                  "arguments" : [
+                    {
+                      "abstract" : "The nasa-occupancy-v1 assets directory.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "corpus"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "corpus"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "corpus"
+                    },
+                    {
+                      "abstract" : "New packet directory; must not exist.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "output-dir"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "output-dir"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "output-dir"
+                    },
+                    {
+                      "abstract" : "New key file outside the packet directory; must not exist.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "key"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "key"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "key"
+                    },
+                    {
+                      "abstract" : "Show the version.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "version"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "version"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "version"
+                    },
+                    {
+                      "abstract" : "Show help information.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "short",
+                          "name" : "h"
+                        },
+                        {
+                          "kind" : "long",
+                          "name" : "help"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "help"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "help"
+                    }
+                  ],
+                  "commandName" : "near-white-taper-packet",
                   "shouldDisplay" : true,
                   "superCommands" : [
                     "aski",
@@ -3874,6 +4116,118 @@
                     }
                   ],
                   "commandName" : "target-width-gate",
+                  "shouldDisplay" : true,
+                  "superCommands" : [
+                    "aski",
+                    "lab",
+                    "color"
+                  ]
+                },
+                {
+                  "abstract" : "ASKI-107: measure light kept, cell colour error and glyph-ground contrast of fullColor renders.",
+                  "arguments" : [
+                    {
+                      "abstract" : "Corpus directory whose <corpus>\/assets images are ranked for selection.",
+                      "defaultValue" : "docs\/Research\/Corpus",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "corpus-root"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "corpus-root"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "corpus-root"
+                    },
+                    {
+                      "abstract" : "Directory to write artifacts (created if missing).",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "output-dir"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "output-dir"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "output-dir"
+                    },
+                    {
+                      "abstract" : "Override the git SHA recorded in result provenance.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "aski-git-sha"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "aski-git-sha"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "aski-git-sha"
+                    },
+                    {
+                      "abstract" : "Show the version.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "version"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "version"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "version"
+                    },
+                    {
+                      "abstract" : "Show help information.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "short",
+                          "name" : "h"
+                        },
+                        {
+                          "kind" : "long",
+                          "name" : "help"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "help"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "help"
+                    }
+                  ],
+                  "commandName" : "fullcolor-baseline",
                   "shouldDisplay" : true,
                   "superCommands" : [
                     "aski",
@@ -8354,6 +8708,26 @@
                   "valueName" : "error-diffusion"
                 },
                 {
+                  "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+                  "defaultValue" : "committed",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "shape-data"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "shape-data"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "shape-data"
+                },
+                {
                   "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
                   "isOptional" : true,
                   "isRepeating" : false,
@@ -8755,6 +9129,226 @@
                 }
               ],
               "commandName" : "orthogonality-render-pair",
+              "shouldDisplay" : true,
+              "superCommands" : [
+                "lab",
+                "color"
+              ]
+            },
+            {
+              "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+              "arguments" : [
+                {
+                  "abstract" : "Source image path.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "input"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "input"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "input"
+                },
+                {
+                  "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "output-dir"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "output-dir"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "output-dir"
+                },
+                {
+                  "abstract" : "File-name prefix (default: none).",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "prefix"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "prefix"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "prefix"
+                },
+                {
+                  "abstract" : "Show the version.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "version"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "version"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "version"
+                },
+                {
+                  "abstract" : "Show help information.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "short",
+                      "name" : "h"
+                    },
+                    {
+                      "kind" : "long",
+                      "name" : "help"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "help"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "help"
+                }
+              ],
+              "commandName" : "near-white-taper",
+              "shouldDisplay" : true,
+              "superCommands" : [
+                "lab",
+                "color"
+              ]
+            },
+            {
+              "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+              "arguments" : [
+                {
+                  "abstract" : "The nasa-occupancy-v1 assets directory.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "corpus"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "corpus"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "corpus"
+                },
+                {
+                  "abstract" : "New packet directory; must not exist.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "output-dir"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "output-dir"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "output-dir"
+                },
+                {
+                  "abstract" : "New key file outside the packet directory; must not exist.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "key"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "key"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "key"
+                },
+                {
+                  "abstract" : "Show the version.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "version"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "version"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "version"
+                },
+                {
+                  "abstract" : "Show help information.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "short",
+                      "name" : "h"
+                    },
+                    {
+                      "kind" : "long",
+                      "name" : "help"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "help"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "help"
+                }
+              ],
+              "commandName" : "near-white-taper-packet",
               "shouldDisplay" : true,
               "superCommands" : [
                 "lab",
@@ -9599,6 +10193,117 @@
                 }
               ],
               "commandName" : "target-width-gate",
+              "shouldDisplay" : true,
+              "superCommands" : [
+                "lab",
+                "color"
+              ]
+            },
+            {
+              "abstract" : "ASKI-107: measure light kept, cell colour error and glyph-ground contrast of fullColor renders.",
+              "arguments" : [
+                {
+                  "abstract" : "Corpus directory whose <corpus>\/assets images are ranked for selection.",
+                  "defaultValue" : "docs\/Research\/Corpus",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "corpus-root"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "corpus-root"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "corpus-root"
+                },
+                {
+                  "abstract" : "Directory to write artifacts (created if missing).",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "output-dir"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "output-dir"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "output-dir"
+                },
+                {
+                  "abstract" : "Override the git SHA recorded in result provenance.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "aski-git-sha"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "aski-git-sha"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "aski-git-sha"
+                },
+                {
+                  "abstract" : "Show the version.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "version"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "version"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "version"
+                },
+                {
+                  "abstract" : "Show help information.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "short",
+                      "name" : "h"
+                    },
+                    {
+                      "kind" : "long",
+                      "name" : "help"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "help"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "help"
+                }
+              ],
+              "commandName" : "fullcolor-baseline",
               "shouldDisplay" : true,
               "superCommands" : [
                 "lab",
@@ -14221,6 +14926,26 @@
               "valueName" : "error-diffusion"
             },
             {
+              "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+              "defaultValue" : "committed",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "shape-data"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "shape-data"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "shape-data"
+            },
+            {
               "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
               "isOptional" : true,
               "isRepeating" : false,
@@ -14620,6 +15345,224 @@
             }
           ],
           "commandName" : "orthogonality-render-pair",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "color"
+          ]
+        },
+        {
+          "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+          "arguments" : [
+            {
+              "abstract" : "Source image path.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "input"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "input"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "input"
+            },
+            {
+              "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "File-name prefix (default: none).",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "prefix"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "prefix"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "prefix"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "color"
+          ]
+        },
+        {
+          "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+          "arguments" : [
+            {
+              "abstract" : "The nasa-occupancy-v1 assets directory.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "corpus"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "corpus"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "corpus"
+            },
+            {
+              "abstract" : "New packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "New key file outside the packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "key"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "key"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "key"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper-packet",
           "shouldDisplay" : true,
           "superCommands" : [
             "color"
@@ -15460,6 +16403,116 @@
             }
           ],
           "commandName" : "target-width-gate",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "color"
+          ]
+        },
+        {
+          "abstract" : "ASKI-107: measure light kept, cell colour error and glyph-ground contrast of fullColor renders.",
+          "arguments" : [
+            {
+              "abstract" : "Corpus directory whose <corpus>\/assets images are ranked for selection.",
+              "defaultValue" : "docs\/Research\/Corpus",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "corpus-root"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "corpus-root"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "corpus-root"
+            },
+            {
+              "abstract" : "Directory to write artifacts (created if missing).",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "Override the git SHA recorded in result provenance.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "aski-git-sha"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "aski-git-sha"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "aski-git-sha"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "fullcolor-baseline",
           "shouldDisplay" : true,
           "superCommands" : [
             "color"
@@ -20173,6 +21226,26 @@
               "valueName" : "error-diffusion"
             },
             {
+              "abstract" : "ShapeData the converter selects with: committed (default, the shipped Resources\/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings.",
+              "defaultValue" : "committed",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "shape-data"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "shape-data"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "shape-data"
+            },
+            {
               "abstract" : "Write the machine-readable arm census to this CSV path. The frozen ASKI-28\/30 rule is applied to this file and to nothing else; the stdout table is unaffected.",
               "isOptional" : true,
               "isRepeating" : false,
@@ -20572,6 +21645,224 @@
             }
           ],
           "commandName" : "orthogonality-render-pair",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "AskiColorLab"
+          ]
+        },
+        {
+          "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+          "arguments" : [
+            {
+              "abstract" : "Source image path.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "input"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "input"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "input"
+            },
+            {
+              "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "File-name prefix (default: none).",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "prefix"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "prefix"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "prefix"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "AskiColorLab"
+          ]
+        },
+        {
+          "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+          "arguments" : [
+            {
+              "abstract" : "The nasa-occupancy-v1 assets directory.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "corpus"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "corpus"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "corpus"
+            },
+            {
+              "abstract" : "New packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "New key file outside the packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "key"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "key"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "key"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper-packet",
           "shouldDisplay" : true,
           "superCommands" : [
             "AskiColorLab"
@@ -21412,6 +22703,116 @@
             }
           ],
           "commandName" : "target-width-gate",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "AskiColorLab"
+          ]
+        },
+        {
+          "abstract" : "ASKI-107: measure light kept, cell colour error and glyph-ground contrast of fullColor renders.",
+          "arguments" : [
+            {
+              "abstract" : "Corpus directory whose <corpus>\/assets images are ranked for selection.",
+              "defaultValue" : "docs\/Research\/Corpus",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "corpus-root"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "corpus-root"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "corpus-root"
+            },
+            {
+              "abstract" : "Directory to write artifacts (created if missing).",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "Override the git SHA recorded in result provenance.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "aski-git-sha"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "aski-git-sha"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "aski-git-sha"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "fullcolor-baseline",
           "shouldDisplay" : true,
           "superCommands" : [
             "AskiColorLab"

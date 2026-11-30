@@ -252,11 +252,47 @@ internal struct LogPolarKernel: CharacterScoring {
         extractShapeVector(cell: cell, in: context)
     }
 
+    /// Research reflection: the maximum of the query's sample weights over the
+    /// footprint's admitted-disc indices, before the `< 0.05` rejection. The
+    /// weights are the ones `extractShapeVector` accumulates, so a zero query
+    /// on a two-dimensional footprint has a maximum below the cutoff.
+    ///
+    /// Pure read for ASKI-111's lab arm; never called from a conversion path.
+    func researchQueryMaximumSampleWeight(
+        cell: CellCoord,
+        in context: borrowing ConversionContext
+    ) -> Float {
+        context.shapeContextFootprint.maximumSampleWeight(
+            queryWeights(baseInkField: baseInkField(cell: cell, in: context), in: context))
+    }
+
     private func extractShapeVector(
         cell: CellCoord,
         in context: borrowing ConversionContext,
         baseInkField: [Float]
     ) -> [SIMD4<Float>] {
+        let grayscale = queryWeights(baseInkField: baseInkField, in: context)
+        let descriptor = context.shapeContextFootprint.histogram60(grayscale)
+        var lanes: [SIMD4<Float>] = []
+        lanes.reserveCapacity(StandardCharacterSet.lanesPerCharacter)
+        for index in stride(from: 0, to: StandardCharacterSet.shapeVectorDimension, by: 4) {
+            lanes.append(
+                SIMD4(
+                    descriptor[index],
+                    descriptor[index + 1],
+                    descriptor[index + 2],
+                    descriptor[index + 3]
+                ))
+        }
+        return lanes
+    }
+
+    /// The per-sample weights the shape histogram accumulates: the base ink
+    /// field with the optional edge blend applied.
+    private func queryWeights(
+        baseInkField: [Float],
+        in context: borrowing ConversionContext
+    ) -> [Float] {
         let edgeEmphasis = context.options.edgeEmphasis
         var grayscale = baseInkField
 
@@ -275,20 +311,7 @@ internal struct LogPolarKernel: CharacterScoring {
                 }
             }
         }
-
-        let descriptor = context.shapeContextFootprint.histogram60(grayscale)
-        var lanes: [SIMD4<Float>] = []
-        lanes.reserveCapacity(StandardCharacterSet.lanesPerCharacter)
-        for index in stride(from: 0, to: StandardCharacterSet.shapeVectorDimension, by: 4) {
-            lanes.append(
-                SIMD4(
-                    descriptor[index],
-                    descriptor[index + 1],
-                    descriptor[index + 2],
-                    descriptor[index + 3]
-                ))
-        }
-        return lanes
+        return grayscale
     }
 
     /// The base ink field for a cell, before the optional edge blend.
