@@ -124,3 +124,31 @@ Before reading any treatment result, commit its implementation and verify:
 A passing lab result would still need a concrete shipping decision and the
 frozen-preset golden/no-harm evidence in its own PR. A KILL result would remove
 the treatment implementation and retain the protocol and result artifacts.
+
+## Addendum 2026-11-30: ASKI-111 control replay
+
+ASKI-111 replayed the control before any treatment code existed. The control is
+the package-only `FrozenRenderReference`, which preserves the recipe of the
+retired canonical preset. Each fixture JPEG was decoded at its full stored
+raster with ImageIO, rendered with `FrozenRenderReference.render`, encoded as
+PNG with the instrument's encoder settings, and compared with the committed
+canonical PNG. Decoded pixels were also compared as 8-bit RGBA in device RGB.
+The replay ran on macOS 27.2.1 with Swift 6.4.2, not the capture's macOS 27.0.1
+and Swift 6.4, from base `11d3f40c`.
+
+| Fixture | Size (replay / committed) | PNG bytes (replay / committed) | PNG equal | Differing RGBA bytes | Differing pixels | Query-mask cell states that differ |
+| --- | --- | --- | --- | --- | --- | --- |
+| RCS function diagram | 1277×998 / 1277×998 | 90865 / 90632 | no | 7377 of 5097784 | 2459 | 5 of 2052 |
+| Spacecraft attitude diagram | 1277×998 / 1277×998 | 98889 / 98300 | no | 5679 of 5097784 | 1893 | 4 of 2052 |
+| James Lovell portrait | 1277×1664 / 1277×1664 | 178936 / 178936 | yes | 0 of 8499712 | 0 | not computed |
+
+The mask column compares the replay's zero-query and space state per cell with
+the committed mask PNG. The two diagram differences are confined to a few cells
+(differing pixels fall in about 11 and 9 cell rectangles), so a small number of
+cells select a different glyph or query state on this toolchain. The cause was not
+isolated. The portrait, which holds all four registered sky sites, reproduces
+byte for byte.
+
+The diagrams are neither review sites nor held-out fixtures in the registered
+arm, so ASKI-111 proceeds. The ASKI-111 control is the replay rendered on the
+review host, not the committed diagram PNGs.
