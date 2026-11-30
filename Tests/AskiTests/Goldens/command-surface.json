@@ -3034,6 +3034,228 @@
                   ]
                 },
                 {
+                  "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+                  "arguments" : [
+                    {
+                      "abstract" : "Source image path.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "input"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "input"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "input"
+                    },
+                    {
+                      "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "output-dir"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "output-dir"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "output-dir"
+                    },
+                    {
+                      "abstract" : "File-name prefix (default: none).",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "prefix"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "prefix"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "prefix"
+                    },
+                    {
+                      "abstract" : "Show the version.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "version"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "version"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "version"
+                    },
+                    {
+                      "abstract" : "Show help information.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "short",
+                          "name" : "h"
+                        },
+                        {
+                          "kind" : "long",
+                          "name" : "help"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "help"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "help"
+                    }
+                  ],
+                  "commandName" : "near-white-taper",
+                  "shouldDisplay" : true,
+                  "superCommands" : [
+                    "aski",
+                    "lab",
+                    "color"
+                  ]
+                },
+                {
+                  "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+                  "arguments" : [
+                    {
+                      "abstract" : "The nasa-occupancy-v1 assets directory.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "corpus"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "corpus"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "corpus"
+                    },
+                    {
+                      "abstract" : "New packet directory; must not exist.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "output-dir"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "output-dir"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "output-dir"
+                    },
+                    {
+                      "abstract" : "New key file outside the packet directory; must not exist.",
+                      "isOptional" : false,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "key"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "key"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "key"
+                    },
+                    {
+                      "abstract" : "Show the version.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "version"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "version"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "version"
+                    },
+                    {
+                      "abstract" : "Show help information.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "short",
+                          "name" : "h"
+                        },
+                        {
+                          "kind" : "long",
+                          "name" : "help"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "help"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "help"
+                    }
+                  ],
+                  "commandName" : "near-white-taper-packet",
+                  "shouldDisplay" : true,
+                  "superCommands" : [
+                    "aski",
+                    "lab",
+                    "color"
+                  ]
+                },
+                {
                   "abstract" : "Reference-recovery screen: renders each glyph as its own source cell and reports whether each oracle makes that glyph the unique argmin at the scoring footprint.",
                   "arguments" : [
                     {
@@ -8755,6 +8977,226 @@
                 }
               ],
               "commandName" : "orthogonality-render-pair",
+              "shouldDisplay" : true,
+              "superCommands" : [
+                "lab",
+                "color"
+              ]
+            },
+            {
+              "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+              "arguments" : [
+                {
+                  "abstract" : "Source image path.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "input"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "input"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "input"
+                },
+                {
+                  "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "output-dir"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "output-dir"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "output-dir"
+                },
+                {
+                  "abstract" : "File-name prefix (default: none).",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "prefix"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "prefix"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "prefix"
+                },
+                {
+                  "abstract" : "Show the version.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "version"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "version"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "version"
+                },
+                {
+                  "abstract" : "Show help information.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "short",
+                      "name" : "h"
+                    },
+                    {
+                      "kind" : "long",
+                      "name" : "help"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "help"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "help"
+                }
+              ],
+              "commandName" : "near-white-taper",
+              "shouldDisplay" : true,
+              "superCommands" : [
+                "lab",
+                "color"
+              ]
+            },
+            {
+              "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+              "arguments" : [
+                {
+                  "abstract" : "The nasa-occupancy-v1 assets directory.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "corpus"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "corpus"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "corpus"
+                },
+                {
+                  "abstract" : "New packet directory; must not exist.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "output-dir"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "output-dir"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "output-dir"
+                },
+                {
+                  "abstract" : "New key file outside the packet directory; must not exist.",
+                  "isOptional" : false,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "key"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "key"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "key"
+                },
+                {
+                  "abstract" : "Show the version.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "version"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "version"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "version"
+                },
+                {
+                  "abstract" : "Show help information.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "short",
+                      "name" : "h"
+                    },
+                    {
+                      "kind" : "long",
+                      "name" : "help"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "help"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "help"
+                }
+              ],
+              "commandName" : "near-white-taper-packet",
               "shouldDisplay" : true,
               "superCommands" : [
                 "lab",
@@ -14620,6 +15062,224 @@
             }
           ],
           "commandName" : "orthogonality-render-pair",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "color"
+          ]
+        },
+        {
+          "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+          "arguments" : [
+            {
+              "abstract" : "Source image path.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "input"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "input"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "input"
+            },
+            {
+              "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "File-name prefix (default: none).",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "prefix"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "prefix"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "prefix"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "color"
+          ]
+        },
+        {
+          "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+          "arguments" : [
+            {
+              "abstract" : "The nasa-occupancy-v1 assets directory.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "corpus"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "corpus"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "corpus"
+            },
+            {
+              "abstract" : "New packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "New key file outside the packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "key"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "key"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "key"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper-packet",
           "shouldDisplay" : true,
           "superCommands" : [
             "color"
@@ -20572,6 +21232,224 @@
             }
           ],
           "commandName" : "orthogonality-render-pair",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "AskiColorLab"
+          ]
+        },
+        {
+          "abstract" : "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants.",
+          "arguments" : [
+            {
+              "abstract" : "Source image path.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "input"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "input"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "input"
+            },
+            {
+              "abstract" : "Directory for control.png, treatment.png and summary.txt.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "File-name prefix (default: none).",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "prefix"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "prefix"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "prefix"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper",
+          "shouldDisplay" : true,
+          "superCommands" : [
+            "AskiColorLab"
+          ]
+        },
+        {
+          "abstract" : "Build the ASKI-111 blinded review packet: randomized A\/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file.",
+          "arguments" : [
+            {
+              "abstract" : "The nasa-occupancy-v1 assets directory.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "corpus"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "corpus"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "corpus"
+            },
+            {
+              "abstract" : "New packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "output-dir"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "output-dir"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "output-dir"
+            },
+            {
+              "abstract" : "New key file outside the packet directory; must not exist.",
+              "isOptional" : false,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "key"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "key"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "key"
+            },
+            {
+              "abstract" : "Show the version.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "version"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "version"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "version"
+            },
+            {
+              "abstract" : "Show help information.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "short",
+                  "name" : "h"
+                },
+                {
+                  "kind" : "long",
+                  "name" : "help"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "help"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "help"
+            }
+          ],
+          "commandName" : "near-white-taper-packet",
           "shouldDisplay" : true,
           "superCommands" : [
             "AskiColorLab"

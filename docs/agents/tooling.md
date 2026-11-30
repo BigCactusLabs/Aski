@@ -58,6 +58,7 @@ its candidate has been adopted. New automation uses `aski lab …`.
 | --- | --- | --- |
 | `xcrun swift run aski lab color --help` | Color, matching, lattice, polarity, and selection-ceiling experiments | [AskiColorLab](../../Tools/AskiColorLab/) |
 | `xcrun swift run -c release aski lab color render-matcher-challenge --output-dir <dir>` | Fixed ASKI-69 matcher challenge; use its frozen protocol | [RenderMatcherChallenge](../../Tools/AskiColorLab/SamplingLattice/RenderMatcherChallenge.swift) |
+| `xcrun swift run -c release aski lab color near-white-taper-packet --corpus <assets-dir> --output-dir <new-dir> --key <new-key-file>` | ASKI-111 near-white ink taper arm: blinded review packet; `near-white-taper` renders one control/treatment pair and checks the arm's invariants | [NearWhiteTaper](../../Tools/AskiColorLab/SamplingLattice/NearWhiteTaper.swift), [packet](../../Tools/AskiColorLab/SamplingLattice/NearWhiteTaperPacket.swift) |
 | `xcrun swift run aski lab motion --output-dir <dir> --preset all --columns 80 --fps 12` | Motion/animation presets and GIF output; additional research subcommands in `--help` | [AskiMotionLab](../../Tools/AskiMotionLab/) |
 | `xcrun swift run aski lab video --input <clip.mp4> --output-dir <dir> --columns 80` | MP4/GIF decode, conversion, and re-encoding | [AskiVideoLab](../../Tools/AskiVideoLab/) |
 | `xcrun swift run aski lab accessibility audit --output-dir <dir> --columns 80` | Palette/grid color-vision distinguishability audit | [AskiAccessLab](../../Tools/AskiAccessLab/) |
