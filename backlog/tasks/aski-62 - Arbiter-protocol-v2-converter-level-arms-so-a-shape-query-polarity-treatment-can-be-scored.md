@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-01T21:42:00Z'
-updated_date: '2026-11-24T20:46:15Z'
+updated_date: '2026-11-30T03:49:33Z'
 labels:
   - research
   - arbiter
@@ -40,8 +40,8 @@ OWNER-AUTHORIZED 2026-09-01 after the ASKI-60 review. The ASKI-56 arbiter v1 (As
 - [x] #3 Re-register the family budget (families C and M draw pairs from the arm pool, so adding an arm changes the sampled distribution the ~45-trial budget is defined over) and record the new budget before any vote is collected
 - [ ] #4 Re-run the section 5.1 validation of the ASKI-56 protocol under v2 and record the result as a research note; v1 verdicts stay valid for v1 arms and are not re-scored
 - [x] #5 Emit the inverted-vs-direct blocks stimuli from the ASKI-60 results so the owner can run the sitting; do NOT flip any default in this task
-- [ ] #6 Before any regeneration, a dated addendum to the validation note retires the dbf8e2a stimuli and the unopened 0f9226d VLM decisions and names the public commit for the re-freeze; protocol v2 families, budget, seed 4242, columns 80, oversample 2, footprint 24 and the judge pin stay as registered
-- [ ] #7 Release-build stimuli are regenerated at that public commit; SHA-256 hashes of key.json and the sheet images (and the manifest, if it carries no arm identity) are committed so a public clone can verify the bundle, while key.json itself stays out of the repository until the sitting is scored
+- [x] #6 Before any regeneration, a dated addendum to the validation note retires the dbf8e2a stimuli and the unopened 0f9226d VLM decisions and names the public commit for the re-freeze; protocol v2 families, budget, seed 4242, columns 80, oversample 2, footprint 24 and the judge pin stay as registered
+- [x] #7 Release-build stimuli are regenerated at that public commit; SHA-256 hashes of key.json and the sheet images (and the manifest, if it carries no arm identity) are committed so a public clone can verify the bundle, while key.json itself stays out of the repository until the sitting is scored
 - [ ] #8 The pinned default VLM leg (V+D+X+M) is collected once on the re-frozen stimuli and stays unopened until the owner submits the complete sitting; a changed judge is a new judge config that must pass its own section 5.1 gate
 <!-- AC:END -->
 
@@ -97,6 +97,10 @@ Audit 2026-11-12: docs/Research/Results/2026-09-04-aski62-arbiter-v2/ is not in 
 Audit 2026-11-24 (owner-approved): returned to To Do because no one is working on it; AC#1-3 and #5 stay checked. AC#4 is blocked on two things: (1) the owner's blinded sitting over all 51 sheets, followed by scoring of the embargoed VLM leg; (2) the stimulus bundle, key.json, manifest.json and result.yaml, which exist only in the private archive (see the 2026-11-12 audit note). Sheets regenerated at current main would probably not match the frozen key, because conversion code has changed since the freeze (not verified); regenerate from dbf8e2a in the private archive and byte-check against the private manifest. ASKI-85 depends on this task; ASKI-57's AC#2 also waits on it. docs/Research/2026-09-04-aski62-arbiter-v2-validation.md now states that 9d34f8d and d616951 are private-history commits.
 
 Audit 2026-11-24 (owner decision): ASKI-62 stops depending on the private archive. The stimuli generated at dbf8e2a and the VLM decisions collected at 0f9226d are retired: no owner answers exist and the VLM decisions were never opened, so retiring them exposes no result. They are not to be opened or scored. This supersedes the earlier audit note's advice to regenerate from dbf8e2a in the private archive. AC#6-8 and plan steps 7-10 cover the re-freeze at a public commit; protocol v2 is unchanged, so no v3 is needed. Conversion code has changed since dbf8e2a, so the new sheets will differ from the retired ones; the two freezes must not be mixed. AC#5 stays checked: the X family emission it asked for exists and will be re-run under AC#7.
+
+2026-11-30: AC#6 and AC#7 done (batch/2026-11-29). The addendum in docs/Research/2026-09-04-aski62-arbiter-v2-validation.md names public commit 11d3f401c7cb97c8c45f29a140e92b733d90bcf0 and was committed before generation; release-build stimuli were generated at that commit with the registered parameters and their SHA-256 hashes are in docs/Research/Results/2026-11-30-aski62-arbiter-v2-refreeze/ (per-file triplet hashes withheld, one digest instead). A second generation matched 206 of 207 files; manifest.json differs only in its recorded output path. The bundle is kept outside the repository on the owner's machine. Family counts were not checked because they exist only in key.json.
+
+2026-11-30 owner decision: PARKED. The owner will not run the sitting for a while, so AC#4 and AC#8 are not started and no VLM call was made. The owner also said the judge pin can be unfixed; as recorded here that means the VLM judge may be changed when the task resumes, and under AC#8 a changed judge is a new judge config that must pass its own section 5.1 gate. Confirm the new judge with the owner before collecting. If conversion code changes materially before the sitting, check whether this freeze is still the one to sit.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
