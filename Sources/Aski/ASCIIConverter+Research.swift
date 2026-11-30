@@ -156,6 +156,43 @@ extension ASCIIConverter {
             supportsShapeDescriptor: context.cellSupportsShapeDescriptor
         )
     }
+
+    /// The maximum pre-rejection shape-query sample weight of each cell, in
+    /// row-major order, for the grid `cellQueryDescriptors` reports.
+    ///
+    /// Each value is the largest weight the log-polar query would accumulate
+    /// over the cell footprint's admitted-disc samples (the inverted Rec.601
+    /// field under the shipped polarity, after any edge blend), taken before
+    /// the `weight < 0.05` rejection. A cell whose query is all-zero on a
+    /// two-dimensional footprint therefore reports a value below 0.05. A
+    /// degenerate footprint reports `0`.
+    ///
+    /// Read-only, from the same `prepareConversion` raster `convert` samples;
+    /// no conversion path calls it. It exists for the ASKI-111 near-white
+    /// taper lab arm. Returns `nil` for non-`logPolar` algorithms.
+    @_spi(AskiResearch)
+    public func cellQueryMaximumSampleWeights(
+        _ image: CGImage,
+        columns: Int
+    ) -> [Float]? {
+        guard columns > 0, case .logPolar = algorithm else { return nil }
+        guard let preparation = prepareConversion(image, columns: columns, mask: nil) else {
+            return nil
+        }
+        let context = preparation.context
+        guard context.rows > 0, context.columns > 0 else { return nil }
+        let kernel = LogPolarKernel(glyphBank: glyphBank)
+        var maxima: [Float] = []
+        maxima.reserveCapacity(context.rows * context.columns)
+        for row in 0..<context.rows {
+            for column in 0..<context.columns {
+                maxima.append(
+                    kernel.researchQueryMaximumSampleWeight(
+                        cell: CellCoord(column: column, row: row), in: context))
+            }
+        }
+        return maxima
+    }
 }
 
 /// Per-cell matcher queries. See `ASCIIConverter.cellQueryDescriptors`.

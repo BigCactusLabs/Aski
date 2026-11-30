@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-23T15:47:00Z'
-updated_date: '2026-11-24T21:37:05Z'
+updated_date: '2026-11-30T04:23:31Z'
 labels:
   - spike
   - gate
@@ -23,7 +23,7 @@ The ASKI-51 audit TRIGGERED on macOS 27.0 (26A428) / Xcode 27.0 (27A266a) / Swif
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Both options are costed against Aski evidence: selection effect of the macOS 27 drift on the frozen preset (selection-ceiling MAE and GMSD with in-memory regenerated vectors versus committed), and the maintenance cost of per-OS rasters
+- [x] #1 Both options are costed against Aski evidence: selection effect of the macOS 27 drift on the frozen preset (selection-ceiling MAE and GMSD with in-memory regenerated vectors versus committed), and the maintenance cost of per-OS rasters
 - [ ] #2 The owner records the decision; the chosen mechanism is implemented and the ASKI-51 audit either no longer depends on the OS rasterizer or is keyed per OS
 - [ ] #3 docs/Research/2026-09-04-aski51-core-text-drift-policy.md is updated with the macOS 27 TRIGGERED result and the decision
 - [ ] #4 Decide how rendered goldens (PNG snapshots and the G0 byte golden) handle more than one OS: separate rasters per OS, a perceptual comparison, or macOS-27-only as accepted in ASKI-77 (PR #2 review). If they stay macOS-27-only, document it where the gate is described
@@ -55,4 +55,6 @@ Recommendation, medium-low confidence and pending the owner: run the staged hash
 AC#1 selection-ceiling MAE/GMSD census (regenerated in-memory vs committed vectors) has not been run.
 
 2026-11-24 owner decision (accepted the recommendations in docs/Research/2026-11-24-aski78-rasterizer-options.md, section Owner decision). (1) ShapeData: run the staged hash experiment before choosing a mechanism. Pre-register the rule, run Stage 0 on both macOS 27.0.1 hosts and Stage 1 on the four listed hosts, and Stage 2 only for a qualifying arm. If arms qualify, prefer Core Text outlines plus CG fill (no new dependency), then tool-only FreeType 2.15.0 plus programmatic geometric glyphs; adopt per-key audit digests if none qualifies. Regeneration stays blocked. (2) Rendered goldens: option D. CPU-only outputs stay exact; the Core Image suites accept several committed digests per snapshot, added only for host variants that reproduce across repeated captures; a per-channel tolerance only where ASKI-112 shows inherent nondeterminism; G0 placement waits on its host-stability check. AC#2, AC#3 and AC#4 stay unchecked until the mechanism and the digest helper are implemented. The AC#1 census has not run.
+
+2026-11-30 AC#1 costing: docs/Research/2026-11-30-aski78-shapedata-drift-census.md, results in docs/Research/Results/2026-11-30-aski78-drift-census/. Readout pre-registered before any census number; no verdict. Host: M5 Max, macOS 27.2.1, Xcode 27.2. The audit reproduces the ASKI-97 CSVs row for row (9 of 10 sets drift, largest loaded-channel delta 0.00594, braille byte-identical). Selection-ceiling census (76 columns, oversample 2, both naturals corpora), committed versus in-memory regenerated vectors: frozen-reference blocks R_MAE and R_GMSD 1.0000 on both corpora with 0 and 1 of 7752 cells changing glyph; standard 61 and 98 cells, R_MAE 0.9998 and 0.9994; braille identical. minimal, dots, diagonal, cross and diamond render all-blank on both sides, so the census cannot see their drift. Per-OS raster maintenance cost is in note section 4. New lab option: `aski lab color selection-ceiling --shape-data regenerated`. One host only: Stage 0 (same-OS cross-host drift) is not addressed. The owner decision of 2026-11-24 is unchanged; regeneration stays blocked.
 <!-- SECTION:NOTES:END -->

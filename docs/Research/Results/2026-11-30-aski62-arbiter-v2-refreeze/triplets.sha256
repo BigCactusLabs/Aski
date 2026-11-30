@@ -1,0 +1,1 @@
+122c62beff05663502c308e3b04fa82a65aa358e2a5cf3f2c01ac6fd4032218b  shasum -a 256 pair-*.png | shasum -a 256

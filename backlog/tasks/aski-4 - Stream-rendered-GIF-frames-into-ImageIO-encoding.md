@@ -4,7 +4,7 @@ title: Stream rendered GIF frames into ImageIO encoding
 status: To Do
 assignee: []
 created_date: '2026-08-18T18:01:00Z'
-updated_date: '2026-11-24T21:27:33Z'
+updated_date: '2026-11-30T04:23:31Z'
 labels:
   - performance
   - video
@@ -60,4 +60,6 @@ Verification complete for the rejected candidate: 65 affected tests and full jus
 Audit 2026-11-24 (owner-approved): unchecked AC#2, #3, #5 and #6 and returned the task to To Do. Those ticks (e287ae2) recorded the rejected candidate's contracts and gates, not adopted production behavior: main still uses the batch encoder (`ASCIIGIFEncoder.write(_ frames:loopCount:to:)` in Sources/Aski/Video/ASCIIGIFEncoder.swift), and no GIF production code was integrated. The measured evidence stays in the 2026-11-13 notes and Scripts/research/aski4-2026-11-13/; the candidate source is Scripts/research/aski4-2026-11-13/candidate-source.patch. The remote branch cdx/aski4-streaming-gif-20261113 (0e897a3) is an earlier, pre-measurement copy of that candidate; it was never merged and is not needed as evidence. A next arm needs an owner and must deal with ImageIO retaining every source bitmap until finalize.
 
 2026-11-24 next-arm constraint (blotter bl_ca1d063da9be86b0cea5): an abandoned ImageIO GIF destination can leave a hidden sidecar beside the requested temporary file even after the destination is released. Use one owned sibling staging directory for ImageIO output, clean it on failure and after publication, and verify cleanup while the encode session is still alive. The lesson was only in the rejected candidate patch (Scripts/research/aski4-2026-11-13/candidate-source.patch).
+
+2026-11-30 research leg (proposals, not a decision): next arm should be chunked in-memory ImageIO destinations (CGImageDestinationCreateWithData, K frames each, finalize and release) joined at byte level into one library-written GIF89a file, with later chunks' palettes written as local colour tables. No new dependency. Three unrelated macOS projects shipped this design in 2026 and report flat memory. The lazy/mmap/purgeable provider arm is not recommended: external evidence and this project's RSS slope both place the per-frame cost inside CGImageDestinationFinalize. Fallback: an own dependency-free Swift GIF89a writer; gifski and libimagequant are ruled out by licence for an Apache-2.0 library. Proposed AC#2 split: byte-identical output when frame count <= K, and a pre-registered decoded-colour tolerance when it exceeds K, since per-chunk palettes differ. Check first: ImageIO's exact GIF byte layout (global or local table, disposal, extra extensions), by dumping a 3-frame and a 2-chunk ImageIO GIF. All external measurements are macOS; iOS is unmeasured. Stream output to a FileHandle and keep per-chunk encoding in memory so only the library-written file sits in the staging directory.
 <!-- SECTION:NOTES:END -->

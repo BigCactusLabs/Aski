@@ -1771,6 +1771,61 @@
       ],
       "summary" : "Read-only comparison for ASKI-96 AC#1. React Bits' Dither Veil (1eeb6f1) splits into eighteen parts. Aski already covers cell sampling, tone grade, Floyd–Steinberg diffusion, duotone output, and the photo under the veil. New: position-locked ordered tone thresholds (Bayer 8x8, void-and-cluster rank), a per-cell rank gate on mask coverage, and a rank-jittered hard-step reveal. Out of scope: pointer trail, shockwaves, rim band, background keying, per-channel RGB dither. The shipped dotMatrix control dithers at strength 0, and aski lab video cannot select dotMatrix; AC#2 must settle both.",
       "title" : "ASKI-96 — Dither Veil mechanism read against Aski"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-11-30",
+      "next_action" : "Owner decision on ASKI-107 AC#2 (approach); this instrument is the measurement for it.",
+      "path" : "docs/Research/2026-11-30-aski107-fullcolor-tone-baseline.md",
+      "related_specs" : [
+        "Sources/Aski/Aski.docc/Rendering.md"
+      ],
+      "results" : [
+        "docs/Research/Results/2026-11-30-aski107-fullcolor-baseline"
+      ],
+      "runners" : [
+        "AskiColorLab"
+      ],
+      "slug" : "2026-11-30-aski107-fullcolor-tone-baseline",
+      "status" : "complete",
+      "subsystem" : [
+        "color-science"
+      ],
+      "summary" : "Baseline for ASKI-107 AC#1. A default fullColor render at 132 columns and 1760 px keeps 16 to 19 percent of the light of two high-key corpus portraits on #000000 (mean channel error 85 and 109 of 255) and 7 to 12 percent of two low-key images; on #FFFFFF the high-key images reach 149 and 267 percent. The instrument passed all 18 recorded validation rows, including four known-wrong cases. No approach is judged.",
+      "title" : "ASKI-107 — fullColor tone and colour baseline"
+    },
+    {
+      "datasets" : [
+        "docs/Research/Corpus/nasa-steerable-v1",
+        "docs/Research/Corpus/nasa-structure-v1"
+      ],
+      "date" : "2026-11-30",
+      "next_action" : "AC#1 costing is recorded. The owner decision of 2026-11-24 stands: pre-register the staged experiment rule and run Stage 0 and Stage 1; regeneration stays blocked.",
+      "path" : "docs/Research/2026-11-30-aski78-shapedata-drift-census.md",
+      "related_specs" : [
+        "docs/Research/2026-11-24-aski78-rasterizer-options.md",
+        "docs/Research/2026-09-04-aski51-core-text-drift-policy.md",
+        "docs/Research/2026-09-02-aski-31-lattice-no-harm.md",
+        "Tools/BuildStandardVectors/BuildStandardVectors.swift",
+        "Tools/AskiToolSupport/FrozenRenderReference.swift"
+      ],
+      "results" : [
+        "docs/Research/Results/2026-11-30-aski78-drift-census"
+      ],
+      "runners" : [
+        "AskiColorLab",
+        "BuildStandardVectors"
+      ],
+      "slug" : "2026-11-30-aski78-shapedata-drift-census",
+      "status" : "complete",
+      "subsystem" : [
+        "shape-context",
+        "meta"
+      ],
+      "summary" : "Costing readout for ASKI-78 AC#1, pre-registered before any census number was read; no PASS or KILL. Control: committed ShapeData. Treatment: the loaded channels regenerated in memory on macOS 27.2.1 (M5 Max) with the committed BuildStandardVectors recipe. The audit reproduces the ASKI-97 record row for row (9 of 10 sets drift, largest loaded-channel delta 0.00594). Selection-ceiling census, 76 columns, oversample 2, exact lattice, both naturals corpora: on the frozen-reference blocks row R_MAE and R_GMSD are 1.0000 and 0 and 1 of 7752 cells change glyph; standard changes 61 and 98 cells with R_MAE 0.9998 and 0.9994; braille is identical; five sparse sets render all-blank on both sides, so the census cannot see their drift. The note also counts the per-OS raster maintenance cost from the repository.",
+      "title" : "ASKI-78 AC#1 - ShapeData drift selection census and per-OS raster cost"
     }
   ],
   "results" : [
@@ -2469,6 +2524,101 @@
       ],
       "schema_version" : "1",
       "summary" : "KEEP existing per-stage mask/glyph composition under the frozen rule; all registered applicable rows and known-difference controls pass. No production output or golden change."
+    },
+    {
+      "aski_git_sha" : "b0e4ab57d24b713649bab017c6ea8ab8f10b3e28",
+      "command" : "xcrun swift run -c release aski lab color fullcolor-baseline --output-dir <new-dir>",
+      "datasets" : [
+
+      ],
+      "date" : "2026-11-30",
+      "generators" : [
+
+      ],
+      "outputs" : [
+        "README.md",
+        "selection.csv",
+        "validation.csv",
+        "summary.csv",
+        "run.json",
+        "capture.log",
+        "SHA256SUMS"
+      ],
+      "path" : "docs/Research/Results/2026-11-30-aski107-fullcolor-baseline",
+      "provenance" : [
+        "Protocol and instrument committed at b0e4ab5 before the recorded capture; clean tree",
+        "Apple M5 Max, macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64",
+        "Capture exit 0; 18 of 18 validation rows pass; 4 images x 2 grounds",
+        "A development-tree run of the same binary gave identical selection and validation CSVs and a summary CSV identical except for the git SHA column"
+      ],
+      "runner" : "AskiColorLab",
+      "schema_version" : "1",
+      "summary" : "Default fullColor at 132 columns and 1760 px keeps 16.4 and 18.7 percent of the light of two high-key corpus portraits on #000000 and 6.9 and 12.4 percent of two low-key images; on #FFFFFF the high-key images reach 148.7 and 266.5 percent. Baseline only."
+    },
+    {
+      "aski_git_sha" : "11d3f401c7cb97c8c45f29a140e92b733d90bcf0",
+      "command" : "xcrun swift run -c release aski lab color arbiter stimuli --output-dir <bundle-dir> --seed 4242 --columns 80 --oversample 2 --footprint 24",
+      "datasets" : [
+
+      ],
+      "date" : "2026-11-30",
+      "generators" : [
+
+      ],
+      "outputs" : [
+        "README.md",
+        "SHA256SUMS",
+        "reproducibility.txt",
+        "triplets.sha256"
+      ],
+      "path" : "docs/Research/Results/2026-11-30-aski62-arbiter-v2-refreeze",
+      "provenance" : [
+        "Addendum naming the commit was committed before generation",
+        "Release build from a clean checkout at aski_git_sha; manifest aski_git_sha matches",
+        "Two generations: 206 of 207 files byte-identical; manifest.json differs only in its recorded output path",
+        "Bundle and key.json are kept outside the repository; only hashes are committed"
+      ],
+      "schema_version" : "1",
+      "summary" : "Arbiter v2 stimuli re-frozen at public commit 11d3f40 with the registered parameters; SHA-256 hashes of key.json, the manifest, all 51 sheets and one digest over the triplets are committed. No answers, VLM calls or scores."
+    },
+    {
+      "aski_git_sha" : "74f4b3ba006b94950e05d668d67cbb4d8be8bfd9",
+      "command" : "AskiColorLab selection-ceiling --charset standard,minimal,blocks,dots,lines,diagonal,cross,diamond,mixed,braille --columns 76 --oversample 2 --corpus <corpus> [--shape-data regenerated] --output <file>.csv",
+      "datasets" : [
+        "docs/Research/Corpus/nasa-steerable-v1",
+        "docs/Research/Corpus/nasa-structure-v1"
+      ],
+      "date" : "2026-11-30",
+      "generators" : [
+
+      ],
+      "outputs" : [
+        "audit-glyph-drift.csv",
+        "audit-set-summary.csv",
+        "audit-summary.md",
+        "control-steer.csv",
+        "control-steer.log",
+        "control-struct.csv",
+        "control-struct.log",
+        "treatment-steer.csv",
+        "treatment-steer.log",
+        "treatment-steer-paired.csv",
+        "treatment-struct.csv",
+        "treatment-struct.log",
+        "treatment-struct-paired.csv",
+        "ratios.csv"
+      ],
+      "path" : "docs/Research/Results/2026-11-30-aski78-drift-census",
+      "provenance" : [
+        "Apple M5 Max (Mac17,11), macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64",
+        "Readout pre-registered at a47e5ad before any census run; instrument at 74f4b3b; release build; each run under the shared gate lock with a 4 GB RSS abort (not triggered); all four runs exit 0",
+        "Audit: just audit-vectors --output-dir <scratch>/audit-debug at 11d3f40, debug build, exit 1 (TRIGGERED); files copied with an audit- prefix, absolute scratch path redacted in audit-summary.md",
+        "ratios.csv derived from the arm P rows of the four census CSVs and the two paired CSVs",
+        "Committed ShapeData untouched; SHA-256 of all ten .bin files unchanged from 11d3f40"
+      ],
+      "runner" : "AskiColorLab",
+      "schema_version" : "1",
+      "summary" : "ASKI-78 AC#1 costing readout (no verdict). Committed versus in-memory regenerated ShapeData on macOS 27.2.1: frozen-reference blocks R_MAE and R_GMSD 1.0000 on both corpora with 0 and 1 of 7752 cells changed; standard 61 and 98 cells changed, R_MAE 0.9998 and 0.9994; braille identical; five sparse sets render all-blank on both sides. The audit reproduces the ASKI-97 CSVs row for row."
     }
   ]
 }

@@ -1,0 +1,62 @@
+{
+  "askiGitSHA" : "b0e4ab57d24b713649bab017c6ea8ab8f10b3e28",
+  "command" : "xcrun swift run -c release aski lab color fullcolor-baseline --corpus-root <corpus-root> --output-dir <new-output-dir>",
+  "inputs" : [
+    {
+      "path" : "nasa-isoluminant-v1/assets/earthrise-artemis.jpg",
+      "role" : "low-key",
+      "sha256" : "39a58f5b3fe4b772f04ea702800b755eafe2e81cdfed53fbbaad1913ac2b7743"
+    },
+    {
+      "path" : "nasa-occupancy-v1/assets/james-lovell-portrait.jpg",
+      "role" : "high-key",
+      "sha256" : "61ccc841522ec29af64226979de3da1fbe96b995aa102e43491e2c283404d428"
+    },
+    {
+      "path" : "nasa-occupancy-v1/assets/mark-lee-portrait.jpg",
+      "role" : "high-key",
+      "sha256" : "04174570dbdaefce63e17002486a7bd784186b875b187a9a7766c7db78407a26"
+    },
+    {
+      "path" : "nasa-occupancy-v1/assets/multicolor-aurora.jpg",
+      "role" : "low-key",
+      "sha256" : "234f9b455e4d9778398308f45210654de460acd9afa0b8b3422a38b842995bc5"
+    }
+  ],
+  "operatingSystem" : "Version 27.2.1 (Build 26B8132)",
+  "renderSHA256" : {
+    "earthrise-artemis-fullcolor-black.png" : "f29fcafcb37452971aaf36033df58620a8e4e769519a9003b711d6d233f81a83",
+    "earthrise-artemis-fullcolor-white.png" : "72b76cb248b977e38167fc4affe356da714c05d4c58a03efe21cc25fd8d9f0f2",
+    "earthrise-artemis-mask-monochrome-black.png" : "9fc3318b22ecc80915ff4967f167f0f35a08564fb618494a9552c29bd5a42e88",
+    "james-lovell-portrait-fullcolor-black.png" : "1ac27b1ca26f1c727b30b6108ffcdca90c027859cfbe7d170c1f0ead96645467",
+    "james-lovell-portrait-fullcolor-white.png" : "99cccb0923a8e437ea8bc54e493a166f09fd5c3bc716999829d17bb985d8f8bf",
+    "james-lovell-portrait-mask-monochrome-black.png" : "bfe72f41ba844345a03720709621c5856b4868987012bfd4f03db5eb18df2113",
+    "mark-lee-portrait-fullcolor-black.png" : "e6e26cdf388fcb8ffa36cf8d20bf985eb836d80e5cc04cf8b183abdbe9a3e704",
+    "mark-lee-portrait-fullcolor-white.png" : "81777960893adf165d42e8a64d70171a7199ba5e248f1321ce5a39399e3b1b6b",
+    "mark-lee-portrait-mask-monochrome-black.png" : "c833dd81c1257094dee3a43fed05d4a1134a39e4ec4d943a3bf5105047498657",
+    "multicolor-aurora-fullcolor-black.png" : "24ec402280fc304a1b400e75534fe8a3b40d4ee74cf1b46588a5c7872927edd6",
+    "multicolor-aurora-fullcolor-white.png" : "e25e65a04b20c61cd524cb8e140757fce3671bc25e9f5e99e238d36d4145a56b",
+    "multicolor-aurora-mask-monochrome-black.png" : "a7395cfbcded52a4575aa3eeec586e35a83c915c08391a8bb35d07c1a73190da",
+    "solid-white-fullcolor-black.png" : "afc2854177492bea8b69f82c860be290002997128968634406d5cbb4c7b70aff",
+    "solid-white-fullcolor-white.png" : "8f19465c25a39b006f3e3d19eec78b356c7543ff14e997dba16fb433ce6cb2ab",
+    "solid-white-mask.png" : "afc2854177492bea8b69f82c860be290002997128968634406d5cbb4c7b70aff",
+    "stripes-mask.png" : "2f4e3d4e321fa0497160b7f3a1279bfa0f92fc8c0dc2d1fae70a4d254960d4fb"
+  },
+  "settings" : {
+    "algorithm" : "logPolar",
+    "cellAspect" : 2.200000047683716,
+    "charset" : "standard",
+    "columns" : 132,
+    "composition" : "encodedDisplay8Bit",
+    "grounds" : [
+      "#000000",
+      "#FFFFFF"
+    ],
+    "maskGround" : "#000000",
+    "maskPalette" : "monochrome",
+    "palette" : "fullColor",
+    "preserveAspect" : true,
+    "targetWidthResample" : "supersample factor 4, 4x4 linear-light reduction",
+    "width" : 1760
+  }
+}

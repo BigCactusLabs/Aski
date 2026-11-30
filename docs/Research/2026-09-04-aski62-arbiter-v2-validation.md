@@ -101,3 +101,29 @@ from the retired ones; the two freezes must not be mixed. Before generation, a d
 here names the commit. After generation, the pinned default VLM leg is collected once on the new
 stimuli and stays unopened until the owner submits the complete sitting. The section 5.1 gates
 above then apply to the new freeze.
+
+## Addendum 2026-11-30: re-freeze commit
+
+This addendum is committed before any re-freeze stimulus is generated.
+
+Retired: the stimuli generated at `dbf8e2a` and the default VLM decisions collected at
+`0f9226d`. No owner answers exist for them, and the VLM decisions were never opened and never
+scored. They are not to be opened, scored, or paired with any new key or sheet.
+
+Re-freeze commit: `11d3f401c7cb97c8c45f29a140e92b733d90bcf0`, the head of the public
+`origin/main` on 2026-11-30. The stimuli are generated with a release build from a source tree at
+exactly that commit:
+
+```bash
+xcrun swift run -c release aski lab color arbiter stimuli \
+  --output-dir <bundle-dir> \
+  --seed 4242 --columns 80 --oversample 2 --footprint 24
+```
+
+Protocol v2 is unchanged: its families and budget (V=6, D=6, X=6, C=20, M=8, R=5; 51 trials),
+seed 4242, columns 80, oversample 2, footprint 24, and the judge pin stay as registered. The
+visual bundle and `key.json` stay outside the repository until the sitting is scored. SHA-256
+hashes of the generated files are committed under
+`docs/Research/Results/2026-11-30-aski62-arbiter-v2-refreeze/` so a public clone can verify the
+bundle. After that, the pinned default VLM leg (V+D+X+M) is collected once on the new stimuli and
+stays unopened until the owner submits the complete 51-sheet sitting.

@@ -39,10 +39,13 @@ public struct AskiColorLabCommand: ParsableCommand {
             SelectionCeilingSubcommand.self,
             QueryOrthogonalitySubcommand.self,
             OrthogonalityRenderPairSubcommand.self,
+            NearWhiteTaperSubcommand.self,
+            NearWhiteTaperPacketSubcommand.self,
             ReferenceRecoverySubcommand.self,
             ConventionAblationSubcommand.self,
             PolarityGateSubcommand.self,
             TargetWidthGateSubcommand.self,
+            FullColorBaselineSubcommand.self,
             ArbiterSubcommand.self,
         ]
     )
@@ -438,6 +441,12 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
     )
     public var errorDiffusion: String?
     @Option(
+        name: .customLong("shape-data"),
+        help:
+            "ShapeData the converter selects with: committed (default, the shipped Resources/ShapeData bytes) or regenerated (ASKI-78: the builder recipe re-run in memory on this host; nothing is written to Resources). regenerated also prints, and with --output writes beside it as <name>-paired.csv, the per-fixture count of cells whose rendered glyph differs from the committed set, under this census converter and under the FrozenRenderReference conversion settings."
+    )
+    public var shapeData: String = RegeneratedShapeData.Source.committed.rawValue
+    @Option(
         name: .customLong("output"),
         help:
             "Write the machine-readable arm census to this CSV path. The frozen ASKI-28/30 rule is applied to this file and to nothing else; the stdout table is unaffected."
@@ -452,6 +461,9 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
 
     public func validate() throws {
         try ToolValidation.requireSafeGitSHA(gitShaOverride)
+        guard RegeneratedShapeData.Source(rawValue: shapeData) != nil else {
+            throw ValidationError("--shape-data must be committed or regenerated")
+        }
         // Arm A2 mirrors DotMatrixKernel, which clamps its strength to 0...1.
         if let errorDiffusion,
             try parseFloatList(errorDiffusion, flag: "--error-diffusion").contains(where: { $0 > 1 })
@@ -491,13 +503,25 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
             throw ValidationError("--z-normalized needs a --tone-weight grid to run at")
         }
 
+        let source = RegeneratedShapeData.Source(rawValue: shapeData) ?? .committed
+        let oversamples = try parseIntList(oversample, flag: "--oversample")
         let census = try SelectionCeiling.census(
             columns: columns,
-            oversamples: try parseIntList(oversample, flag: "--oversample"),
+            oversamples: oversamples,
             charsetNames: names, footprint: footprint, stride: stride, corpus: corpus,
             sweeps: sweeps, gitSHA: GitSHA.resolve(override: gitShaOverride),
-            shapeQueryPolarity: shapeQueryPolarityOption.shapeQueryPolarity)
+            shapeQueryPolarity: shapeQueryPolarityOption.shapeQueryPolarity,
+            shapeData: source)
         print(SelectionCeiling.format(census.rows, stride: stride))
+
+        var paired: [RegeneratedShapeData.PairedRow] = []
+        if source == .regenerated {
+            paired = try RegeneratedShapeData.paired(
+                columns: columns, oversamples: oversamples, charsetNames: names, corpus: corpus,
+                gitSHA: GitSHA.resolve(override: gitShaOverride),
+                shapeQueryPolarity: shapeQueryPolarityOption.shapeQueryPolarity)
+            print(RegeneratedShapeData.formatPaired(paired))
+        }
 
         if let output {
             let url = URL(fileURLWithPath: output)
@@ -505,6 +529,12 @@ public struct SelectionCeilingSubcommand: ParsableCommand {
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try (SelectionCeiling.csv(census.armRows) + "\n")
                 .write(to: url, atomically: true, encoding: .utf8)
+            if source == .regenerated {
+                let stem = url.deletingPathExtension().lastPathComponent
+                let pairedURL = url.deletingLastPathComponent().appending(path: "\(stem)-paired.csv")
+                try (RegeneratedShapeData.pairedCSV(paired) + "\n")
+                    .write(to: pairedURL, atomically: true, encoding: .utf8)
+            }
         }
     }
 }
@@ -609,6 +639,76 @@ public struct OrthogonalityRenderPairSubcommand: ParsableCommand {
         print(
             "cells \(pair.cells), changed \(pair.changedCells), production matches entry point: \(pair.productionMatchesEntryPoint)"
         )
+    }
+}
+
+public struct NearWhiteTaperSubcommand: ParsableCommand {
+    public static let configuration = CommandConfiguration(
+        commandName: "near-white-taper",
+        abstract:
+            "Render the frozen reference on one image as control and with the ASKI-111 near-white ink taper, and report the arm's registered invariants."
+    )
+    @Option(name: .customLong("input"), help: "Source image path.")
+    public var input: String
+    @Option(
+        name: .customLong("output-dir"),
+        help: "Directory for control.png, treatment.png and summary.txt.")
+    public var outputDirectory: String
+    @Option(name: .customLong("prefix"), help: "File-name prefix (default: none).")
+    public var prefix: String = ""
+    public init() {}
+
+    public func run() throws {
+        let image = try DemoImageIO.loadImage(at: input)
+        guard let arm = NearWhiteTaper.arm(image) else {
+            throw ValidationError("the frozen reference produced no grid for \(input)")
+        }
+        let directory = URL(fileURLWithPath: outputDirectory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let control = NearWhiteTaper.render(arm.control)
+        let treatment = NearWhiteTaper.render(arm.treatment)
+        try DemoImageIO.writePNG(control, to: directory.appending(path: "\(prefix)control.png").path)
+        try DemoImageIO.writePNG(treatment, to: directory.appending(path: "\(prefix)treatment.png").path)
+        let invariants = arm.invariants
+        let matches = NearWhiteTaper.pixelsEqual(control, FrozenRenderReference.render(image))
+        let summary = [
+            "input: \(URL(fileURLWithPath: input).lastPathComponent)",
+            "controlMatchesEntryPoint: \(matches)",
+            invariants.description,
+        ].joined(separator: "\n")
+        try (summary + "\n").write(
+            to: directory.appending(path: "\(prefix)summary.txt"), atomically: true, encoding: .utf8)
+        print(summary)
+        guard invariants.passes, matches else { throw ExitCode.failure }
+    }
+}
+
+public struct NearWhiteTaperPacketSubcommand: ParsableCommand {
+    public static let configuration = CommandConfiguration(
+        commandName: "near-white-taper-packet",
+        abstract:
+            "Build the ASKI-111 blinded review packet: randomized A/B views of the four registered portrait sky sites and the 21 held-out nasa-occupancy-v1 fixtures, with the key in a separate file."
+    )
+    @Option(name: .customLong("corpus"), help: "The nasa-occupancy-v1 assets directory.")
+    public var corpus: String
+    @Option(name: .customLong("output-dir"), help: "New packet directory; must not exist.")
+    public var outputDirectory: String
+    @Option(name: .customLong("key"), help: "New key file outside the packet directory; must not exist.")
+    public var key: String
+    public init() {}
+
+    public func run() throws {
+        let summary = try NearWhiteTaperPacket.build(
+            corpus: URL(fileURLWithPath: corpus), output: URL(fileURLWithPath: outputDirectory),
+            key: URL(fileURLWithPath: key))
+        print("portrait invariants:\n\(summary.portraitInvariants)")
+        print("held-out fixtures: \(summary.heldOut.count)")
+        print("held-out invariant failures: \(summary.heldOutInvariantFailures)")
+        print("packet files: \(summary.packetFiles.count)")
+        print("key sha256: \(summary.keySHA256)")
+        guard summary.portraitInvariants.passes, summary.heldOutInvariantFailures.isEmpty else {
+            throw ExitCode.failure
+        }
     }
 }
 
@@ -979,6 +1079,32 @@ public struct TargetWidthGateSubcommand: ParsableCommand {
             atomically: true,
             encoding: .utf8
         )
+    }
+}
+
+public struct FullColorBaselineSubcommand: ParsableCommand {
+    public static let configuration = CommandConfiguration(
+        commandName: FullColorBaseline.commandName,
+        abstract: "ASKI-107: measure light kept, cell colour error and glyph-ground contrast of fullColor renders."
+    )
+
+    @Option(
+        name: .customLong("corpus-root"),
+        help: "Corpus directory whose <corpus>/assets images are ranked for selection."
+    )
+    public var corpusRoot: String = "docs/Research/Corpus"
+
+    @OptionGroup public var provenance: ProvenanceOptions
+
+    public init() {}
+
+    public func run() throws {
+        let passed = try FullColorBaseline.run(
+            corpusRoot: corpusRoot,
+            outputDirectory: provenance.outputDirectory,
+            gitSHA: GitSHA.resolve(override: provenance.gitShaOverride)
+        )
+        guard passed else { throw ExitCode(LabExitCode.failure.rawValue) }
     }
 }
 
