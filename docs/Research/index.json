@@ -1908,7 +1908,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "Lead decision on the recommendation (no change). Revisit only if a crash report or a stress run on an affected release shows a Core Image failure. The Core Graphics concurrent-raster corruption goes to ASKI-112.",
+      "next_action" : "None for ASKI-117. Revisit the decision only if a crash report or a stress run on an affected release (macOS 15.4-15.6, iOS 18.4-18.6) shows a Core Image failure. The Core Graphics concurrent-raster corruption goes to ASKI-112; remove the probe's known-issue wrapper when ASKI-112 lands a fix.",
       "path" : "docs/Research/2026-12-07-aski117-cicontext-concurrent-render.md",
       "related_specs" : [
         "Sources/Aski/Effects/Internal/SharedCIContext.swift",
@@ -1929,7 +1929,7 @@
       "subsystem" : [
         "meta"
       ],
-      "summary" : "Recommendation: no change to the shared CIContext. No affected OS release (macOS 15.4/15.5, iOS 18.4/18.5) was available: the host runs macOS 27.2.1 and only iOS 27.0 and 27.2 simulator runtimes are installed, so the affected releases are not cleared. On the host, 18 threads calling createCGImage concurrently on EffectsRenderEngine.shared over prebuilt CIImages produced 0 byte mismatches in 18,000 renders in a debug build and 18,000 in a release build, and Thread Sanitizer (1,152 concurrent renders) reported no race; TSan does not instrument Core Image. The same stress found a different defect: concurrent renders whose glyph or mask rasters are drawn by Core Graphics differ from the serial reference (plain glyph renderer, no Core Image: 4,677 of 9,000 debug and 8,193 of 9,000 release renders, largest channel difference 179), while serial controls never differed. That matches Apple forum thread 851778 and belongs to ASKI-112.",
+      "summary" : "Decision (lead, 2026-12-07): no change to the shared CIContext. No affected OS release (macOS 15.4/15.5, iOS 18.4/18.5) was available: the host runs macOS 27.2.1 and only iOS 27.0 and 27.2 simulator runtimes are installed, so the affected releases are not cleared. On the host, 18 threads calling createCGImage concurrently on EffectsRenderEngine.shared over prebuilt CIImages produced 0 byte mismatches in 18,000 renders in a debug build and 18,000 in a release build, and Thread Sanitizer (1,152 concurrent renders) reported no race; TSan does not instrument Core Image. The same stress found a different defect: concurrent renders whose glyph or mask rasters are drawn by Core Graphics differ from the serial reference (plain glyph renderer, no Core Image: 4,677 of 9,000 debug and 8,193 of 9,000 release renders, largest channel difference 179), while serial controls never differed. That matches Apple forum thread 851778 and belongs to ASKI-112.",
       "title" : "ASKI-117 concurrent createCGImage on the shared CIContext"
     }
   ],

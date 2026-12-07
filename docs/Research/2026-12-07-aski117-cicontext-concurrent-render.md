@@ -4,9 +4,9 @@ slug: 2026-12-07-aski117-cicontext-concurrent-render
 date: 2026-12-07
 status: complete
 subsystem: [meta]
-summary: "Recommendation: no change to the shared CIContext. No affected OS release (macOS 15.4/15.5, iOS 18.4/18.5) was available: the host runs macOS 27.2.1 and only iOS 27.0 and 27.2 simulator runtimes are installed, so the affected releases are not cleared. On the host, 18 threads calling createCGImage concurrently on EffectsRenderEngine.shared over prebuilt CIImages produced 0 byte mismatches in 18,000 renders in a debug build and 18,000 in a release build, and Thread Sanitizer (1,152 concurrent renders) reported no race; TSan does not instrument Core Image. The same stress found a different defect: concurrent renders whose glyph or mask rasters are drawn by Core Graphics differ from the serial reference (plain glyph renderer, no Core Image: 4,677 of 9,000 debug and 8,193 of 9,000 release renders, largest channel difference 179), while serial controls never differed. That matches Apple forum thread 851778 and belongs to ASKI-112."
+summary: "Decision (lead, 2026-12-07): no change to the shared CIContext. No affected OS release (macOS 15.4/15.5, iOS 18.4/18.5) was available: the host runs macOS 27.2.1 and only iOS 27.0 and 27.2 simulator runtimes are installed, so the affected releases are not cleared. On the host, 18 threads calling createCGImage concurrently on EffectsRenderEngine.shared over prebuilt CIImages produced 0 byte mismatches in 18,000 renders in a debug build and 18,000 in a release build, and Thread Sanitizer (1,152 concurrent renders) reported no race; TSan does not instrument Core Image. The same stress found a different defect: concurrent renders whose glyph or mask rasters are drawn by Core Graphics differ from the serial reference (plain glyph renderer, no Core Image: 4,677 of 9,000 debug and 8,193 of 9,000 release renders, largest channel difference 179), while serial controls never differed. That matches Apple forum thread 851778 and belongs to ASKI-112."
 related_specs: [Sources/Aski/Effects/Internal/SharedCIContext.swift, Sources/Aski/Effects/ASCIIGrid+Effects.swift, Sources/Aski/Effects/TileGrid+Effects.swift, Sources/Aski/Renderers/ImageRenderer.swift, Sources/Aski/Effects/AskiRenderEngine.swift, Tests/AskiTests/SharedCIContextStressTests.swift]
-next_action: "Lead decision on the recommendation (no change). Revisit only if a crash report or a stress run on an affected release shows a Core Image failure. The Core Graphics concurrent-raster corruption goes to ASKI-112."
+next_action: "None for ASKI-117. Revisit the decision only if a crash report or a stress run on an affected release (macOS 15.4-15.6, iOS 18.4-18.6) shows a Core Image failure. The Core Graphics concurrent-raster corruption goes to ASKI-112; remove the probe's known-issue wrapper when ASKI-112 lands a fix."
 ---
 
 # ASKI-117: concurrent `createCGImage` on the shared `CIContext`
@@ -15,11 +15,12 @@ Apple forum thread [785954](https://developer.apple.com/forums/thread/785954) re
 sporadic `EXC_BAD_ACCESS` crashes in `CIContext` on macOS 15.4/15.5 and iOS 18.4/18.5, and
 an Apple DTS reply hedges that serialising calls would likely avoid a "data race within
 CI". This note lists where Aski renders through its one shared context, reports a stress
-run and a Thread Sanitizer run, and recommends a decision. The decision is the lead's.
+run and a Thread Sanitizer run, and records the decision.
 
-## Recommendation
+## Decision
 
-**No change.** Keep the one shared `CIContext` without a lock.
+**No change** (lead decision, 2026-12-07). Keep the one shared `CIContext` without a lock.
+The evidence:
 
 - Apple's [`CIContext` reference](https://developer.apple.com/documentation/coreimage/cicontext)
   says "multiple threads can use the same `CIContext` instance to render `CIImage`
@@ -35,10 +36,11 @@ run and a Thread Sanitizer run, and recommends a decision. The decision is the l
 - On this host, concurrent `createCGImage` through the shared context produced no byte
   difference, crash or sanitizer report (below).
 
-What the evidence does not show: anything about macOS 15.4-15.6 or iOS 18.4-18.6. No
-affected release was available (next section), so the host runs are supporting evidence
-only and do not clear those releases. If a crash report from an affected release appears,
-the smallest change is described at the end of this note.
+Limit: the evidence shows nothing about macOS 15.4-15.6 or iOS 18.4-18.6. No affected
+release was available (next section), so the host runs are supporting evidence only and
+do not clear those releases. Revisit the decision only if a crash report or a stress run
+on an affected release shows a Core Image failure; the smallest change for that case is
+described at the end of this note.
 
 ## Affected releases available
 
@@ -107,6 +109,12 @@ Each arm renders every case once for a serial reference, runs the same rounds on
 (serial control), then on 18 threads (`activeProcessorCount`), and compares the raw bytes of
 every output with the reference. A crash, a failed render or any byte difference counts.
 Each sync iteration runs in an `autoreleasepool`. Arms run one at a time.
+In `syncPaths`, `asyncEngine` and `coreGraphicsOnly`, only the concurrent-phase mismatch
+expectation is marked as an intermittent known issue (`withKnownIssue`, citing ASKI-112
+and thread 851778; removed when ASKI-112 lands a fix). Serial controls, render counts and
+both `ciOnly` phases stay strict. The results table below was recorded before that
+wrapper was added; a 16-round run after it passed with three known issues recorded and
+`ciOnly` clean (0 / 576).
 
 | Arm | What runs concurrently | Production call it exercises |
 | --- | --- | --- |
@@ -153,7 +161,7 @@ Cells are mismatched renders / concurrent renders. Every serial control (1,000, 
   that defect is owned by ASKI-112 and was not investigated here. Serialising
   `createCGImage` would not affect it.
 
-## If the lead rules to serialise
+## If a later ruling serialises
 
 The smallest change is a lock in `SharedCIContext`
 ([SharedCIContext.swift](../../Sources/Aski/Effects/Internal/SharedCIContext.swift)): an
