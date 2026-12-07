@@ -1,0 +1,22 @@
+== main vs control
+control  clean  n=3 wall=[6.72, 6.7, 6.65] median=6.70s rss_median=785711104 bytes
+control  link   n=3 wall=[1.23, 1.23, 1.23] median=1.23s rss_median=310935552 bytes
+control  warm   n=3 wall=[1.04, 1.04, 1.04] median=1.04s rss_median=156516352 bytes
+main     clean  n=3 wall=[8.77, 8.75, 8.71] median=8.75s rss_median=2306916352 bytes
+main     link   n=3 wall=[1.3, 1.3, 1.29] median=1.30s rss_median=351633408 bytes
+main     warm   n=3 wall=[1.11, 1.11, 1.11] median=1.11s rss_median=169820160 bytes
+clean: main-control = +2.05s (+30.6%); fires(either)=True fires(both)=False
+warm: main-control = +0.07s (+6.7%); fires(either)=False fires(both)=False
+verdict (pre-registered, either limit): INVESTIGATE
+alternative reading (both limits): ACCEPT (subject to distribution check)
+== option1 (labelled main) vs control
+control  clean  n=3 wall=[6.72, 6.7, 6.65] median=6.70s rss_median=785711104 bytes
+control  link   n=3 wall=[1.23, 1.23, 1.23] median=1.23s rss_median=310935552 bytes
+control  warm   n=3 wall=[1.04, 1.04, 1.04] median=1.04s rss_median=156516352 bytes
+main     clean  n=3 wall=[8.25, 8.38, 8.31] median=8.31s rss_median=1006714880 bytes
+main     link   n=3 wall=[1.26, 1.27, 1.26] median=1.26s rss_median=352911360 bytes
+main     warm   n=3 wall=[1.07, 1.13, 1.07] median=1.07s rss_median=161300480 bytes
+clean: main-control = +1.61s (+24.0%); fires(either)=True fires(both)=False
+warm: main-control = +0.03s (+2.9%); fires(either)=False fires(both)=False
+verdict (pre-registered, either limit): INVESTIGATE
+alternative reading (both limits): ACCEPT (subject to distribution check)

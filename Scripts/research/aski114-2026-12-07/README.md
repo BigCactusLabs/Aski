@@ -131,3 +131,26 @@ Any firing is a miss, recorded as a miss. The peak single-process RSS (median of
 and which process it is) is reported for each arm as attribution only; it does not decide the
 verdict. Prediction written before measuring: clean excess about +1.0 to +1.3 s, peak about
 1.0 GiB, so the time verdict is uncertain.
+
+## Option 1 result (measured after the section above was committed)
+
+Run: [option1-samples.tsv](data/option1-samples.tsv), summaries in
+[option1-summary.txt](data/option1-summary.txt) (option 1 is relabelled `main` for the unchanged
+summarizer), binaries in [option1-binaries.tsv](data/option1-binaries.tsv). Arms `arm2main`,
+`arm2ctrl`, `arm2opt1` (equal-length names, one parent). Order: p0 control, main, option 1
+(excluded); s1 control, main, option 1; s2 option 1, main, control; s3 main, control, option 1.
+
+| Arm | Clean median | Excess | Warm median | Excess | Peak (clean median) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| control | 6.70 s | | 1.04 s | | 749 MiB |
+| main | 8.75 s | +2.05 s (+30.6%) | 1.11 s | +0.07 s (+6.7%) | 2,200 MiB |
+| option 1 | 8.31 s | +1.61 s (+24.0%) | 1.07 s | +0.03 s (+2.9%) | 960 MiB |
+
+**Miss** under the pre-registered criterion (clean +24.0% fires the 20% limit). Verdict KEEP.
+
+Patch: [option1-merge-small-labs.patch](option1-merge-small-labs.patch) (`git apply` at `5fee570`;
+moves the five directories under `Tools/AskiSmallLabs/`). Surface evidence:
+[option1-surface-hashes.tsv](data/option1-surface-hashes.tsv) (76 captures from `aski` and the six
+historical executables, SHA-256 of main and option 1, all equal) and
+[option1-lab-tests.txt](data/option1-lab-tests.txt) (243 tests in 36 suites passed on the prototype:
+command-surface golden tests plus every suite of the merged labs).
