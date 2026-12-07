@@ -2,11 +2,11 @@
 title: "ASKI-112 - concurrent translucent glyph drawing explains the MaskSnapshotTests one-pixel flake"
 slug: 2026-12-07-aski112-mask-snapshot-flake-diagnosis
 date: 2026-12-07
-status: active
+status: complete
 subsystem: [meta]
-summary: "Diagnosis of the intermittent one-pixel, off-by-one failure of docc-mask-ground-before. Core Graphics corrupts the cell raster when two or more threads draw translucent glyphs or shapes into separate 8-bit contexts at once. A harness reproduced the flake's exact signature (one pixel, one level) and larger corruption: 19.9-21.2% of snapshot renders differed from the serial reference with 8 threads, 0.04% with 2, 11.5% when the other threads drew translucent glyphs and 0% when they drew opaque ones; every serial control and every lock arm was 0. The Core Image stage and the snapshot comparison never differed. Antialiasing off and a 16-bit context did not remove the corruption, unlike the forum report that opened this lead; one process-wide lock around the drawing did, in two measured patch shapes. Product renders made concurrently are affected, not only the test. Fix choice is pending the lead's ruling."
+summary: "Diagnosis of the intermittent one-pixel, off-by-one failure of docc-mask-ground-before. Core Graphics corrupts the cell raster when two or more threads draw translucent glyphs or shapes into separate 8-bit contexts at once. A harness reproduced the flake's exact signature (one pixel, one level) and larger corruption: 19.9-21.2% of snapshot renders differed from the serial reference with 8 threads, 0.04% with 2, 11.5% when the other threads drew translucent glyphs and 0% when they drew opaque ones; every serial control and every lock arm was 0. The Core Image stage and the snapshot comparison never differed. Antialiasing off and a 16-bit context did not remove the corruption, unlike the forum report that opened this lead; one process-wide lock around the drawing did, in two measured patch shapes. Product renders made concurrently are affected, not only the test. Fix (lead ruling): one process-wide lock, RasterDrawLock, held per raster loop at every Aski site that draws antialiased or translucent content; on the fixed tree every per-site, mixed-path and snapshot arm is 0 mismatched, and a permanent regression test covers each locked site."
 related_specs: [Tests/AskiTests/MaskSnapshotTests.swift, Sources/Aski/Effects/Internal/CellRasterBuilder.swift, Sources/Aski/Renderers/ImageRenderer.swift, Sources/Aski/Effects/ASCIIGrid+Effects.swift, Scripts/research/aski112-2026-12-07/README.md]
-next_action: "Lead ruling on the fix: patch B (one lock per glyph loop) or patch A (one lock per draw), and the scope (glyph loops only, or also the mask-fallback overlay, braille and tile fills). Then implement, run the harness arms on the fixed tree, run just check three times (AC#4) and resolve blotter cut bl_00a656873d4745d045cc."
+next_action: "Lead: review the fix in the batch PR, decide whether AC#4 needs more than the one just check run, and resolve blotter cut bl_00a656873d4745d045cc. Test helpers that draw translucent text outside the lock (RenderConcurrencyTests) can still corrupt a concurrent Aski render in the gate; see the Fix section."
 ---
 
 # ASKI-112 - concurrent translucent glyph drawing explains the MaskSnapshotTests one-pixel flake
@@ -139,7 +139,7 @@ where at least one draws translucent glyphs (masks with soft edges or partial co
 with alpha below 1, `.multiplyCoverage` with coverage below 1), can return pixels that differ
 from a serial render by more than 100 levels inside a glyph cell. Measured: the effects path
 (the snapshot scene) and the plain path (`ASCIIGrid.drawCells`, the soft-mask stressor, 16.0%).
-Not measured but drawing the same way: the mask-fallback overlay
+Not measured during the diagnosis (see the Fix section for the later measurements) but drawing the same way: the mask-fallback overlay
 ([ImageRenderer.swift:1103-1158](../../Sources/Aski/Renderers/ImageRenderer.swift), `setAlpha` and
 `CTLineDraw`), braille dots ([BrailleRasterizer.swift:81](../../Sources/Aski/CharacterSets/Braille/BrailleRasterizer.swift)),
 and the tile fills and strokes with translucent colours
@@ -190,10 +190,141 @@ within run-to-run noise. Wall clock p50 in milliseconds:
    fixable concurrency defect, not inherent backend nondeterminism, and the full defect reaches
    deltas over 100.
 
+## Fix (lead ruling, implemented)
+
+Ruling (lead, 2026-12-07): patch B's shape, one process-wide lock held per raster loop, on
+every OS release without an availability gate, shared by every Aski site that draws
+antialiased or translucent content with Core Graphics.
+[RasterDrawLock](../../Sources/Aski/Renderers/RasterDrawLock.swift) wraps an
+`OSAllocatedUnfairLock`; debug builds check that the caller does not already hold it, because
+the lock is not recursive. Line numbers below are at the fix commit `7b68a2f`.
+
+| Site | Locked region |
+| --- | --- |
+| `ASCIIGrid.renderImage(scale:)` | background fill, mask-fallback overlay, glyph and braille loop ([ImageRenderer.swift:264](../../Sources/Aski/Renderers/ImageRenderer.swift)) |
+| Exact-width direct arm (also under the supersampled arm) | the same ([ImageRenderer.swift:444](../../Sources/Aski/Renderers/ImageRenderer.swift)) |
+| `renderExtendedRangeImage` | background fill and glyph loop ([ImageRenderer.swift:900](../../Sources/Aski/Renderers/ImageRenderer.swift)) |
+| Mask-ground branch renderer | both branch contexts' fills, glyph loop and overlay; the coverage images and the Core Image blend run after it ([ImageRenderer.swift:1026](../../Sources/Aski/Renderers/ImageRenderer.swift)) |
+| `CellRasterBuilder.makeASCIIRaster` (effects path) | glyph and braille loop ([CellRasterBuilder.swift:70](../../Sources/Aski/Effects/Internal/CellRasterBuilder.swift)) |
+| `TileGrid.renderImage` | fills, grout, fallback overlay, tile loop with studs and bevels ([TileGrid+Rendering.swift:114](../../Sources/Aski/Tiles/TileGrid+Rendering.swift)) |
+| `TileGrid.renderCellsForRaster` (tile effects raster) | grout and tile loop ([TileGrid+Rendering.swift:339](../../Sources/Aski/Tiles/TileGrid+Rendering.swift)) |
+| `CoverageImageBuilder.makeTile` | antialiased gray cell-path fills ([CoverageImageBuilder.swift:166](../../Sources/Aski/Masking/CoverageImageBuilder.swift)) |
+| `BrailleRasterizer.rasterize` | dot drawing ([BrailleRasterizer.swift:39](../../Sources/Aski/CharacterSets/Braille/BrailleRasterizer.swift)) |
+| `RasterizedCharacterSet` glyph rasteriser | fill and `CTLineDraw` ([RasterizedCharacterSet.swift:109](../../Sources/Aski/CharacterSets/RasterizedCharacterSet.swift)) |
+
+Nesting checked: `drawCells`, `drawMaskFallbackOverlay`, `BrailleRasterizer.draw`, the tile
+`drawCells`/`renderCell`/`TileShading` helpers and `drawTileFallbackOverlay` take no lock and
+run only inside the regions above; `makeTileRaster` calls `renderCellsForRaster` without
+holding the lock; the mask-ground and effects routes return before the plain renderers take
+it. The regions contain no `await` (the closure is synchronous) and no Core Image render.
+
+Not locked, with the reason:
+
+- Conversion and encoding image draws:
+  [CellSampling.swift:193](../../Sources/Aski/CellSampling.swift),
+  [MaskSampler.swift:79](../../Sources/Aski/Masking/MaskSampler.swift),
+  [OwnedBitmapImage.swift:120](../../Sources/Aski/Effects/Internal/OwnedBitmapImage.swift) and
+  [ASCIIVideoEncoder.swift:193-196](../../Sources/Aski/Video/ASCIIVideoEncoder.swift) draw one
+  image (or an opaque fill) per call. Measured unlocked with a translucent source on 8 threads:
+  0 / 1,600 each (the encoder as a replica of its private drawing), and 0 / 800 for each of
+  them while the other threads drew locked translucent glyphs, which were also 0 / 800. They
+  are outside the render path the ruling locks.
+- Contexts that draw nothing: the target-width reducer's destination
+  ([ImageRenderer.swift:574](../../Sources/Aski/Renderers/ImageRenderer.swift), byte writes),
+  `makeASCIIByteImage` ([CoverageImageBuilder.swift:76](../../Sources/Aski/Masking/CoverageImageBuilder.swift),
+  byte copy) and the 1x1 fallbacks ([ImageRenderer.swift:1205](../../Sources/Aski/Renderers/ImageRenderer.swift),
+  [TileGrid.swift:36](../../Sources/Aski/Tiles/TileGrid.swift),
+  [ASCIIGrid+Effects.swift:748](../../Sources/Aski/Effects/ASCIIGrid+Effects.swift)).
+
+### Measurements before and after
+
+A second opt-in harness, [ASKI112SitesTests.swift](../../Scripts/research/aski112-2026-12-07/ASKI112SitesTests.swift),
+runs each site on 8 threads at once and byte-compares every output with a serial reference
+(debug build). "Before" is the base tree `421ace5` (sites added later were measured on the fixed
+tree with the lock body bypassed, marked *); "after" is the fixed tree. Renders mismatched /
+renders:
+
+| Site | Before | After |
+| --- | --- | --- |
+| Plain glyph render, translucent cells | 1,570 / 1,600 | 0 / 1,600 |
+| Braille, translucent | 1,580 / 1,600 | 0 / 1,600 |
+| Braille, opaque | 0 / 1,600 | 0 / 1,600 |
+| Mask-fallback overlay, `.character` | 1,551 / 1,600 | 0 / 1,600 |
+| Mask-fallback overlay, `.solid` (alpha 0.7) and `.originalImage` | 0 / 1,600 each | 0 / 1,600 each |
+| Exact-width render* | 798 / 800 | 0 / 1,600 |
+| Mask-ground branch render* | 780 / 800 | 0 / 1,600 |
+| Effects cell raster, translucent* | 777 / 800 | 0 / 1,600 |
+| Extended-range render (opaque cells only, as the path requires)* | 0 / 800 | 0 / 1,600 |
+| Tile brick render | 315 / 1,600 | 0 / 1,600 |
+| Tile pixel-art render | 0 / 1,600 | 0 / 1,600 |
+| Tile effects raster | 261 / 1,600 | 0 / 1,600 |
+| Tile coverage mask | 620 / 1,600 | 0 / 1,600 |
+| `BrailleRasterizer.rasterize`, `RasterizedCharacterSet` | 0 / 1,600 each | 0 / 1,600 each |
+| Mixed: tile brick with translucent glyphs | 320 / 800 and 663 / 800 | 0 / 800 and 0 / 800 |
+| Mixed: tile pixel-art with translucent glyphs | 0 / 800 and 483 / 800 | 0 / 800 and 0 / 800 |
+| Mixed: opaque braille with translucent glyphs | 0 / 800 and 145 / 800 | 0 / 800 and 0 / 800 |
+
+Pixel-art tiles and opaque braille were never corrupted themselves but raised the corruption
+of the glyph renders beside them (483 / 800 and 145 / 800, against 28-93 / 800 when the partner
+threads drew single images), so they draw inside the lock too. Antialiased edges in an
+opaque gray context are affected (tile coverage mask, 39%), while the two glyph-set rasterisers
+were not in these runs; they are locked because they draw antialiased content.
+
+The snapshot harness on the fixed tree (`ASKI112ConcurrencyTests`, 8 threads): `full` 0 /
+16,000 renders; `stress-translucent` 0 / 1,000 snapshot and 0 / 7,000 translucent renders;
+`stress` 0 / 1,000 and 0 / 7,000; `stages` 0 / 1,600 for each of raster, Core Image and
+redraw. The serial render still equals the committed golden. Raw output:
+[results/](../../Scripts/research/aski112-2026-12-07/results/) (`sites-*.txt`, `fix-*.txt`).
+
+### Regression test
+
+[RasterDrawLockTests](../../Tests/AskiTests/RasterDrawLockTests.swift) runs in the normal gate
+(about 0.85 s in a debug build). It renders 11 arms on 8 threads, each byte-compared with a
+serial reference made first, every render in an `autoreleasepool`: plain glyphs, braille,
+exact-width, mask-fallback overlay, mask ground, effects cell raster, the effects cell raster of
+the MaskSnapshotTests scene, tile render, tile raster, tile coverage, and tile with glyphs at
+once. Renders per single-site arm are chosen from the unlocked rate so that a missing lock goes
+unnoticed with probability (1 - rate)^renders below 1e-6 (the test checks this): for example 0.81^72 = 2.6e-7 for the tile
+render, 0.844^88 = 3.3e-7 for the snapshot scene raster, 0.65^40 = 3.3e-8 for tile coverage,
+and below 1e-11 for the glyph arms (8 renders at 96-99%). With the lock body bypassed, 20 of 20
+runs failed and every arm reported mismatches in every run (fewest: 3 of 40 tile-coverage
+renders, 4 of 88 snapshot-scene renders). The extended-range path and the two glyph-set
+rasterisers showed no unlocked failure, so no test can show their lock missing.
+
+The ASKI-117 probe ([SharedCIContextStressTests](../../Tests/AskiTests/SharedCIContextStressTests.swift))
+now runs strict: 0 mismatches in every arm at 200 rounds on 18 workers, debug and release.
+Concurrency cost: its `syncPaths` arm rendered 14,400 renders on 18 workers in 66.9 s (debug)
+against 800 on one worker in 4.4 s, so glyph rasterisation now runs about one render at a time
+across the process. `just bench` was not rerun for this change.
+
+### Drawing the lock cannot cover
+
+Host code that draws translucent text on another thread still corrupts Aski renders: an
+unlocked translucent `CTLineDraw` loop running beside locked glyph renders corrupted 15 / 800
+of the Aski renders (and 161 / 800 of its own). Unlocked antialiased opaque ellipses and a
+gradient-plus-stroke scene did not (0 / 800 each). Test helpers under `Tests/` that draw this
+way while suites run in parallel:
+
+- Translucent text: [RenderConcurrencyTests.swift:60](../../Tests/AskiTests/RenderConcurrencyTests.swift)
+  (the measured aggressor pattern).
+- `BrailleRasterizer.draw` into a test context, outside the lock:
+  [ImageRendererTests.swift:106](../../Tests/AskiTests/ImageRendererTests.swift),
+  [BrailleRasterizerTests.swift:90](../../Tests/AskiTests/BrailleRasterizerTests.swift).
+- Antialiased paths, gradients or strokes (measured patterns did not corrupt Aski renders):
+  [MaskSnapshotTests.swift:235](../../Tests/AskiTests/MaskSnapshotTests.swift),
+  [VideoEarlySelectionIntegrationTests.swift:156](../../Tests/AskiTests/VideoEarlySelectionIntegrationTests.swift),
+  [TargetSizePreparationTests.swift:523-541, 594-597, 662](../../Tests/AskiTests/TargetSizePreparationTests.swift),
+  [VideoPipelineTests.swift:208](../../Tests/AskiTests/VideoPipelineTests.swift),
+  [ImageIODecodeStabilityTests.swift:412](../../Tests/AskiTests/ImageIODecodeStabilityTests.swift).
+- Tools code the lab tests reach: [GlyphCellRaster.swift:91](../../Tools/AskiToolSupport/GlyphCellRaster.swift)
+  draws braille outside the lock.
+
+The other test draws are opaque rect fills or single image draws. The suites were not
+restructured.
+
 ## Not done
 
-- No full `just check` core-phase repetitions were run; the reproduction is the harness.
-- The tile, braille and mask-fallback-overlay paths were not run under concurrency.
+- One `just check` run on the fixed tree (see the ASKI-112 task notes), not three.
 - Older OS releases were not tested, so whether the defect is specific to macOS 26-27 is
   unknown here.
 - The benchmark captures are single runs; a decision on patch A versus B on cost grounds would

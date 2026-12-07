@@ -1,0 +1,58 @@
+sites rounds=200 threads=8 per site
+  overlay-solid 1.3 s
+  overlay-image 1.9 s
+  overlay-character 1.4 s
+  braille-draw 2.4 s
+  braille-draw-translucent 2.7 s
+  braille-rasterize 0.9 s
+  charset 2.3 s
+  tile-pixelart 0.7 s
+  tile-brick 4.5 s
+  tile-raster 4.0 s
+  coverage-tile 1.0 s
+  read-rgba8 0.0 s
+  mask-sample 0.2 s
+  owned-bitmap 0.1 s
+  encoder-draw 0.1 s
+  glyph-translucent 1.3 s
+  mixed-braille-glyph 1.9 s
+  mixed-encoder-glyph 0.9 s
+  mixed-mask-glyph 0.9 s
+  mixed-overlay-tile 1.4 s
+  mixed-owned-glyph 0.8 s
+  mixed-pixelart-glyph 1.1 s
+  mixed-read-glyph 0.9 s
+  mixed-tile-glyph 2.9 s
+RESULT braille-draw: 0/1600 mismatched (0.000%)
+RESULT braille-draw-translucent: 0/1600 mismatched (0.000%)
+RESULT braille-rasterize: 0/1600 mismatched (0.000%)
+RESULT charset: 0/1600 mismatched (0.000%)
+RESULT coverage-tile: 0/1600 mismatched (0.000%)
+RESULT encoder-draw: 0/1600 mismatched (0.000%)
+RESULT glyph-translucent: 0/1600 mismatched (0.000%)
+RESULT mask-sample: 0/1600 mismatched (0.000%)
+RESULT mixed-braille-glyph:braille-draw: 0/800 mismatched (0.000%)
+RESULT mixed-braille-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-encoder-glyph:encoder-draw: 0/800 mismatched (0.000%)
+RESULT mixed-encoder-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-mask-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-mask-glyph:mask-sample: 0/800 mismatched (0.000%)
+RESULT mixed-overlay-tile:overlay-image: 0/800 mismatched (0.000%)
+RESULT mixed-overlay-tile:tile-pixelart: 0/800 mismatched (0.000%)
+RESULT mixed-owned-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-owned-glyph:owned-bitmap: 0/800 mismatched (0.000%)
+RESULT mixed-pixelart-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-pixelart-glyph:tile-pixelart: 0/800 mismatched (0.000%)
+RESULT mixed-read-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-read-glyph:read-rgba8: 0/800 mismatched (0.000%)
+RESULT mixed-tile-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-tile-glyph:tile-brick: 0/800 mismatched (0.000%)
+RESULT overlay-character: 0/1600 mismatched (0.000%)
+RESULT overlay-image: 0/1600 mismatched (0.000%)
+RESULT overlay-solid: 0/1600 mismatched (0.000%)
+RESULT owned-bitmap: 0/1600 mismatched (0.000%)
+RESULT read-rgba8: 0/1600 mismatched (0.000%)
+RESULT tile-brick: 0/1600 mismatched (0.000%)
+RESULT tile-pixelart: 0/1600 mismatched (0.000%)
+RESULT tile-raster: 0/1600 mismatched (0.000%)
+done in 35.6 s

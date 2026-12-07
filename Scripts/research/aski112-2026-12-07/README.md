@@ -43,6 +43,18 @@ channel delta). Pixel coordinates use a top-left origin.
 The `full` arm with `ASKI112_ROUNDS=1000` was also run under the machine lock to compare
 throughput with the patches below applied.
 
+## Per-site harness (fix phase)
+
+[ASKI112SitesTests.swift](ASKI112SitesTests.swift) runs when `ASKI112_SITES` (a comma-separated
+list of site names, or `all`) and `ASKI112_OUT` are set; `ASKI112_ROUNDS`, `ASKI112_THREADS`
+and `ASKI112_LABEL` (output file `sites-<label>.txt`) are optional. Each round, every thread
+runs the same draw site, or for a `mixed-*` arm even threads run one site and odd threads
+another; every output is byte-compared with a serial reference. Sites cover each locked Aski
+draw site, the unlocked conversion and encoding image draws, and test-helper drawing patterns.
+Copy it into `Tests/AskiTests/` the same way as the suite above. To measure a site without the
+lock on the fixed tree, temporarily make `RasterDrawLock.withLock` call `body()` directly,
+rebuild, run, and restore the file.
+
 ## Patches measured (not committed to production)
 
 - [patch-a-per-draw-lock.diff](patch-a-per-draw-lock.diff): one process-wide `NSLock` around
@@ -58,4 +70,7 @@ Apply one with `git apply`, rebuild, run the arms, then `git checkout --` the tw
 [results/](results/) holds the `arm-*.txt` output of every run cited in the note, named by run.
 The runs `full-r1`, `stages-r1`, `replica-r1`, `synthetic-r1` and `stress-r1` used the first
 version of the harness, which had no histogram and no `stress-translucent`, `replica-serial`
-or `synthetic-opaque` arms; the other runs used the committed version.
+or `synthetic-opaque` arms; the other runs used the committed version. `sites-*.txt` are
+per-site harness runs (`sites-prefix` on the base tree, `sites-bypass` on the fixed tree with
+the lock body bypassed, `sites-fix` and `sites-helpers-fix` on the fixed tree), and `fix-*.txt`
+are the snapshot-harness arms on the fixed tree.

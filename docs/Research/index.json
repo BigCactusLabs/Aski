@@ -1908,7 +1908,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "Lead ruling on the fix: patch B (one lock per glyph loop) or patch A (one lock per draw), and the scope (glyph loops only, or also the mask-fallback overlay, braille and tile fills). Then implement, run the harness arms on the fixed tree, run just check three times (AC#4) and resolve blotter cut bl_00a656873d4745d045cc.",
+      "next_action" : "Lead: review the fix in the batch PR, decide whether AC#4 needs more than the one just check run, and resolve blotter cut bl_00a656873d4745d045cc. Test helpers that draw translucent text outside the lock (RenderConcurrencyTests) can still corrupt a concurrent Aski render in the gate; see the Fix section.",
       "path" : "docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md",
       "related_specs" : [
         "Tests/AskiTests/MaskSnapshotTests.swift",
@@ -1924,11 +1924,11 @@
 
       ],
       "slug" : "2026-12-07-aski112-mask-snapshot-flake-diagnosis",
-      "status" : "active",
+      "status" : "complete",
       "subsystem" : [
         "meta"
       ],
-      "summary" : "Diagnosis of the intermittent one-pixel, off-by-one failure of docc-mask-ground-before. Core Graphics corrupts the cell raster when two or more threads draw translucent glyphs or shapes into separate 8-bit contexts at once. A harness reproduced the flake's exact signature (one pixel, one level) and larger corruption: 19.9-21.2% of snapshot renders differed from the serial reference with 8 threads, 0.04% with 2, 11.5% when the other threads drew translucent glyphs and 0% when they drew opaque ones; every serial control and every lock arm was 0. The Core Image stage and the snapshot comparison never differed. Antialiasing off and a 16-bit context did not remove the corruption, unlike the forum report that opened this lead; one process-wide lock around the drawing did, in two measured patch shapes. Product renders made concurrently are affected, not only the test. Fix choice is pending the lead's ruling.",
+      "summary" : "Diagnosis of the intermittent one-pixel, off-by-one failure of docc-mask-ground-before. Core Graphics corrupts the cell raster when two or more threads draw translucent glyphs or shapes into separate 8-bit contexts at once. A harness reproduced the flake's exact signature (one pixel, one level) and larger corruption: 19.9-21.2% of snapshot renders differed from the serial reference with 8 threads, 0.04% with 2, 11.5% when the other threads drew translucent glyphs and 0% when they drew opaque ones; every serial control and every lock arm was 0. The Core Image stage and the snapshot comparison never differed. Antialiasing off and a 16-bit context did not remove the corruption, unlike the forum report that opened this lead; one process-wide lock around the drawing did, in two measured patch shapes. Product renders made concurrently are affected, not only the test. Fix (lead ruling): one process-wide lock, RasterDrawLock, held per raster loop at every Aski site that draws antialiased or translucent content; on the fixed tree every per-site, mixed-path and snapshot arm is 0 mismatched, and a permanent regression test covers each locked site.",
       "title" : "ASKI-112 - concurrent translucent glyph drawing explains the MaskSnapshotTests one-pixel flake"
     },
     {

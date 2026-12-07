@@ -1,0 +1,28 @@
+sites rounds=200 threads=8 per site
+  helper-ellipse 0.0 s
+  helper-ctline 1.5 s
+  helper-gradient-stroke 0.2 s
+  mixed-ellipse-glyph 0.9 s
+  mixed-ctline-glyph 1.2 s
+  mixed-gradient-glyph 0.9 s
+  mixed-ctline-tile 2.7 s
+  target-width 18.2 s
+  extended-range 2.1 s
+  mask-ground 1.8 s
+  ascii-raster 1.2 s
+RESULT ascii-raster: 0/1600 mismatched (0.000%)
+RESULT extended-range: 0/1600 mismatched (0.000%)
+RESULT helper-ctline: 16/1600 mismatched (1.000%)
+RESULT helper-ellipse: 0/1600 mismatched (0.000%)
+RESULT helper-gradient-stroke: 0/1600 mismatched (0.000%)
+RESULT mask-ground: 0/1600 mismatched (0.000%)
+RESULT mixed-ctline-glyph:glyph-translucent: 15/800 mismatched (1.875%)
+RESULT mixed-ctline-glyph:helper-ctline: 161/800 mismatched (20.125%)
+RESULT mixed-ctline-tile:helper-ctline: 0/800 mismatched (0.000%)
+RESULT mixed-ctline-tile:tile-brick: 0/800 mismatched (0.000%)
+RESULT mixed-ellipse-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-ellipse-glyph:helper-ellipse: 0/800 mismatched (0.000%)
+RESULT mixed-gradient-glyph:glyph-translucent: 0/800 mismatched (0.000%)
+RESULT mixed-gradient-glyph:helper-gradient-stroke: 0/800 mismatched (0.000%)
+RESULT target-width: 0/1600 mismatched (0.000%)
+done in 30.6 s

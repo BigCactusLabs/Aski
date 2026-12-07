@@ -125,6 +125,26 @@ The <doc:Duotone> recipe and the video/GIF round-trip carriers use this image re
 
 An extended-range (HDR) sibling of `renderImage` exists behind `@_spi(AskiResearch)`; see <doc:HDRRendering>.
 
+### Concurrent rendering
+
+You can render from several threads or tasks at once. Core Graphics corrupts pixels when
+several threads draw antialiased or translucent content into separate bitmap contexts at the
+same time, so Aski holds one process-wide lock while it draws glyphs, braille dots, mask
+fallbacks, tiles and tile coverage. Concurrent renders therefore return the same bytes as
+serial ones, but that drawing step runs one render at a time across the process. Conversion,
+Core Image effects and encoding are not serialised.
+
+The lock covers only Aski's own drawing. If your app draws translucent or antialiased content
+with Core Graphics or Core Text on another thread while Aski renders, either output can still
+be corrupted on an affected release; in Aski's measurement, translucent text drawn beside Aski
+renders changed about 2% of them. Keep such drawing off the threads that render with Aski at
+the same moment, or serialise it with your renders.
+
+Affected releases: Aski measured the defect on macOS 27.2.1. Apple developer forum thread
+[851778](https://developer.apple.com/forums/thread/851778) reports it on macOS 26.5.1 and
+27.0.1, iOS 26.6.2 and 27.0, and iPadOS 26.7 and 27.0 (FB25211753). No release has been
+reported or measured as unaffected, so the lock applies on every release.
+
 ## Topics
 
 ### Renderers
