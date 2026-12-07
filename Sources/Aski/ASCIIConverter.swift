@@ -58,7 +58,7 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
     /// promoted). Default `nil`: cells carry their source colour and no
     /// ground, and output is unchanged. When set,
     /// `convert(_:columns:mask:)` replaces each cell's colour with a fitted
-    /// glyph colour and, for a per-cell ground, sets `ASCIICell.groundColor`.
+    /// glyph colour and, for a per-cell ground, sets `ASCIIGrid.cellGrounds`.
     /// See `CellColorFit`.
     @_spi(AskiResearch) public var cellColorFit: CellColorFit?
 
@@ -105,7 +105,7 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
             return makeGrid(cells: outputRows, preparation: preparation)
         }
         let fitted = applyCellColorFit(cellColorFit, rows: outputRows, preparation: preparation)
-        return makeGrid(cells: fitted.rows, preparation: preparation)
+        return makeGrid(cells: fitted.rows, cellGrounds: fitted.grounds, preparation: preparation)
     }
 
     internal func renderedRows(preparation: PreparedConversion) -> [[ASCIICell]] {
@@ -134,7 +134,7 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
         _ fit: CellColorFit,
         rows: [[ASCIICell]],
         preparation: PreparedConversion
-    ) -> (rows: [[ASCIICell]], outcomes: [[CellColorFitOutcome]]) {
+    ) -> (rows: [[ASCIICell]], grounds: [[SIMD3<Float>]]?, outcomes: [[CellColorFitOutcome]]) {
         CellColorFitter(fit: fit, colorSpace: colorSpace, composition: composition)
             .apply(rows: rows, context: preparation.context)
     }
@@ -381,6 +381,7 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
 
     internal func makeGrid(
         cells: [[ASCIICell]],
+        cellGrounds: [[SIMD3<Float>]]? = nil,
         preparation: PreparedConversion
     ) -> ASCIIGrid {
         ASCIIGrid(
@@ -389,7 +390,8 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
             composition: composition,
             maskFallback: preparation.maskFallback,
             maskGroundColor: preparation.maskGroundColor,
-            maskUsesHardEdges: preparation.maskUsesHardEdges
+            maskUsesHardEdges: preparation.maskUsesHardEdges,
+            cellGrounds: cellGrounds
         )
     }
 

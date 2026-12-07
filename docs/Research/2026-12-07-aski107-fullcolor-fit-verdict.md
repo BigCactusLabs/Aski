@@ -111,10 +111,11 @@ Nothing was retuned. AC#3 stays open.
 The FAIL stands; nothing is re-registered or retuned. The arm lands as research-only code
 and is neither promoted nor removed:
 
-- `CellColorFit`, `ASCIIConverter.cellColorFit` and `ASCIICell.groundColor` are
-  `@_spi(AskiResearch)`, with `CellColorFitOutcome` and `convertReportingCellColorFit`;
-  `ASCIICell`'s ordinary initializer is unchanged from before ASKI-107, and an SPI
-  initializer carries the ground. The ordinary public API is the same as before the arm.
+- `CellColorFit`, `ASCIIConverter.cellColorFit` and `ASCIIGrid.cellGrounds` are
+  `@_spi(AskiResearch)`, with `CellColorFitOutcome` and `convertReportingCellColorFit`.
+  The grounds live in one table on the grid, set through an SPI initializer, so
+  `ASCIICell` is unchanged from before ASKI-107 (48-byte stride). The ordinary public
+  API is the same as before the arm.
 - `aski render --cell-color-fit`, which this note's measurement used at `e5bfb49`, is
   removed. The CLI reaches the fit only through
   `aski lab color fullcolor-baseline --cell-color-fit`.

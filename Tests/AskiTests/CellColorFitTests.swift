@@ -253,11 +253,27 @@ import simd
         #expect(converter.cellColorFit == nil)
         let grid = converter.convert(image, columns: 24)
         #expect(!grid.cells.isEmpty)
-        #expect(grid.cells.allSatisfy { $0.allSatisfy { $0.groundColor == nil } })
+        #expect(grid.cellGrounds == nil)
     }
 
-    @Test func cellStaysSixtyFourBytes() {
-        #expect(MemoryLayout<ASCIICell>.stride == 64)
+    /// Research storage must not grow the cell: per-cell grounds live in
+    /// `ASCIIGrid.cellGrounds`, so every grid's cells keep main's 48-byte
+    /// stride whether or not a fit is used.
+    @Test func cellStaysFortyEightBytes() {
+        #expect(MemoryLayout<ASCIICell>.stride == 48)
+    }
+
+    @Test func groundTableOfTheWrongShapeIsDroppedWithoutTrapping() {
+        let cell = ASCIICell(character: "o", displayColor: SIMD3(1, 1, 1), alpha: 1, brightness: 0.5)
+        let cells = [[cell, cell], [cell, cell]]
+        let ground = SIMD3<Float>(0.2, 0.2, 0.2)
+        #expect(ASCIIGrid(cells: cells, colorSpace: .sRGB).cellGrounds == nil)
+        #expect(ASCIIGrid(cells: cells, colorSpace: .sRGB, cellGrounds: [[ground, ground], [ground, ground]]).cellGrounds != nil)
+        #expect(ASCIIGrid(cells: cells, colorSpace: .sRGB, cellGrounds: [[ground, ground]]).cellGrounds == nil)
+        #expect(ASCIIGrid(cells: cells, colorSpace: .sRGB, cellGrounds: [[ground, ground], [ground]]).cellGrounds == nil)
+        #expect(ASCIIGrid(cells: cells, colorSpace: .sRGB, cellGrounds: [[ground, ground], [ground, ground, ground]]).cellGrounds == nil)
+        let ragged = [[cell, cell], [cell]]
+        #expect(ASCIIGrid(cells: ragged, colorSpace: .sRGB, cellGrounds: [[ground, ground], [ground]]).cellGrounds != nil)
     }
 
     @Test func fitKeepsCharactersAndSetsGroundsOnARamp() throws {
@@ -270,21 +286,23 @@ import simd
         #expect(fitted.cells == converter.convert(image, columns: 24).cells)
         #expect(fitted.columns == plain.columns && fitted.rows == plain.rows)
         #expect(outcomes.count == fitted.rows)
+        let grounds = try #require(fitted.cellGrounds)
+        #expect(converter.convert(image, columns: 24).cellGrounds == grounds)
+        #expect(grounds.map(\.count) == fitted.cells.map(\.count))
         for (fittedRow, plainRow) in zip(fitted.cells, plain.cells) {
             for (cell, original) in zip(fittedRow, plainRow) {
                 #expect(cell.character == original.character)
                 #expect(cell.alpha == original.alpha)
                 #expect(cell.brightness == original.brightness)
                 #expect(Self.inGamut(cell.displayColor))
-                let ground = try #require(cell.groundColor)
-                #expect(Self.inGamut(ground))
             }
         }
+        #expect(grounds.allSatisfy { $0.allSatisfy(Self.inGamut) })
         // Every non-blank cell meets the floor on the colours the grid stores.
-        for (row, rowOutcomes) in zip(fitted.cells, outcomes) {
-            for (cell, outcome) in zip(row, rowOutcomes) where outcome != .blank {
+        for (rowIndex, (row, rowOutcomes)) in zip(fitted.cells, outcomes).enumerated() {
+            for (columnIndex, (cell, outcome)) in zip(row, rowOutcomes).enumerated() where outcome != .blank {
                 let glyph = CellColorFitter.decoded(cell.displayColor)
-                let ground = CellColorFitter.decoded(try #require(cell.groundColor))
+                let ground = CellColorFitter.decoded(grounds[rowIndex][columnIndex])
                 #expect(Self.lightness(glyph) - Self.lightness(ground) >= Solver.contrastFloor - 1e-6)
             }
         }
@@ -296,10 +314,11 @@ import simd
         converter.cellColorFit = CellColorFit(font: .system(size: 10), preserveSourceAspect: true)
         let grid = converter.convert(image, columns: 12)
         let first = try #require(grid.cells.first?.first)
-        for row in grid.cells {
-            for cell in row where cell.character == first.character {
+        let grounds = try #require(grid.cellGrounds)
+        for (rowIndex, row) in grid.cells.enumerated() {
+            for (columnIndex, cell) in row.enumerated() where cell.character == first.character {
                 #expect(cell.displayColor == first.displayColor)
-                #expect(cell.groundColor == first.groundColor)
+                #expect(grounds[rowIndex][columnIndex] == grounds[0][0])
             }
         }
     }
@@ -310,7 +329,8 @@ import simd
         converter.cellColorFit = CellColorFit(
             ground: .flat(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1)), font: .system(size: 10))
         let grid = converter.convert(image, columns: 16)
-        #expect(grid.cells.allSatisfy { $0.allSatisfy { $0.groundColor == nil } })
+        #expect(!grid.cells.isEmpty)
+        #expect(grid.cellGrounds == nil)
     }
 
     @Test func extendedRangeRenderRejectsGroundedGrids() throws {
@@ -318,6 +338,7 @@ import simd
         var converter = DefaultConverter()
         converter.cellColorFit = CellColorFit(font: .system(size: 10))
         let grid = converter.convert(image, columns: 8)
+        #expect(grid.cellGrounds != nil)
         let hdr = grid.renderExtendedRangeImage(
             font: .system(size: 10), backgroundColor: CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1), scale: 1,
             emission: EmissionOptions(k: 2, threshold: 0.4, maxHeadroom: 4))
@@ -330,8 +351,10 @@ import simd
     static func renderUniform(
         _ character: Character, glyph: SIMD3<Float>, ground: SIMD3<Float>, rows: Int = 3
     ) throws -> (bytes: [UInt8], width: Int, height: Int) {
-        let cell = ASCIICell(character: character, displayColor: glyph, alpha: 1, brightness: 0.5, coverage: 1, groundColor: ground)
-        let grid = ASCIIGrid(cells: Array(repeating: Array(repeating: cell, count: 132), count: rows), colorSpace: .sRGB)
+        let cell = ASCIICell(character: character, displayColor: glyph, alpha: 1, brightness: 0.5)
+        let grid = ASCIIGrid(
+            cells: Array(repeating: Array(repeating: cell, count: 132), count: rows), colorSpace: .sRGB,
+            cellGrounds: Array(repeating: Array(repeating: ground, count: 132), count: rows))
         let image = grid.renderImage(
             font: .system(size: 10), backgroundColor: CGColor(srgbRed: 1, green: 0, blue: 1, alpha: 1),
             targetPixelWidth: 1760, preserveSourceAspect: true)

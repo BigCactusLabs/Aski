@@ -109,10 +109,7 @@ public actor AskiRenderEngine {
                     displayColor: convertedDisplayColor(cell.displayColor, from: grid.colorSpace, cache: &colors),
                     alpha: cell.alpha,
                     brightness: cell.brightness,
-                    coverage: cell.coverage,
-                    groundColor: cell.groundColor.map {
-                        convertedDisplayColor($0, from: grid.colorSpace, cache: &colors)
-                    }
+                    coverage: cell.coverage
                 )
             }
         }
@@ -124,7 +121,11 @@ public actor AskiRenderEngine {
             // it into the engine gamut.
             maskFallback: grid.maskFallback,
             maskGroundColor: grid.maskGroundColor,
-            maskUsesHardEdges: grid.maskUsesHardEdges
+            maskUsesHardEdges: grid.maskUsesHardEdges,
+            // Research per-cell grounds (ASKI-107) convert with the cells.
+            cellGrounds: grid.cellGrounds?.map { row in
+                row.map { convertedDisplayColor($0, from: grid.colorSpace, cache: &colors) }
+            }
         )
     }
 

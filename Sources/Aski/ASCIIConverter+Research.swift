@@ -28,7 +28,7 @@ extension ASCIIConverter {
             return (ASCIIGrid(cells: [], colorSpace: colorSpace), [])
         }
         let fitted = applyCellColorFit(fit, rows: renderedRows(preparation: preparation), preparation: preparation)
-        return (makeGrid(cells: fitted.rows, preparation: preparation), fitted.outcomes)
+        return (makeGrid(cells: fitted.rows, cellGrounds: fitted.grounds, preparation: preparation), fitted.outcomes)
     }
 
     /// The sampling lattice `convert(_:columns:)` would resolve for `image`.

@@ -67,21 +67,47 @@ internal enum CellRasterBuilder {
             var lineCache = CellLineCache(font: font)
             let baselineOffset = CTFontGetDescent(font.ctFont)
 
-            for (rowIndex, row) in grid.cells.enumerated() {
-                let y = CGFloat(grid.rows - rowIndex - 1) * glyphHeight + baselineOffset
-                for (columnIndex, cell) in row.enumerated() {
-                    let rawAlpha =
-                        switch coverageMode {
-                        case .multiplyCoverage: cell.alpha * cell.coverage
-                        case .intrinsicAlpha: cell.alpha
-                        }
-                    let effectiveAlpha = max(0, min(1, rawAlpha))
-                    guard effectiveAlpha > 0 else { continue }
-                    let foregroundColor = grid.colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
+            func effectiveAlpha(_ cell: ASCIICell) -> Float {
+                let rawAlpha =
+                    switch coverageMode {
+                    case .multiplyCoverage: cell.alpha * cell.coverage
+                    case .intrinsicAlpha: cell.alpha
+                    }
+                return max(0, min(1, rawAlpha))
+            }
+            func drawGlyph(_ cell: ASCIICell, _ foregroundColor: CGColor, rowIndex: Int, columnIndex: Int, y: CGFloat) {
+                let codepoint = cell.character.unicodeScalars.first?.value ?? 0
+                if (0x2800...0x28FF).contains(codepoint) {
+                    let cellRect = CGRect(
+                        x: CGFloat(columnIndex) * glyphWidth,
+                        y: CGFloat(grid.rows - rowIndex - 1) * glyphHeight,
+                        width: glyphWidth,
+                        height: glyphHeight
+                    )
+                    BrailleRasterizer.draw(
+                        codepoint: codepoint,
+                        foregroundColor: foregroundColor,
+                        in: context,
+                        rect: cellRect
+                    )
+                } else {
+                    let line = lineCache.line(for: cell.character)
+                    context.setFillColor(foregroundColor)
+                    context.textPosition = CGPoint(x: CGFloat(columnIndex) * glyphWidth, y: y)
+                    CTLineDraw(line, context)
+                }
+            }
 
-                    // Per-cell ground (ASKI-107): same fill and clip as
-                    // ImageRenderer.drawCells.
-                    let groundClip = cell.groundColor.map { ground in
+            // Per-cell grounds (ASKI-107 research SPI): read once; same fill
+            // and clip as ImageRenderer.drawCells. Without a table the loop
+            // draws glyphs only.
+            if let grounds = grid.cellGrounds {
+                for (rowIndex, row) in grid.cells.enumerated() {
+                    let y = CGFloat(grid.rows - rowIndex - 1) * glyphHeight + baselineOffset
+                    for (columnIndex, cell) in row.enumerated() {
+                        let alpha = effectiveAlpha(cell)
+                        guard alpha > 0 else { continue }
+                        let foregroundColor = grid.colorSpace.encodedColor(cell.displayColor, alpha: alpha)
                         let rect = CellGroundGeometry.snappedCellRect(
                             in: context,
                             column: columnIndex,
@@ -89,33 +115,22 @@ internal enum CellRasterBuilder {
                             glyphWidth: glyphWidth,
                             glyphHeight: glyphHeight
                         )
-                        context.setFillColor(grid.colorSpace.encodedColor(ground, alpha: effectiveAlpha))
+                        context.setFillColor(grid.colorSpace.encodedColor(grounds[rowIndex][columnIndex], alpha: alpha))
                         context.fill(rect)
                         context.saveGState()
                         context.clip(to: rect)
-                        return rect
+                        drawGlyph(cell, foregroundColor, rowIndex: rowIndex, columnIndex: columnIndex, y: y)
+                        context.restoreGState()
                     }
-                    defer { if groundClip != nil { context.restoreGState() } }
-
-                    let codepoint = cell.character.unicodeScalars.first?.value ?? 0
-                    if (0x2800...0x28FF).contains(codepoint) {
-                        let cellRect = CGRect(
-                            x: CGFloat(columnIndex) * glyphWidth,
-                            y: CGFloat(grid.rows - rowIndex - 1) * glyphHeight,
-                            width: glyphWidth,
-                            height: glyphHeight
-                        )
-                        BrailleRasterizer.draw(
-                            codepoint: codepoint,
-                            foregroundColor: foregroundColor,
-                            in: context,
-                            rect: cellRect
-                        )
-                    } else {
-                        let line = lineCache.line(for: cell.character)
-                        context.setFillColor(foregroundColor)
-                        context.textPosition = CGPoint(x: CGFloat(columnIndex) * glyphWidth, y: y)
-                        CTLineDraw(line, context)
+                }
+            } else {
+                for (rowIndex, row) in grid.cells.enumerated() {
+                    let y = CGFloat(grid.rows - rowIndex - 1) * glyphHeight + baselineOffset
+                    for (columnIndex, cell) in row.enumerated() {
+                        let alpha = effectiveAlpha(cell)
+                        guard alpha > 0 else { continue }
+                        let foregroundColor = grid.colorSpace.encodedColor(cell.displayColor, alpha: alpha)
+                        drawGlyph(cell, foregroundColor, rowIndex: rowIndex, columnIndex: columnIndex, y: y)
                     }
                 }
             }

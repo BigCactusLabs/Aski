@@ -352,10 +352,10 @@ public enum FullColorFit {
     ) {
         var nonBlank = 0
         var violations = 0
-        for (row, rowOutcomes) in zip(grid.cells, outcomes) {
-            for (cell, outcome) in zip(row, rowOutcomes) where outcome != .blank {
+        for (rowIndex, (row, rowOutcomes)) in zip(grid.cells, outcomes).enumerated() {
+            for (columnIndex, (cell, outcome)) in zip(row, rowOutcomes).enumerated() where outcome != .blank {
                 nonBlank += 1
-                guard let ground = cell.groundColor else {
+                guard let ground = grid.cellGrounds?[rowIndex][columnIndex] else {
                     violations += 1
                     continue
                 }
@@ -394,10 +394,10 @@ public enum FullColorFit {
                 row.map {
                     ASCIICell(
                         character: $0.character, displayColor: SIMD3(1, 1, 1), alpha: $0.alpha,
-                        brightness: $0.brightness, coverage: $0.coverage,
-                        groundColor: $0.groundColor == nil ? nil : SIMD3(0, 0, 0))
+                        brightness: $0.brightness, coverage: $0.coverage)
                 }
-            }, colorSpace: grid.colorSpace, composition: grid.composition)
+            }, colorSpace: grid.colorSpace, composition: grid.composition,
+            cellGrounds: grid.cellGrounds?.map { row in row.map { _ in SIMD3(0, 0, 0) } })
         let mask = try rgbaBytes(render(maskGrid))
         guard mask.width == width, mask.height == height, colour.width == width, colour.height == height else {
             throw Fidelity.InstrumentError.sizeMismatch("fidelity renders differ in size")
@@ -422,7 +422,7 @@ public enum FullColorFit {
                     Double(y + 1) <= y0 + lattice.cellHeight - fidelityEdgeMargin
                 else { continue }
                 let stored = grid.cells[cell.row][cell.column]
-                guard let ground = stored.groundColor else { continue }
+                guard let ground = grid.cellGrounds?[cell.row][cell.column] else { continue }
                 let glyph = stored.displayColor
                 let value = maskValue(x, y)
                 let offset = (y * colour.width + x) * 4
@@ -467,18 +467,20 @@ public enum FullColorFit {
         let ground = SIMD3<Float>(repeating: encoded(0.125))
         let good = SIMD3<Float>(repeating: encoded(0.62 * 0.62 * 0.62))
         let bad = SIMD3<Float>(repeating: encoded(0.55 * 0.55 * 0.55))
-        func cells(_ glyph: SIMD3<Float>) -> [[ASCIICell]] {
-            [[ASCIICell(character: "#", displayColor: glyph, alpha: 1, brightness: 0.5, coverage: 1, groundColor: ground)]]
+        func pair(_ glyph: SIMD3<Float>) -> ASCIIGrid {
+            ASCIIGrid(
+                cells: [[ASCIICell(character: "#", displayColor: glyph, alpha: 1, brightness: 0.5)]], colorSpace: .sRGB,
+                cellGrounds: [[ground]])
         }
-        let goodFloor = floorViolations(
-            grid: ASCIIGrid(cells: cells(good), colorSpace: .sRGB), outcomes: [[.exact]])
+        let goodFloor = floorViolations(grid: pair(good), outcomes: [[.exact]])
         add("fit-floor-good-pair", "floor violations", "0", goodFloor.violations, goodFloor.violations == 0)
-        let badFloor = floorViolations(grid: ASCIIGrid(cells: cells(bad), colorSpace: .sRGB), outcomes: [[.exact]])
+        let badFloor = floorViolations(grid: pair(bad), outcomes: [[.exact]])
         add("known-wrong-fit-floor-pair", "floor violations", "1 (flagged)", badFloor.violations, badFloor.violations == 1)
 
         // Renderer fidelity on a synthetic grid at the decisive geometry.
         let glyphs: [Character] = ["#", "o", "@", ".", " ", "x", "%", "-"]
         var gridCells: [[ASCIICell]] = []
+        var gridGrounds: [[SIMD3<Float>]] = []
         for row in 0..<4 {
             gridCells.append(
                 (0..<Baseline.columns).map { column in
@@ -486,10 +488,15 @@ public enum FullColorFit {
                     return ASCIICell(
                         character: glyphs[(row * 3 + column) % glyphs.count],
                         displayColor: SIMD3(0.4 + 0.6 * t, 0.9 - 0.3 * t, 0.5 + 0.1 * Float(row)), alpha: 1,
-                        brightness: 0.5, coverage: 1, groundColor: SIMD3(0.1 * t, 0.3 - 0.2 * t, 0.05 * Float(row)))
+                        brightness: 0.5)
+                })
+            gridGrounds.append(
+                (0..<Baseline.columns).map { column in
+                    let t = Float(column) / Float(Baseline.columns)
+                    return SIMD3(0.1 * t, 0.3 - 0.2 * t, 0.05 * Float(row))
                 })
         }
-        let grid = ASCIIGrid(cells: gridCells, colorSpace: .sRGB)
+        let grid = ASCIIGrid(cells: gridCells, colorSpace: .sRGB, cellGrounds: gridGrounds)
         let colour = try rgbaBytes(render(grid))
         let lattice = try Fidelity.CellLattice.render(
             width: colour.width, height: colour.height, columns: Baseline.columns, rows: gridCells.count,
@@ -501,13 +508,8 @@ public enum FullColorFit {
             correct.violations == 0 && correct.groundPixels > 0 && correct.glyphPixels > 0 && correct.edgePixels > 0)
         // Known wrong: the same render checked against grounds 3 levels off.
         let shifted = ASCIIGrid(
-            cells: gridCells.map { row in
-                row.map {
-                    ASCIICell(
-                        character: $0.character, displayColor: $0.displayColor, alpha: 1, brightness: 0.5, coverage: 1,
-                        groundColor: $0.groundColor.map { $0 + SIMD3(repeating: 3.0 / 255) })
-                }
-            }, colorSpace: .sRGB)
+            cells: gridCells, colorSpace: .sRGB,
+            cellGrounds: gridGrounds.map { row in row.map { $0 + SIMD3(repeating: 3.0 / 255) } })
         let wrong = try fidelityCheck(
             grid: shifted, colour: colour, width: colour.width, height: colour.height, lattice: lattice)
         add(

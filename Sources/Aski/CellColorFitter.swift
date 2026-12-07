@@ -30,7 +30,7 @@ internal struct CellColorFitter {
     func apply(
         rows: [[ASCIICell]],
         context: ConversionContext
-    ) -> (rows: [[ASCIICell]], outcomes: [[CellColorFitOutcome]]) {
+    ) -> (rows: [[ASCIICell]], grounds: [[SIMD3<Float>]]?, outcomes: [[CellColorFitOutcome]]) {
         let font = CTFontCreateCopyWithAttributes(fit.font.ctFont, Self.coveragePointSize, nil, nil)
         let pinned = pinnedGround()
         let encoded = composition.kind == .encodedDisplay8Bit
@@ -42,11 +42,13 @@ internal struct CellColorFitter {
         var coverages: [Character: GlyphCoverage] = [:]
         var outRows: [[ASCIICell]] = []
         var outcomes: [[CellColorFitOutcome]] = []
+        var grounds: [[SIMD3<Float>]] = []
         outRows.reserveCapacity(rows.count)
         outcomes.reserveCapacity(rows.count)
         for (rowIndex, row) in rows.enumerated() {
             var line: [ASCIICell] = []
             var lineOutcomes: [CellColorFitOutcome] = []
+            var lineGrounds: [SIMD3<Float>] = []
             line.reserveCapacity(row.count)
             lineOutcomes.reserveCapacity(row.count)
             for (columnIndex, cell) in row.enumerated() {
@@ -72,15 +74,18 @@ internal struct CellColorFitter {
                         displayColor: Self.encoded(result.glyph),
                         alpha: cell.alpha,
                         brightness: cell.brightness,
-                        coverage: cell.coverage,
-                        groundColor: result.ground.map(Self.encoded)
+                        coverage: cell.coverage
                     ))
+                if let ground = result.ground { lineGrounds.append(Self.encoded(ground)) }
                 lineOutcomes.append(result.outcome)
             }
             outRows.append(line)
             outcomes.append(lineOutcomes)
+            grounds.append(lineGrounds)
         }
-        return (outRows, outcomes)
+        // A per-cell fit solves a ground for every cell; a flat fit solves
+        // none, so the grid carries no table.
+        return (outRows, pinned == nil ? grounds : nil, outcomes)
     }
 
     /// The flat ground as a linear colour in the grid's gamut, or `nil` for a

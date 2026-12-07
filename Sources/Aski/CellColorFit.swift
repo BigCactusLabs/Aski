@@ -15,9 +15,10 @@ import simd
 /// drawn over the ground averages, in linear light, to the cell's colour.
 ///
 /// The glyph colour replaces ``ASCIICell/displayColor``; in ``Ground/perCell``
-/// mode the ground colour is stored in ``ASCIICell/groundColor``, and the image
-/// renderers paint it behind the glyph. Consumers that draw the grid
-/// themselves read both from the grid.
+/// mode the ground colours are stored in the grid's ``ASCIIGrid/cellGrounds``
+/// table, and the image renderers paint each one behind its glyph. Consumers
+/// that draw the grid themselves read both from the grid. Grid transforms other
+/// than the ones that table's documentation lists drop the grounds.
 ///
 /// The solver measures how much of the cell the picked glyph covers by
 /// rasterizing it with ``font`` in the cell the image renderer draws (see
@@ -26,6 +27,11 @@ import simd
 /// Where that floor and the exact cell average cannot both hold (a glyph in a
 /// highlight, or a glyph in a near-black cell), the floor wins and the cell
 /// average moves.
+///
+/// The solver assumes every cell is opaque, so a cell whose alpha or mask
+/// coverage is below 1 does not keep its mean. The effects raster path always
+/// draws cells 1.2 em tall, so a grid fitted with `preserveSourceAspect: true`
+/// and rendered through effects has a glyph coverage the solver did not assume.
 ///
 /// Fitted colours are continuous: with a palette other than
 /// ``BuiltInPalette/fullColor`` they are not palette entries. The fit applies to
@@ -36,12 +42,12 @@ public struct CellColorFit: Sendable {
     /// Where the glyph is drawn.
     public enum Ground: Sendable {
         /// Every cell gets its own ground colour, stored in
-        /// ``ASCIICell/groundColor``. The image renderers fill each cell with it
+        /// ``ASCIIGrid/cellGrounds``. The image renderers fill each cell with it
         /// and draw the glyph on top, clipped to the cell.
         case perCell
         /// Every cell is drawn on this one colour, which the caller paints (for
         /// example as the render's background). Only the glyph colour is fitted
-        /// and ``ASCIICell/groundColor`` stays `nil`. The colour's alpha is
+        /// and ``ASCIIGrid/cellGrounds`` stays `nil`. The colour's alpha is
         /// ignored; a colour that cannot be converted to the grid's colour space
         /// is treated as black. A glyph covers only part of its cell, so this
         /// mode cannot reach a light cell's average on a dark ground.
