@@ -11,7 +11,7 @@ pairs=$2
 a=$3
 b=$4
 mkdir "$out"
-binary() { echo "$1/.build/release/AskiPackageTests.xctest/Contents/MacOS/AskiPackageTests"; }
+binary() { echo "$1/.build/release/AskiTests.xctest/Contents/MacOS/AskiTests"; }
 hashes() { shasum -a 256 "$(binary "$a")" "$(binary "$b")" | awk '{print $1}'; }
 hashes > "$out/binaries-before.txt"
 one() {
