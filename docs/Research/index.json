@@ -1908,7 +1908,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "Run the A/A control pairs, commit the thresholds, then run the treatment pairs and read the verdict off the frozen rule.",
+      "next_action" : "Run the treatment pairs and read the verdict off the frozen rule.",
       "path" : "docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md",
       "related_specs" : [
         "docs/Research/2026-11-25-aski95-fallback-noise-reuse.md",
@@ -1925,7 +1925,7 @@
       "subsystem" : [
         "meta"
       ],
-      "summary" : "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor. No timing has run.",
+      "summary" : "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor (F 1.40%, guard +2.80%, benefit -10%). Treatment timing has not run.",
       "title" : "ASKI-116 fallback noise reuse re-measured with a corrected instrument"
     }
   ],

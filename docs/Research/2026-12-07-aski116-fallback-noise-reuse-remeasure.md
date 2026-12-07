@@ -4,8 +4,8 @@ slug: "2026-12-07-aski116-fallback-noise-reuse-remeasure"
 date: "2026-12-07"
 status: "active"
 subsystem: ["meta"]
-summary: "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor. No timing has run."
-next_action: "Run the A/A control pairs, commit the thresholds, then run the treatment pairs and read the verdict off the frozen rule."
+summary: "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor (F 1.40%, guard +2.80%, benefit -10%). Treatment timing has not run."
+next_action: "Run the treatment pairs and read the verdict off the frozen rule."
 related_specs: ["docs/Research/2026-11-25-aski95-fallback-noise-reuse.md", "docs/agents/paired-benchmarks.md"]
 ---
 
@@ -124,3 +124,25 @@ evictions.
 Apple M5 Max, 18 cores, 64 GB, macOS 27.2.1 (26B8132), Xcode 27.2 (27B52),
 Apple Swift 6.4.2. Release configuration with testable imports
 (`xcrun swift test -c release`), on AC power.
+
+## A/A noise floor and frozen thresholds
+
+Ten A/A pairs ran under the exclusive gate lock after the rule commit
+`55c13e1358c3016a2849770d5bb03dc1dd061fb9`, with the control binary in both slots
+(hash unchanged before and after; the lock reported no contention). Per-workload
+medians of the ten pair changes ([A/A pairs](../../Scripts/research/aski116-2026-12-07/aa-paired.csv),
+[raw captures](../../Scripts/research/aski116-2026-12-07/aa/)) ranged from −1.00% to +1.40% on the twelve
+fallback workloads and from −1.67% to +0.53% on the Metal workloads. Single pairs
+moved much further: one 512×512 dust same-seed pair read +63.5%, and the 512×512
+Metal dust changing-seed pairs ranged from −57.6% to +51.5%.
+
+From the registered functions ([thresholds](../../Scripts/research/aski116-2026-12-07/thresholds.json)):
+
+| Quantity | Value |
+| --- | --- |
+| Noise floor F (fallback 1920×1080 dust+grain same-seed) | 1.40% |
+| Ceiling check, 2F ≤ 5% | 2.80%, within |
+| Guard G = max(2%, 2F) | **+2.80%** |
+| Benefit Bn = max(10%, 2F) | **−10.00%** |
+
+These thresholds were committed before any treatment timing.

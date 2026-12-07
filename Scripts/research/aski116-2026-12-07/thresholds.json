@@ -1,0 +1,7 @@
+{
+  "pairs": 10,
+  "noiseFloor": 0.0139849702346685,
+  "guard": 0.027969940469337,
+  "benefit": 0.1,
+  "noiseWithinCeiling": true
+}
