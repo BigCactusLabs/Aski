@@ -186,6 +186,21 @@ The direct target-width arm remains research SPI. See the
 [target-width decision](Research/2026-09-01-aski63-target-width-verdict.md), and
 [target-width tests](../Tests/AskiTests/ImageRendererTargetWidthTests.swift).
 
+A research-SPI arm, [CellColorFit](../Sources/Aski/CellColorFit.swift)
+(`@_spi(AskiResearch)`, ASKI-107, off by default), adds a serial post-pass after
+the cell loop in `convert` when set on the converter:
+[CellColorFitter](../Sources/Aski/CellColorFitter.swift) rasterizes each picked
+glyph once in the rendered cell geometry, takes the source structure under it
+from the sampling lattice, and replaces the cell colour with a fitted glyph colour
+and, in the per-cell mode, a ground colour per cell, kept in one SPI table on the
+grid (`ASCIIGrid.cellGrounds`) so `ASCIICell` does not grow. The image renderers
+and the effects raster read that table once per render, fill each cell with its
+ground and clip its glyph to the cell. With the fit unset (the default) the grid
+has no table, the cell loops draw glyphs only, and output is unchanged. Its decisive measurement was
+[FAIL](Research/2026-12-07-aski107-fullcolor-fit-verdict.md), so it stays research
+SPI, reached from the CLI only through `aski lab color fullcolor-baseline
+--cell-color-fit`. See [CellColorFitTests](../Tests/AskiTests/CellColorFitTests.swift).
+
 Mask coverage is sampled before conversion and attached to each cell; matching
 still runs for every cell. [Masking](../Sources/Aski/Masking/) owns coverage,
 fallback, and ground composition. Paint colors are interpreted in their

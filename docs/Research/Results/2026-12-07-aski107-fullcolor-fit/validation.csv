@@ -1,0 +1,24 @@
+case,quantity,expected,observed,pass
+synthetic-two-colour,max cell mean error (linear),<= 1e-6,0.000000,true
+synthetic-two-colour,max coverage error,<= 1e-9,0.000000,true
+synthetic-two-colour,max glyph-ground delta L error,<= 1e-6,0.000000,true
+synthetic-two-colour,light kept minus closed form,0 +/- 1e-6,0.000000,true
+known-wrong-darkened-render,light kept ratio to undarkened,0.5 +/- 1e-6 (flagged),0.500000,true
+known-wrong-darkened-render,mean channel error increase,> 0 (flagged),20.970929,true
+known-wrong-grid-mismatch,refused,true,1.000000,true
+known-wrong-height,refused,true,1.000000,true
+real-white-on-black-equals-mask,max linear pixel difference,0,0.000000,true
+real-white-on-black-equals-mask,light kept minus mean coverage,0 +/- 1e-9,0.000000,true
+real-white-on-black-equals-mask,mean coverage,> 0.05 (case is not vacuous),0.195189,true
+real-white-on-white,light kept,1 +/- 0.01,1.000000,true
+real-white-on-white,mean channel error 0-255,<= 1,0.000000,true
+real-white-on-white,mean OKLab delta E,<= 0.005,0.000000,true
+real-stripes-registration,space cells,>= 50,1216,true
+real-stripes-registration,mean coverage of space cells,<= 0.01,0.000019,true
+real-stripes-registration,mean coverage of glyph cells,>= 0.05,0.185574,true
+known-wrong-half-cell-shift,mean coverage of space cells,> 0.01 (flagged),0.021282,true
+fit-floor-good-pair,floor violations,0,0,true
+known-wrong-fit-floor-pair,floor violations,1 (flagged),1,true
+fit-fidelity-synthetic-grid,violations (checked 149248),0,0,true
+known-wrong-fit-fidelity-shifted-ground,ground violations,all ground pixels (flagged),110975,true
+fit-spi-reproduces-cli,PNG pixels equal,1,1,true
