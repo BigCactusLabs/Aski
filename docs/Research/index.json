@@ -1908,6 +1908,33 @@
 
       ],
       "date" : "2026-12-07",
+      "next_action" : "None under ASKI-114. The merge patch stays available if peak build memory becomes a goal of its own; the residual excess is AskiColorLab's own planning, emit-module and compile chain.",
+      "path" : "docs/Research/2026-12-07-aski114-cli-build-cost-attribution.md",
+      "related_specs" : [
+        "docs/Research/2026-11-25-aski75-cli-build-tax.md",
+        "Scripts/research/aski114-2026-12-07/README.md",
+        "Package.swift",
+        "Tools/AskiCLI/AskiCommand.swift"
+      ],
+      "results" : [
+
+      ],
+      "runners" : [
+
+      ],
+      "slug" : "2026-12-07-aski114-cli-build-cost-attribution",
+      "status" : "complete",
+      "subsystem" : [
+        "meta"
+      ],
+      "summary" : "KEEP. At 5fee570 (M5 Max, Swift 6.4.2, Swift Build pinned) the clean swift build --product aski median is 8.93 s versus 6.81 s for the ASKI-75 lab-free control (+2.12 s, +31.1%), so the frozen 20%-or-15-s rule still fires. The 2.2 GiB peak is the swift-build process, during Swift Build's in-process planning of the six lab modules at the same time; it scales with how many lab modules are planned together (one lab of any size leaves it at the control's ~750 MiB, the five small labs reach 1.88 GiB), not with AskiColorLab's size. The +2.1 s is on the critical path: concurrent lab planning (+0.78 s), AskiColorLab's emit-module before AskiCLI can be planned (+0.89 s), and AskiColorLab's last compile batch before the link. The one option prototyped, merging the five small lab targets into one module, cut the peak to 960 MiB and the clean excess to +1.61 s (+24.0%), which still fires the rule: a miss. No production change; the patch is kept beside the measurements.",
+      "title" : "ASKI-114 clean aski build cost of the lab tree: attribution and one layout option"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
       "next_action" : "None. Reopening needs a new hypothesis for the all-miss 512x512 dust regression and a new frozen rule; an A/A arm built as a separate binary would also measure build-layout noise.",
       "path" : "docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md",
       "related_specs" : [

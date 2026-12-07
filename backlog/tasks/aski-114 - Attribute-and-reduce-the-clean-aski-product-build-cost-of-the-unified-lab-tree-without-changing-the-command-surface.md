@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-25T18:57:02Z'
-updated_date: '2026-11-25T19:10:46Z'
+updated_date: '2026-12-07T14:32:09Z'
 labels:
   - cli
   - build
@@ -36,4 +36,6 @@ Attribute the cost first, then test at most two link-topology or module-layout o
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-25: the owner left the AC#5 reading of "20% or 15 seconds" to the lead. The lead kept reading (a), "either limit fires", which matches ASKI-70's use of the same wording, so this task stays open.
+
+2026-12-07 (ASKI-114 worker): KEEP. Attribution committed 4631997 before any option: 2.2 GiB peak = swift-build in-process planning of six lab modules at once (scales with module count, not AskiColorLab size); +2.1 s = concurrent lab planning +0.78 s, AskiColorLab emit-module +0.89 s before AskiCLI planning, ColorLab compile tail +0.24 s. Option 1 (merge five small labs) measured: clean +1.61 s (+24.0%) vs control, a miss under the frozen rule; peak 960 MiB. Note docs/Research/2026-12-07-aski114-cli-build-cost-attribution.md; packet Scripts/research/aski114-2026-12-07/.
 <!-- SECTION:NOTES:END -->

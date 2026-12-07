@@ -1,0 +1,16 @@
+variant	wall_s	max_single_process_rss_bytes
+main-rerun	9.24	2311913472
+control-rerun	7.05	778027008
+import-only-ColorLab	8.25	806043648
+import-five-small	8.16	1968963584
+import-only-MotionLab	7.56	785334272
+import-only-VideoLab	7.49	794361856
+import-only-AccessLab	7.44	785776640
+import-only-DecolorLab	7.43	795983872
+import-only-HDRLab	7.49	794198016
+main-trace	9.85	2291597312
+main-stats	9.10	2318401536
+main-ps	9.36	2302640128
+control-trace	7.15	796131328
+control-stats	7.01	793526272
+control-ps	6.97	787841024
