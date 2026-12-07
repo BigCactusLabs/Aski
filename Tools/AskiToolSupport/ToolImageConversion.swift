@@ -16,16 +16,14 @@ struct ToolImageConversion {
         algorithm: RenderAlgorithm = .logPolar,
         coverage: Float = 0,
         palette: RenderPalette = .fullColor,
-        mask: DemoMaskArguments? = nil,
-        cellColorFit: CellColorFit? = nil
+        mask: DemoMaskArguments? = nil
     ) throws -> ToolImageConversion {
-        var converter = ASCIIConverter(
+        let converter = ASCIIConverter(
             characterSet: charset.characterSet,
             palette: palette.builtInPalette,
             algorithm: algorithm.asciiAlgorithm,
             options: RenderingOptions(coverage: coverage)
         )
-        converter.cellColorFit = cellColorFit
         let image = try DemoImageIO.loadThumbnailForConversion(
             at: inputPath,
             columns: columns,

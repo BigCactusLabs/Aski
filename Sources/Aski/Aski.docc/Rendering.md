@@ -125,20 +125,6 @@ The <doc:Duotone> recipe and the video/GIF round-trip carriers use this image re
 
 An extended-range (HDR) sibling of `renderImage` exists behind `@_spi(AskiResearch)`; see <doc:HDRRendering>.
 
-### Per-cell colour fit
-
-By default each glyph is drawn in its cell's source colour on one background, so a cell's rendered average is mostly background. Set ``ASCIIConverter/cellColorFit`` to an opt-in ``CellColorFit`` and the converter solves each cell for a glyph colour (in ``ASCIICell/displayColor``) and, in the per-cell mode, a ground colour (in ``ASCIICell/groundColor``) whose rendered mix averages to the cell's colour in linear light. The glyph stays at least 0.10 brighter than its ground in OKLab lightness; where that and the exact average conflict, the floor wins.
-
-```swift
-var converter = DefaultConverter()
-let font = ASCIIFont.system(size: 10)
-converter.cellColorFit = CellColorFit(font: font, preserveSourceAspect: true)
-let grid = converter.convert(image, columns: 132)
-let png = grid.renderImage(font: font, backgroundColor: black, targetPixelWidth: 1760, preserveSourceAspect: true)
-```
-
-Pass the font and `preserveSourceAspect` you render with: the fit measures how much of the rendered cell each glyph covers. Both image renderers and the effects raster fill each cell that has a ground, snapped to whole pixels, and clip its glyph to the cell. The attributed-string renderer ignores grounds, the extended-range renderer returns `nil` for a grid that has them, and the animation and video paths do not run the fit. In `.flat` mode the glyph colours are fitted against one colour you paint yourself, usually the background, and no cell carries a ground.
-
 ## Topics
 
 ### Renderers
@@ -153,4 +139,3 @@ Pass the font and `preserveSourceAspect` you render with: the fit measures how m
 - ``ASCIIFont``
 - ``RenderColorSpace``
 - ``MaskFallback``
-- ``CellColorFit``

@@ -1,7 +1,11 @@
 import CoreGraphics
 import simd
 
-/// Opt-in per-cell colour fit for full-colour renders (ASKI-107).
+/// Per-cell colour fit for full-colour renders (ASKI-107). Research SPI: the
+/// decisive measurement was FAIL (see
+/// `docs/Research/2026-12-07-aski107-fullcolor-fit-verdict.md`), so the fit is
+/// not an ordinary option and is reached only through `@_spi(AskiResearch)`
+/// and `aski lab color fullcolor-baseline --cell-color-fit`.
 ///
 /// By default a cell's glyph is drawn in the cell's source colour on one flat
 /// background, so a rendered cell's average is mostly the background: a
@@ -27,6 +31,7 @@ import simd
 /// ``BuiltInPalette/fullColor`` they are not palette entries. The fit applies to
 /// ``ASCIIConverter/convert(_:columns:mask:)``; the animation and video paths do
 /// not run it.
+@_spi(AskiResearch)
 public struct CellColorFit: Sendable {
     /// Where the glyph is drawn.
     public enum Ground: Sendable {

@@ -54,12 +54,13 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
     /// and always walks serially.
     package var rowWalkMode: GridRowWalk.Mode = .auto
 
-    /// Opt-in per-cell colour fit (ASKI-107). Default `nil`: cells carry their
-    /// source colour and no ground, and output is unchanged. When set,
+    /// Research SPI per-cell colour fit (ASKI-107; decisive verdict FAIL, not
+    /// promoted). Default `nil`: cells carry their source colour and no
+    /// ground, and output is unchanged. When set,
     /// `convert(_:columns:mask:)` replaces each cell's colour with a fitted
     /// glyph colour and, for a per-cell ground, sets `ASCIICell.groundColor`.
     /// See `CellColorFit`.
-    public var cellColorFit: CellColorFit?
+    @_spi(AskiResearch) public var cellColorFit: CellColorFit?
 
     public init(
         characterSet: C,

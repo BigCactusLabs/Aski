@@ -5,11 +5,13 @@ import ImageIO
 
 @_spi(AskiResearch) import Aski
 
-/// ASKI-107 AC#3: the decisive measurement of `aski render --cell-color-fit`
-/// against the frozen rule in
-/// docs/Research/2026-12-07-aski107-fullcolor-fit-rule.md. Same corpus
-/// selection, settings and instrument as the baseline; every render runs one
-/// at a time on the calling thread.
+/// ASKI-107 AC#3: the decisive measurement of the research per-cell colour fit
+/// (`@_spi(AskiResearch) CellColorFit`) against the frozen rule in
+/// docs/Research/2026-12-07-aski107-fullcolor-fit-rule.md; verdict FAIL. Same
+/// corpus selection, settings and instrument as the baseline. The control and
+/// mask renders go through `aski render`; the fit renders go through the SPI
+/// with the same settings, checked against `aski render` without a fit. Every
+/// render runs one at a time on the calling thread.
 public enum FullColorFit {
     public static let floor = 0.10
     /// The grid stores Float colours; the floor is read from them to this
@@ -108,10 +110,7 @@ public enum FullColorFit {
                 cellAspect: Baseline.cellAspect)
             let blankInk = Fidelity.blankCellInk(mask: mask.image, lattice: renderLattice, grid: mask.grid)
 
-            func measured(_ name: String, extra: [String], label: String) throws -> Fidelity.Summary? {
-                let rendered = try Baseline.render(
-                    input: path, palette: "fullColor", background: "#000000", name: "\(entry.stem)-\(name)",
-                    directory: renders, hashes: &renderHashes, extraArguments: extra)
+            func measured(_ name: String, label: String, rendered: Baseline.Rendered) throws -> Fidelity.Summary? {
                 guard rendered.grid == mask.grid else {
                     throw Fidelity.InstrumentError.textMismatch("\(entry.stem) \(name): glyphs differ from the mask render")
                 }
@@ -132,19 +131,35 @@ public enum FullColorFit {
                 return Fidelity.summarize(cells)
             }
 
-            let control = try measured("fullcolor-black", extra: [], label: "black")
-            let fit = try measured("fit-per-cell", extra: ["--cell-color-fit", "per-cell"], label: "fit-per-cell")
-            let flat = try measured("fit-flat-black", extra: ["--cell-color-fit", "flat"], label: "fit-flat-black")
+            let control = try measured(
+                "fullcolor-black", label: "black",
+                rendered: try Baseline.render(
+                    input: path, palette: "fullColor", background: "#000000", name: "\(entry.stem)-fullcolor-black",
+                    directory: renders, hashes: &renderHashes))
 
-            // The same conversion through the research SPI, for the outcomes
-            // and the grid's stored colours.
-            let perCell = try spiConversion(path: path, ground: .perCell)
-            let flatSPI = try spiConversion(path: path, ground: .flat(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1)))
-            let cliFit = try rgbaBytes(pngAt: renders.appendingPathComponent("\(entry.stem)-fit-per-cell.png"))
-            let spiRender = try rgbaBytes(render(perCell.grid))
-            if perCell.grid.cells.map({ $0.map(\.character) }) != mask.grid || spiRender != cliFit {
-                instrumentFailures.append("\(entry.stem): research SPI grid does not reproduce the aski render PNG")
+            // The fit runs through the research SPI with the settings
+            // `aski render` uses. The same SPI path without a fit must
+            // reproduce the `aski render` control PNG.
+            let spiControl = try rgbaBytes(render(try spiConversion(path: path, fit: nil).grid))
+            let cliControl = try rgbaBytes(pngAt: renders.appendingPathComponent("\(entry.stem)-fullcolor-black.png"))
+            let perCell = try spiConversion(path: path, fit: Self.fit(.perCell))
+            let flatSPI = try spiConversion(
+                path: path, fit: Self.fit(.flat(CGColor(srgbRed: 0, green: 0, blue: 0, alpha: 1))))
+            if perCell.grid.cells.map({ $0.map(\.character) }) != mask.grid || spiControl != cliControl {
+                instrumentFailures.append("\(entry.stem): research SPI path does not reproduce the aski render PNG")
             }
+            let fitImage = render(perCell.grid)
+            let spiRender = try rgbaBytes(fitImage)
+            let fit = try measured(
+                "fit-per-cell", label: "fit-per-cell",
+                rendered: try written(
+                    fitImage, grid: perCell.grid, name: "\(entry.stem)-fit-per-cell", directory: renders,
+                    hashes: &renderHashes))
+            let flat = try measured(
+                "fit-flat-black", label: "fit-flat-black",
+                rendered: try written(
+                    render(flatSPI.grid), grid: flatSPI.grid, name: "\(entry.stem)-fit-flat-black", directory: renders,
+                    hashes: &renderHashes))
             let floorCount = floorViolations(grid: perCell.grid, outcomes: perCell.outcomes)
             let fidelity = try fidelityCheck(
                 grid: perCell.grid, colour: spiRender, width: mask.image.width, height: mask.image.height,
@@ -248,18 +263,39 @@ public enum FullColorFit {
         CellColorFit(ground: ground, font: .system(size: 10), preserveSourceAspect: true)
     }
 
-    /// The conversion `aski render --cell-color-fit` runs, through the SPI that
-    /// also reports outcomes.
-    static func spiConversion(path: String, ground: CellColorFit.Ground) throws -> (
+    /// The conversion `aski render` runs for the baseline settings, with the
+    /// research fit applied through the SPI that also reports outcomes. With
+    /// `fit` nil it is the plain conversion and reports no outcomes.
+    static func spiConversion(path: String, fit: CellColorFit?) throws -> (
         grid: ASCIIGrid, outcomes: [[CellColorFitOutcome]]
     ) {
         var converter = ASCIIConverter(
             characterSet: Charset.standard.characterSet, palette: BuiltInPalette.fullColor,
             algorithm: .logPolar, options: RenderingOptions(coverage: 0))
-        converter.cellColorFit = fit(ground)
+        converter.cellColorFit = fit
         let image = try DemoImageIO.loadThumbnailForConversion(
             at: path, columns: Baseline.columns, converter: converter)
-        return converter.convertReportingCellColorFit(image, columns: Baseline.columns, fit: fit(ground))
+        guard let fit else { return (converter.convert(image, columns: Baseline.columns), []) }
+        return converter.convertReportingCellColorFit(image, columns: Baseline.columns, fit: fit)
+    }
+
+    /// Writes an SPI render as `aski render` writes its PNG, records its hash,
+    /// and reads it back for measurement.
+    static func written(
+        _ image: CGImage, grid: ASCIIGrid, name: String, directory: URL, hashes: inout [String: String]
+    ) throws -> Baseline.Rendered {
+        let data = try DemoImageIO.encodePNG(image)
+        let png = directory.appendingPathComponent("\(name).png")
+        try data.write(to: png)
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+            let decoded = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        else { throw Fidelity.InstrumentError.cannotDecode(name) }
+        guard decoded.width == Baseline.targetWidth else {
+            throw Fidelity.InstrumentError.sizeMismatch("\(name) is \(decoded.width) px wide")
+        }
+        hashes[png.lastPathComponent] = Baseline.sha256(data)
+        return Baseline.Rendered(
+            image: try Fidelity.linearImage(decoded, name: name), grid: grid.cells.map { $0.map(\.character) })
     }
 
     static func render(_ grid: ASCIIGrid) -> CGImage {
@@ -432,7 +468,7 @@ public enum FullColorFit {
         let good = SIMD3<Float>(repeating: encoded(0.62 * 0.62 * 0.62))
         let bad = SIMD3<Float>(repeating: encoded(0.55 * 0.55 * 0.55))
         func cells(_ glyph: SIMD3<Float>) -> [[ASCIICell]] {
-            [[ASCIICell(character: "#", displayColor: glyph, alpha: 1, brightness: 0.5, groundColor: ground)]]
+            [[ASCIICell(character: "#", displayColor: glyph, alpha: 1, brightness: 0.5, coverage: 1, groundColor: ground)]]
         }
         let goodFloor = floorViolations(
             grid: ASCIIGrid(cells: cells(good), colorSpace: .sRGB), outcomes: [[.exact]])
@@ -450,7 +486,7 @@ public enum FullColorFit {
                     return ASCIICell(
                         character: glyphs[(row * 3 + column) % glyphs.count],
                         displayColor: SIMD3(0.4 + 0.6 * t, 0.9 - 0.3 * t, 0.5 + 0.1 * Float(row)), alpha: 1,
-                        brightness: 0.5, groundColor: SIMD3(0.1 * t, 0.3 - 0.2 * t, 0.05 * Float(row)))
+                        brightness: 0.5, coverage: 1, groundColor: SIMD3(0.1 * t, 0.3 - 0.2 * t, 0.05 * Float(row)))
                 })
         }
         let grid = ASCIIGrid(cells: gridCells, colorSpace: .sRGB)
@@ -468,7 +504,7 @@ public enum FullColorFit {
             cells: gridCells.map { row in
                 row.map {
                     ASCIICell(
-                        character: $0.character, displayColor: $0.displayColor, alpha: 1, brightness: 0.5,
+                        character: $0.character, displayColor: $0.displayColor, alpha: 1, brightness: 0.5, coverage: 1,
                         groundColor: $0.groundColor.map { $0 + SIMD3(repeating: 3.0 / 255) })
                 }
             }, colorSpace: .sRGB)
@@ -478,7 +514,7 @@ public enum FullColorFit {
             "known-wrong-fit-fidelity-shifted-ground", "ground violations", "all ground pixels (flagged)",
             wrong.groundViolations, wrong.groundViolations == wrong.groundPixels && wrong.groundPixels > 0)
 
-        // The SPI conversion reproduces aski render --cell-color-fit on a
+        // The SPI conversion path, without a fit, reproduces aski render on a
         // synthetic ramp.
         let ramp = directory.appendingPathComponent("ramp-fit.png")
         var image = Fidelity.LinearImage(width: 660, height: 440, fill: .zero)
@@ -490,11 +526,11 @@ public enum FullColorFit {
         try Baseline.writePNG(image, to: ramp)
         var hashes: [String: String] = [:]
         _ = try Baseline.render(
-            input: ramp.path, palette: "fullColor", background: "#000000", name: "ramp-fit-per-cell",
-            directory: directory, hashes: &hashes, extraArguments: ["--cell-color-fit", "per-cell"])
-        let cli = try rgbaBytes(pngAt: directory.appendingPathComponent("ramp-fit-per-cell.png"))
-        let spi = try rgbaBytes(render(try spiConversion(path: ramp.path, ground: .perCell).grid))
-        add("fit-spi-reproduces-cli", "PNG pixels equal", "1", cli == spi ? 1 : 0, cli == spi)
+            input: ramp.path, palette: "fullColor", background: "#000000", name: "ramp-default",
+            directory: directory, hashes: &hashes)
+        let cli = try rgbaBytes(pngAt: directory.appendingPathComponent("ramp-default.png"))
+        let spi = try rgbaBytes(render(try spiConversion(path: ramp.path, fit: nil).grid))
+        add("spi-path-reproduces-cli", "PNG pixels equal", "1", cli == spi ? 1 : 0, cli == spi)
         return rows
     }
 }

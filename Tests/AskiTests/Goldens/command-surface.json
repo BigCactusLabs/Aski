@@ -351,37 +351,6 @@
               "valueName" : "no-preserve-aspect"
             },
             {
-              "abstract" : "Fit each cell's glyph and ground colours so the rendered cell averages to the source colour: per-cell (each cell gets its own ground) or flat (glyphs fitted against an opaque --background). Off by default.",
-              "allValues" : [
-                "per-cell",
-                "flat"
-              ],
-              "completionKind" : {
-                "list" : {
-                  "values" : [
-                    "per-cell",
-                    "flat"
-                  ]
-                }
-              },
-              "isOptional" : true,
-              "isRepeating" : false,
-              "kind" : "option",
-              "names" : [
-                {
-                  "kind" : "long",
-                  "name" : "cell-color-fit"
-                }
-              ],
-              "parsingStrategy" : "default",
-              "preferredName" : {
-                "kind" : "long",
-                "name" : "cell-color-fit"
-              },
-              "shouldDisplay" : true,
-              "valueName" : "cell-color-fit"
-            },
-            {
               "abstract" : "Raster mask path: white keeps cells, black hides cells, and intermediate values feather coverage.",
               "isOptional" : true,
               "isRepeating" : false,
@@ -4178,7 +4147,7 @@
                       "valueName" : "corpus-root"
                     },
                     {
-                      "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+                      "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
                       "isOptional" : true,
                       "isRepeating" : false,
                       "kind" : "flag",
@@ -10455,7 +10424,7 @@
                   "valueName" : "corpus-root"
                 },
                 {
-                  "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+                  "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
                   "isOptional" : true,
                   "isRepeating" : false,
                   "kind" : "flag",
@@ -16864,7 +16833,7 @@
               "valueName" : "corpus-root"
             },
             {
-              "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+              "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
               "isOptional" : true,
               "isRepeating" : false,
               "kind" : "flag",
@@ -23363,7 +23332,7 @@
               "valueName" : "corpus-root"
             },
             {
-              "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+              "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
               "isOptional" : true,
               "isRepeating" : false,
               "kind" : "flag",
@@ -24811,37 +24780,6 @@
           },
           "shouldDisplay" : true,
           "valueName" : "no-preserve-aspect"
-        },
-        {
-          "abstract" : "Fit each cell's glyph and ground colours so the rendered cell averages to the source colour: per-cell (each cell gets its own ground) or flat (glyphs fitted against an opaque --background). Off by default.",
-          "allValues" : [
-            "per-cell",
-            "flat"
-          ],
-          "completionKind" : {
-            "list" : {
-              "values" : [
-                "per-cell",
-                "flat"
-              ]
-            }
-          },
-          "isOptional" : true,
-          "isRepeating" : false,
-          "kind" : "option",
-          "names" : [
-            {
-              "kind" : "long",
-              "name" : "cell-color-fit"
-            }
-          ],
-          "parsingStrategy" : "default",
-          "preferredName" : {
-            "kind" : "long",
-            "name" : "cell-color-fit"
-          },
-          "shouldDisplay" : true,
-          "valueName" : "cell-color-fit"
         },
         {
           "abstract" : "Raster mask path: white keeps cells, black hides cells, and intermediate values feather coverage.",

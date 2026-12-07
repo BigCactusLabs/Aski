@@ -1096,7 +1096,7 @@ public struct FullColorBaselineSubcommand: ParsableCommand {
 
     @Flag(
         name: .customLong("cell-color-fit"),
-        help: "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline."
+        help: "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline."
     )
     public var cellColorFit = false
 

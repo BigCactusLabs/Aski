@@ -330,7 +330,7 @@ import simd
     static func renderUniform(
         _ character: Character, glyph: SIMD3<Float>, ground: SIMD3<Float>, rows: Int = 3
     ) throws -> (bytes: [UInt8], width: Int, height: Int) {
-        let cell = ASCIICell(character: character, displayColor: glyph, alpha: 1, brightness: 0.5, groundColor: ground)
+        let cell = ASCIICell(character: character, displayColor: glyph, alpha: 1, brightness: 0.5, coverage: 1, groundColor: ground)
         let grid = ASCIIGrid(cells: Array(repeating: Array(repeating: cell, count: 132), count: rows), colorSpace: .sRGB)
         let image = grid.renderImage(
             font: .system(size: 10), backgroundColor: CGColor(srgbRed: 1, green: 0, blue: 1, alpha: 1),
