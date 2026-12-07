@@ -34,6 +34,14 @@ public enum RenderPalette: String, CaseIterable, ExpressibleByArgument, Sendable
     }
 }
 
+/// The `--cell-color-fit` modes (ASKI-107). Off when the option is absent.
+public enum RenderCellColorFit: String, CaseIterable, ExpressibleByArgument, Sendable {
+    /// Each cell gets its own ground colour behind its glyph.
+    case perCell = "per-cell"
+    /// Every cell is fitted against the `--background` colour.
+    case flat
+}
+
 /// Shared arguments and execution path for the first-class `aski render`
 /// command and the source-compatible `AskiDemoCommand` wrapper.
 public struct RenderArguments: ParsableArguments {
@@ -81,6 +89,13 @@ public struct RenderArguments: ParsableArguments {
     @Flag(inversion: .prefixedNo, help: "Reproduce the source image aspect ratio in --render-png output.")
     public var preserveAspect: Bool = true
 
+    @Option(
+        name: .customLong("cell-color-fit"),
+        help:
+            "Fit each cell's glyph and ground colours so the rendered cell averages to the source colour: per-cell (each cell gets its own ground) or flat (glyphs fitted against an opaque --background). Off by default."
+    )
+    public var cellColorFit: RenderCellColorFit?
+
     @OptionGroup public var mask: DemoMaskArguments
 
     public init() {}
@@ -96,6 +111,21 @@ public struct RenderArguments: ParsableArguments {
             try ToolValidation.requireTargetPixelWidth(width)
         }
         try mask.validate(renderPNGPath: renderPng)
+        if cellColorFit == .flat, background.alpha < 1 {
+            throw ValidationError("--cell-color-fit flat requires an opaque --background")
+        }
+    }
+
+    /// The library fit for `--cell-color-fit`, built for the font and aspect
+    /// `--render-png` draws with.
+    var resolvedCellColorFit: CellColorFit? {
+        cellColorFit.map { mode in
+            CellColorFit(
+                ground: mode == .flat ? .flat(background.cgColor) : .perCell,
+                font: .system(size: CGFloat(fontSize)),
+                preserveSourceAspect: preserveAspect
+            )
+        }
     }
 
     public func execute(
@@ -111,7 +141,8 @@ public struct RenderArguments: ParsableArguments {
                 algorithm: algorithm,
                 coverage: coverage,
                 palette: palette,
-                mask: mask
+                mask: mask,
+                cellColorFit: resolvedCellColorFit
             )
 
             let textDestination: String

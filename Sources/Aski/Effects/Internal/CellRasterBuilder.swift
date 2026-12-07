@@ -79,6 +79,24 @@ internal enum CellRasterBuilder {
                     guard effectiveAlpha > 0 else { continue }
                     let foregroundColor = grid.colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
 
+                    // Per-cell ground (ASKI-107): same fill and clip as
+                    // ImageRenderer.drawCells.
+                    let groundClip = cell.groundColor.map { ground in
+                        let rect = CellGroundGeometry.snappedCellRect(
+                            in: context,
+                            column: columnIndex,
+                            rowFromBottom: grid.rows - rowIndex - 1,
+                            glyphWidth: glyphWidth,
+                            glyphHeight: glyphHeight
+                        )
+                        context.setFillColor(grid.colorSpace.encodedColor(ground, alpha: effectiveAlpha))
+                        context.fill(rect)
+                        context.saveGState()
+                        context.clip(to: rect)
+                        return rect
+                    }
+                    defer { if groundClip != nil { context.restoreGState() } }
+
                     let codepoint = cell.character.unicodeScalars.first?.value ?? 0
                     if (0x2800...0x28FF).contains(codepoint) {
                         let cellRect = CGRect(

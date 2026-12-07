@@ -96,6 +96,21 @@ and aspect choice. It is independent of `--font-size`; without `--width`, the fo
 sets the raster scale. Oversized widths or derived heights are rejected rather than
 silently written as the library's 1×1 fallback image.
 
+## Cell colour fit
+
+```bash
+xcrun swift run aski render photo.jpg \
+  --columns 132 --render-png fitted.png --width 1760 --cell-color-fit per-cell
+```
+
+`--cell-color-fit` is off by default. `per-cell` gives every cell its own ground
+colour and fits the glyph and ground so the rendered cell averages to the source
+colour. `flat` fits only the glyph colours against `--background`, which must
+be opaque. Both keep the glyph at least 0.10 brighter than its ground in OKLab
+lightness, and both use `--font-size` and the aspect choice to measure glyph
+coverage. The text output is unchanged, and the render manifest does not record the
+option. See <doc:Rendering>.
+
 Use `xcrun swift run aski render --help` for accepted character sets, colors, and bounds.
 The CLI does not expose every converter policy or effect; use the Swift API for those.
 In the measured default `logPolar` sampling regime, `minimal`, `dots`, `diagonal`,

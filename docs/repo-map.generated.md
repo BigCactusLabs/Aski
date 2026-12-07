@@ -15,6 +15,8 @@ Auto-generated index of top-level declarations in `Sources/Aski/`, grouped by di
 - `ASCIIGrid.swift` — struct ASCIIGrid
 - `ASCIIPalette.swift` — protocol ASCIIPalette, struct BuiltInPalette, struct PaletteColor, struct PaletteColorSpace, struct PaletteContent
 - `ASCIITileShape.swift` — enum ASCIITileShape
+- `CellColorFit.swift` — struct CellColorFit, enum CellColorFitOutcome, enum CellColorFitSolver
+- `CellColorFitter.swift` — struct CellColorFitter
 - `CellSampling.swift` — struct CellCoord, struct CellSourceStats, struct CellStats, extension ConversionContext, struct ConversionContext, struct SampledCellColor, func gridDimensions, func mapToDisplayColor, func nearestPaletteMatch, func nearestPaletteOKLAB, func preparedSize, func readRGBA8, func resampleRGBA8, func samplingLattice, func samplingMaxPixelSize
 - `ColorConversion.swift` — enum ColorConversion
 - `ColorPipelinePolicies.swift` — struct ColorSamplingPolicy, struct GamutMappingPolicy, struct PaletteMatchingPolicy, extension RenderCompositionPolicy, struct RenderCompositionPolicy
@@ -110,7 +112,7 @@ Auto-generated index of top-level declarations in `Sources/Aski/`, grouped by di
 ## Sources/Aski/Renderers
 
 - `AttributedStringRenderer.swift` — extension ASCIIGrid, struct AttributedMaskFallback, struct RenderedAttributedCell, struct ResolvedTextColor
-- `ImageRenderer.swift` — extension ASCIIGrid, struct CellLineCache, struct EmissionOptions, protocol EmissiveCharacterSet, protocol EmissivePalette, struct GlyphEmissionSpec, enum RenderPixelBounds, enum TargetWidthResample
+- `ImageRenderer.swift` — extension ASCIIGrid, enum CellGroundGeometry, struct CellLineCache, struct EmissionOptions, protocol EmissiveCharacterSet, protocol EmissivePalette, struct GlyphEmissionSpec, enum RenderPixelBounds, enum TargetWidthResample
 - `PlainTextRenderer.swift` — extension ASCIIGrid
 
 ## Sources/Aski/Tiles

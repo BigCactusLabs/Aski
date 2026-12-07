@@ -54,6 +54,13 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
     /// and always walks serially.
     package var rowWalkMode: GridRowWalk.Mode = .auto
 
+    /// Opt-in per-cell colour fit (ASKI-107). Default `nil`: cells carry their
+    /// source colour and no ground, and output is unchanged. When set,
+    /// `convert(_:columns:mask:)` replaces each cell's colour with a fitted
+    /// glyph colour and, for a per-cell ground, sets `ASCIICell.groundColor`.
+    /// See `CellColorFit`.
+    public var cellColorFit: CellColorFit?
+
     public init(
         characterSet: C,
         palette: P,
@@ -92,6 +99,15 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
         guard columns > 0, let preparation = prepareConversion(image, columns: columns, mask: mask) else {
             return ASCIIGrid(cells: [], colorSpace: colorSpace)
         }
+        let outputRows = renderedRows(preparation: preparation)
+        guard let cellColorFit else {
+            return makeGrid(cells: outputRows, preparation: preparation)
+        }
+        let fitted = applyCellColorFit(cellColorFit, rows: outputRows, preparation: preparation)
+        return makeGrid(cells: fitted.rows, preparation: preparation)
+    }
+
+    internal func renderedRows(preparation: PreparedConversion) -> [[ASCIICell]] {
         let outputRows: [[ASCIICell]]
         switch algorithm {
         case .logPolar:
@@ -110,7 +126,16 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
                 )
             )
         }
-        return makeGrid(cells: outputRows, preparation: preparation)
+        return outputRows
+    }
+
+    internal func applyCellColorFit(
+        _ fit: CellColorFit,
+        rows: [[ASCIICell]],
+        preparation: PreparedConversion
+    ) -> (rows: [[ASCIICell]], outcomes: [[CellColorFitOutcome]]) {
+        CellColorFitter(fit: fit, colorSpace: colorSpace, composition: composition)
+            .apply(rows: rows, context: preparation.context)
     }
 
     /// Convert while retaining, per cell, the top-ranked candidate glyphs
@@ -353,7 +378,7 @@ public struct ASCIIConverter<C: ASCIICharacterSet, P: ASCIIPalette>: Sendable {
         samplingMaxPixelSize(width: width, height: height, columns: columns, rows: rows, oversample: oversample, tileShape: tileShape)
     }
 
-    private func makeGrid(
+    internal func makeGrid(
         cells: [[ASCIICell]],
         preparation: PreparedConversion
     ) -> ASCIIGrid {

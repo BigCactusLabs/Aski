@@ -132,14 +132,15 @@ public enum FullColorBaseline {
     /// PNG and text it wrote back from disk.
     static func render(
         input: String, palette: String, background: String, name: String, directory: URL,
-        hashes: inout [String: String]
+        hashes: inout [String: String], extraArguments: [String] = []
     ) throws -> Rendered {
         let png = directory.appendingPathComponent("\(name).png")
         let text = directory.appendingPathComponent("\(name).txt")
-        let arguments = try RenderArguments.parse([
-            input, "--columns", String(columns), "--palette", palette, "--background", background,
-            "--render-png", png.path, "--width", String(targetWidth), "--output", text.path,
-        ])
+        let arguments = try RenderArguments.parse(
+            [
+                input, "--columns", String(columns), "--palette", palette, "--background", background,
+                "--render-png", png.path, "--width", String(targetWidth), "--output", text.path,
+            ] + extraArguments)
         var messages = ""
         let status = arguments.execute(standardOutput: { _ in }, standardError: { messages += $0 })
         guard status == .success else {

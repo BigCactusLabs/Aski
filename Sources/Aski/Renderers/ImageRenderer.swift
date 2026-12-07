@@ -34,6 +34,34 @@ internal struct CellLineCache {
     }
 }
 
+/// Cell rectangles for per-cell grounds (ASKI-107), snapped to whole device
+/// pixels. Each edge is rounded from the same lattice coordinate for both
+/// cells that share it, so adjacent grounds tile with no gap or overlap and
+/// no ground pixel is a blend of two grounds.
+internal enum CellGroundGeometry {
+    static func snappedCellRect(
+        in context: CGContext,
+        column: Int,
+        rowFromBottom: Int,
+        glyphWidth: CGFloat,
+        glyphHeight: CGFloat
+    ) -> CGRect {
+        func snapped(_ point: CGPoint) -> CGPoint {
+            let device = context.convertToDeviceSpace(point)
+            return context.convertToUserSpace(CGPoint(x: device.x.rounded(), y: device.y.rounded()))
+        }
+        let lower = snapped(CGPoint(x: CGFloat(column) * glyphWidth, y: CGFloat(rowFromBottom) * glyphHeight))
+        let upper = snapped(
+            CGPoint(x: CGFloat(column + 1) * glyphWidth, y: CGFloat(rowFromBottom + 1) * glyphHeight))
+        return CGRect(
+            x: min(lower.x, upper.x),
+            y: min(lower.y, upper.y),
+            width: abs(upper.x - lower.x),
+            height: abs(upper.y - lower.y)
+        )
+    }
+}
+
 /// Shared bound on derived raster geometry (ASKI-17).
 ///
 /// Every raster path derives a pixel extent from `columns/rows * glyph size *
@@ -773,6 +801,25 @@ public extension ASCIIGrid {
                 guard effectiveAlpha > 0 else { continue }
                 let fg = foregroundColor(cell, effectiveAlpha)
 
+                // A per-cell ground (ASKI-107 cell colour fit) fills the cell
+                // and the glyph is clipped to it, so no neighbour's ink lands
+                // on this ground. Grids without grounds skip this block.
+                let groundClip = cell.groundColor.map { ground in
+                    let rect = CellGroundGeometry.snappedCellRect(
+                        in: context,
+                        column: columnIndex,
+                        rowFromBottom: rows - rowIndex - 1,
+                        glyphWidth: glyphWidth,
+                        glyphHeight: glyphHeight
+                    )
+                    context.setFillColor(colorSpace.encodedColor(ground, alpha: effectiveAlpha))
+                    context.fill(rect)
+                    context.saveGState()
+                    context.clip(to: rect)
+                    return rect
+                }
+                defer { if groundClip != nil { context.restoreGState() } }
+
                 let codepoint = cell.character.unicodeScalars.first?.value ?? 0
                 if (0x2800...0x28FF).contains(codepoint) {
                     // No font is bundled for braille; render the dot pattern
@@ -818,7 +865,8 @@ public extension ASCIIGrid {
     /// that mismatch as spurious gain. Masked / sub-1-coverage grids, non-
     /// transparent mask fallbacks (the overlay builds colours independently and
     /// draws outside the shared cell loop), a positive-alpha mask ground, and any
-    /// grid containing a translucent cell are therefore **rejected** — the method returns `nil` for every
+    /// grid containing a translucent cell or a per-cell ground
+    /// (`ASCIICell/groundColor`) are therefore **rejected** — the method returns `nil` for every
     /// can't-render-faithfully / failure path. Mask-fallback and translucent
     /// emission are future work.
     @_spi(AskiResearch)
@@ -843,7 +891,7 @@ public extension ASCIIGrid {
                 return nil
             }
             for row in cells {
-                for cell in row where cell.coverage < 1 || cell.alpha < 1 {
+                for cell in row where cell.coverage < 1 || cell.alpha < 1 || cell.groundColor != nil {
                     return nil
                 }
             }

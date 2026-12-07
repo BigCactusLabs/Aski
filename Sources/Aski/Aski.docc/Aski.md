@@ -117,6 +117,7 @@ for setup and validation. This catalog describes the current library and CLI;
 - ``PaletteMatchingPolicy``
 - ``GamutMappingPolicy``
 - ``RenderCompositionPolicy``
+- ``CellColorFit``
 
 ### Tile-grid Output
 

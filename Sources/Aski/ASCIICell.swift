@@ -8,6 +8,14 @@ public struct ASCIICell: Sendable, Hashable {
     /// and gamut-mapped. Channels are 0...1 (r, g, b).
     public let displayColor: SIMD3<Float>
 
+    /// The cell's ground colour, in the same space as `displayColor`, or `nil`
+    /// when the cell is drawn on the renderer's background. Only an
+    /// `ASCIIConverter.cellColorFit` with a per-cell ground sets it; the image
+    /// renderers then fill the cell with it and draw the glyph in
+    /// `displayColor` on top. Declared next to `displayColor` so the cell
+    /// stays 64 bytes.
+    public let groundColor: SIMD3<Float>?
+
     /// Source alpha, preserved through the pipeline. 0...1.
     /// Renderers composite against the caller-supplied background at render time.
     public let alpha: Float
@@ -35,12 +43,14 @@ public struct ASCIICell: Sendable, Hashable {
         displayColor: SIMD3<Float>,
         alpha: Float,
         brightness: Float,
-        coverage: Float = 1.0
+        coverage: Float = 1.0,
+        groundColor: SIMD3<Float>? = nil
     ) {
         self.character = character
         self.displayColor = displayColor
         self.alpha = alpha
         self.brightness = brightness
         self.coverage = coverage
+        self.groundColor = groundColor
     }
 }

@@ -351,6 +351,37 @@
               "valueName" : "no-preserve-aspect"
             },
             {
+              "abstract" : "Fit each cell's glyph and ground colours so the rendered cell averages to the source colour: per-cell (each cell gets its own ground) or flat (glyphs fitted against an opaque --background). Off by default.",
+              "allValues" : [
+                "per-cell",
+                "flat"
+              ],
+              "completionKind" : {
+                "list" : {
+                  "values" : [
+                    "per-cell",
+                    "flat"
+                  ]
+                }
+              },
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "cell-color-fit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "cell-color-fit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "cell-color-fit"
+            },
+            {
               "abstract" : "Raster mask path: white keeps cells, black hides cells, and intermediate values feather coverage.",
               "isOptional" : true,
               "isRepeating" : false,
@@ -4145,6 +4176,45 @@
                       },
                       "shouldDisplay" : true,
                       "valueName" : "corpus-root"
+                    },
+                    {
+                      "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "cell-color-fit"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "cell-color-fit"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "cell-color-fit"
+                    },
+                    {
+                      "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+                      "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "baseline-summary"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "baseline-summary"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "baseline-summary"
                     },
                     {
                       "abstract" : "Directory to write artifacts (created if missing).",
@@ -10383,6 +10453,45 @@
                   },
                   "shouldDisplay" : true,
                   "valueName" : "corpus-root"
+                },
+                {
+                  "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "cell-color-fit"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "cell-color-fit"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "cell-color-fit"
+                },
+                {
+                  "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+                  "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "baseline-summary"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "baseline-summary"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "baseline-summary"
                 },
                 {
                   "abstract" : "Directory to write artifacts (created if missing).",
@@ -16753,6 +16862,45 @@
               },
               "shouldDisplay" : true,
               "valueName" : "corpus-root"
+            },
+            {
+              "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "cell-color-fit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "cell-color-fit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "cell-color-fit"
+            },
+            {
+              "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+              "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "baseline-summary"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "baseline-summary"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "baseline-summary"
             },
             {
               "abstract" : "Directory to write artifacts (created if missing).",
@@ -23215,6 +23363,45 @@
               "valueName" : "corpus-root"
             },
             {
+              "abstract" : "ASKI-107 AC#3: measure aski render --cell-color-fit against the frozen fit rule instead of the baseline.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "cell-color-fit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "cell-color-fit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "cell-color-fit"
+            },
+            {
+              "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+              "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "baseline-summary"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "baseline-summary"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "baseline-summary"
+            },
+            {
               "abstract" : "Directory to write artifacts (created if missing).",
               "isOptional" : false,
               "isRepeating" : false,
@@ -24624,6 +24811,37 @@
           },
           "shouldDisplay" : true,
           "valueName" : "no-preserve-aspect"
+        },
+        {
+          "abstract" : "Fit each cell's glyph and ground colours so the rendered cell averages to the source colour: per-cell (each cell gets its own ground) or flat (glyphs fitted against an opaque --background). Off by default.",
+          "allValues" : [
+            "per-cell",
+            "flat"
+          ],
+          "completionKind" : {
+            "list" : {
+              "values" : [
+                "per-cell",
+                "flat"
+              ]
+            }
+          },
+          "isOptional" : true,
+          "isRepeating" : false,
+          "kind" : "option",
+          "names" : [
+            {
+              "kind" : "long",
+              "name" : "cell-color-fit"
+            }
+          ],
+          "parsingStrategy" : "default",
+          "preferredName" : {
+            "kind" : "long",
+            "name" : "cell-color-fit"
+          },
+          "shouldDisplay" : true,
+          "valueName" : "cell-color-fit"
         },
         {
           "abstract" : "Raster mask path: white keeps cells, black hides cells, and intermediate values feather coverage.",

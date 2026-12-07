@@ -109,7 +109,10 @@ public actor AskiRenderEngine {
                     displayColor: convertedDisplayColor(cell.displayColor, from: grid.colorSpace, cache: &colors),
                     alpha: cell.alpha,
                     brightness: cell.brightness,
-                    coverage: cell.coverage
+                    coverage: cell.coverage,
+                    groundColor: cell.groundColor.map {
+                        convertedDisplayColor($0, from: grid.colorSpace, cache: &colors)
+                    }
                 )
             }
         }
