@@ -1902,6 +1902,31 @@
       ],
       "summary" : "Costing readout for ASKI-78 AC#1, pre-registered before any census number was read; no PASS or KILL. Control: committed ShapeData. Treatment: the loaded channels regenerated in memory on macOS 27.2.1 (M5 Max) with the committed BuildStandardVectors recipe. The audit reproduces the ASKI-97 record row for row (9 of 10 sets drift, largest loaded-channel delta 0.00594). Selection-ceiling census, 76 columns, oversample 2, exact lattice, both naturals corpora: on the frozen-reference blocks row R_MAE and R_GMSD are 1.0000 and 0 and 1 of 7752 cells change glyph; standard changes 61 and 98 cells with R_MAE 0.9998 and 0.9994; braille is identical; five sparse sets render all-blank on both sides, so the census cannot see their drift. The note also counts the per-OS raster maintenance cost from the repository.",
       "title" : "ASKI-78 AC#1 - ShapeData drift selection census and per-OS raster cost"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
+      "next_action" : "Run the A/A control pairs, commit the thresholds, then run the treatment pairs and read the verdict off the frozen rule.",
+      "path" : "docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md",
+      "related_specs" : [
+        "docs/Research/2026-11-25-aski95-fallback-noise-reuse.md",
+        "docs/agents/paired-benchmarks.md"
+      ],
+      "results" : [
+
+      ],
+      "runners" : [
+
+      ],
+      "slug" : "2026-12-07-aski116-fallback-noise-reuse-remeasure",
+      "status" : "active",
+      "subsystem" : [
+        "meta"
+      ],
+      "summary" : "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor. No timing has run.",
+      "title" : "ASKI-116 fallback noise reuse re-measured with a corrected instrument"
     }
   ],
   "results" : [
