@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-24T20:58:27Z'
-updated_date: '2026-12-07T14:49:36Z'
+updated_date: '2026-12-07T15:18:35Z'
 labels:
   - testing
   - flake
@@ -50,4 +50,6 @@ Bitmap copy: an owned bitmap of the decoded bytes rendered identically over 300 
 2026-11-25 (lead): the 256-read Core Image decode switch is a product defect separate from this flake and is filed as ASKI-115, which owns the fix choice and any golden re-record. ASKI-112 keeps only the one-pixel, 1-LSB gate failure, which is still unreproduced; blotter cut bl_00a656873d4745d045cc stays open.
 
 2026-12-07 (worker run 1, base 5fee570, M5 Max, macOS 27.2.1, Xcode 27.2): cause found. Core Graphics corrupts the cell raster (CellRasterBuilder.swift:100, CTLineDraw into an 8-bit RGBA context with per-cell translucent fill) when another thread draws translucent glyphs or shapes into its own 8-bit context at the same time. Harness: Scripts/research/aski112-2026-12-07/ (opt-in test). Snapshot scene on 8 threads: 19.9-21.2% of renders differ from the serial reference (8,498/40,000; 3,180/16,000), including 14 one-pixel off-by-1 differences, the gate signature; 2 threads 0.04% (4/10,000); other threads drawing opaque glyphs 0/5,000, translucent glyphs 11.5% (574/5,000, 2 one-pixel off-by-1). Serial controls 0/8,000. Stages: raster alone 15.6%, Core Image graph alone 0/8,000, snapshot redraw 0/8,000 (H2 refuted, H3 not needed). Replica: lock around each draw 0/8,000; antialiasing off 5.3% and 16-bit 75.5% still differ. Patches A (lock per draw) and B (lock per glyph loop) gave 0/16,000; single-capture bench cost within noise for B, 0-15% for A. Product renders made concurrently are affected. Note: docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md. Fix choice pending the lead's ruling. No AC checked.
+
+2026-12-07 fix (brief r2): RasterDrawLock (one process-wide OSAllocatedUnfairLock, debug not-owner check) held per raster loop at 10 sites: ImageRenderer scale/target-width/extended-range/mask-ground loops incl. fallback overlay, CellRasterBuilder glyph loop, TileGrid.renderImage, renderCellsForRaster, CoverageImageBuilder.makeTile, BrailleRasterizer.rasterize, RasterizedCharacterSet rasteriser (7b68a2f). Per-site harness: every locked site and mixed-path arm 0 mismatched after the fix (e.g. glyphs 1,570/1,600 -> 0, tile brick 315/1,600 -> 0, tile coverage 620/1,600 -> 0); snapshot harness full 0/16,000. RasterDrawLockTests (11 arms, ~0.85 s isolated, P(miss) < 1e-6 per single-site arm; 20/20 bypassed runs failed in every arm). ASKI-117 probe merged (d46b16d) and strict: 0 mismatches debug and release. Residual: host/test translucent CTLineDraw outside the lock still corrupted 15/800 locked renders (RenderConcurrencyTests.swift:60 is that pattern). One just check run, not three (AC#4 for lead).
 <!-- SECTION:NOTES:END -->
