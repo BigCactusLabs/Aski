@@ -1,0 +1,25 @@
+---
+schema_version: "1"
+date: 2026-12-07
+aski_git_sha: e5bfb49415b6065d8af7ec9f5ffcbb2f3c1785ba
+command: "xcrun swift run -c release aski lab color fullcolor-baseline --cell-color-fit --output-dir <new-dir>"
+runner: AskiColorLab
+provenance:
+  - "Rule committed at e5bfb49 before any fit output on the decisive images; implementation at 5390f1b; clean tree"
+  - "Apple M5 Max, macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64"
+  - "Capture exit 0; 23 of 23 validation rows pass; control #000000 rows equal the 2026-11-30 baseline summary (SHA column excluded)"
+  - "Renders serial, one at a time on one thread (ASKI-112)"
+outputs:
+  - README.md
+  - gates.csv
+  - summary.csv
+  - selection.csv
+  - validation.csv
+  - run.json
+  - verdict.txt
+  - capture.log
+  - comparison-high-key-james-lovell-portrait-default-vs-fit.png
+  - comparison-low-key-earthrise-artemis-default-vs-fit.png
+  - SHA256SUMS
+summary: "FAIL. The per-cell fit passes every gate on three of four images (light kept 0.998 to 1.024, channel error 0.48 to 1.93) but fails james-lovell-portrait (light kept 0.924, channel error 6.89, dE 0.0212, p95 0.0628), where 47 percent of cells drift because the contrast floor darkens the ground under near-white sky. No floor or fidelity violation on any image."
+---

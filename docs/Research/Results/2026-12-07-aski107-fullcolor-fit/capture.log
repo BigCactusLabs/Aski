@@ -1,0 +1,28 @@
+validation PASS synthetic-two-colour max cell mean error (linear) observed 0.000000
+validation PASS synthetic-two-colour max coverage error observed 0.000000
+validation PASS synthetic-two-colour max glyph-ground delta L error observed 0.000000
+validation PASS synthetic-two-colour light kept minus closed form observed 0.000000
+validation PASS known-wrong-darkened-render light kept ratio to undarkened observed 0.500000
+validation PASS known-wrong-darkened-render mean channel error increase observed 20.970929
+validation PASS known-wrong-grid-mismatch refused observed 1.000000
+validation PASS known-wrong-height refused observed 1.000000
+validation PASS real-white-on-black-equals-mask max linear pixel difference observed 0.000000
+validation PASS real-white-on-black-equals-mask light kept minus mean coverage observed 0.000000
+validation PASS real-white-on-black-equals-mask mean coverage observed 0.195189
+validation PASS real-white-on-white light kept observed 1.000000
+validation PASS real-white-on-white mean channel error 0-255 observed 0.000000
+validation PASS real-white-on-white mean OKLab delta E observed 0.000000
+validation PASS real-stripes-registration space cells observed 1216
+validation PASS real-stripes-registration mean coverage of space cells observed 0.000019
+validation PASS real-stripes-registration mean coverage of glyph cells observed 0.185574
+validation PASS known-wrong-half-cell-shift mean coverage of space cells observed 0.021282
+validation PASS fit-floor-good-pair floor violations observed 0
+validation PASS known-wrong-fit-floor-pair floor violations observed 1
+validation PASS fit-fidelity-synthetic-grid violations (checked 149248) observed 0
+validation PASS known-wrong-fit-fidelity-shifted-ground ground violations observed 110975
+validation PASS fit-spi-reproduces-cli PNG pixels equal observed 1
+earthrise-artemis: light kept 0.123694 -> 1.008710, channel error 0.728688, dE 0.007065 p95 0.013098, floor violations 0, fidelity violations 0/3338368, pass true
+james-lovell-portrait: light kept 0.187003 -> 0.924198, channel error 6.888083, dE 0.021242 p95 0.062760, floor violations 0, fidelity violations 0/2893440, pass false
+mark-lee-portrait: light kept 0.163721 -> 0.997822, channel error 1.933638, dE 0.006956 p95 0.027610, floor violations 0, fidelity violations 0/2744192, pass true
+multicolor-aurora: light kept 0.069334 -> 1.023623, channel error 0.478676, dE 0.003033 p95 0.006674, floor violations 0, fidelity violations 0/1447424, pass true
+verdict FAIL: at least one gate failed

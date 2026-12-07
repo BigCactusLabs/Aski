@@ -1902,6 +1902,57 @@
       ],
       "summary" : "Costing readout for ASKI-78 AC#1, pre-registered before any census number was read; no PASS or KILL. Control: committed ShapeData. Treatment: the loaded channels regenerated in memory on macOS 27.2.1 (M5 Max) with the committed BuildStandardVectors recipe. The audit reproduces the ASKI-97 record row for row (9 of 10 sets drift, largest loaded-channel delta 0.00594). Selection-ceiling census, 76 columns, oversample 2, exact lattice, both naturals corpora: on the frozen-reference blocks row R_MAE and R_GMSD are 1.0000 and 0 and 1 of 7752 cells change glyph; standard changes 61 and 98 cells with R_MAE 0.9998 and 0.9994; braille is identical; five sparse sets render all-blank on both sides, so the census cannot see their drift. The note also counts the per-OS raster maintenance cost from the repository.",
       "title" : "ASKI-78 AC#1 - ShapeData drift selection census and per-OS raster cost"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
+      "next_action" : "Run aski lab color fullcolor-baseline --cell-color-fit once at the committed instrument, apply section 5 mechanically to gates.csv and verdict.txt, and record the outcome in the verdict note. Do not edit any threshold here after the first decisive number is read; append-only addenda are allowed.",
+      "path" : "docs/Research/2026-12-07-aski107-fullcolor-fit-rule.md",
+      "related_specs" : [
+        "docs/Research/2026-11-30-aski107-fullcolor-tone-baseline.md",
+        "Sources/Aski/Aski.docc/Rendering.md"
+      ],
+      "results" : [
+
+      ],
+      "runners" : [
+        "AskiColorLab"
+      ],
+      "slug" : "2026-12-07-aski107-fullcolor-fit-rule",
+      "status" : "active",
+      "subsystem" : [
+        "color-science"
+      ],
+      "summary" : "Frozen rule for ASKI-107 AC#3. The opt-in per-cell two-colour fit (aski render --cell-color-fit per-cell) is measured on the baseline note's four corpus images at 132 columns and 1760 px, encodedDisplay8Bit, with the baseline instrument. PASS needs, on every image, light kept within 0.97 to 1.03, mean channel error at most 4/255, mean OKLab dE at most 0.02 and p95 at most 0.05, no non-blank cell whose stored glyph/ground pair is under OKLab dL 0.10 (tolerance 1e-6), and no renderer-fidelity violation (one 8-bit level). Flat-ground mode, outcome shares and pixel-measured dL are reported, not gated. Written and committed before any fit output on the decisive images was produced or read.",
+      "title" : "Pre-registered verdict rule — ASKI-107 per-cell fullColor fit, frozen before the decisive run"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
+      "next_action" : "Owner ruling on ASKI-107: accept the measured floor cost on bright high-key images (light band keeps 89 percent), or change the rule (a lower floor or a floor that may invert polarity on bright cells) under a new pre-registered note. The feature stays opt-in either way.",
+      "path" : "docs/Research/2026-12-07-aski107-fullcolor-fit-verdict.md",
+      "related_specs" : [
+        "docs/Research/2026-12-07-aski107-fullcolor-fit-rule.md",
+        "docs/Research/2026-11-30-aski107-fullcolor-tone-baseline.md",
+        "Sources/Aski/Aski.docc/Rendering.md"
+      ],
+      "results" : [
+        "docs/Research/Results/2026-12-07-aski107-fullcolor-fit"
+      ],
+      "runners" : [
+        "AskiColorLab"
+      ],
+      "slug" : "2026-12-07-aski107-fullcolor-fit-verdict",
+      "status" : "complete",
+      "subsystem" : [
+        "color-science"
+      ],
+      "summary" : "FAIL under the frozen rule. The opt-in per-cell fit (aski render --cell-color-fit per-cell) keeps 99.8 to 102.4 percent of the light on three of the four decisive images, with mean channel error 0.48 to 1.93 of 255 and OKLab dE well inside the gates, and holds the contrast floor and renderer fidelity everywhere. It fails james-lovell-portrait: light kept 0.924, channel error 6.89, mean dE 0.0212, p95 0.0628. In that image 52 percent of cells are near-white sky, where the floor (glyph at least 0.10 OKLab L above ground) forces the ground below the cell mean; 47 percent of cells drift. The cost is the owner's settled rule (floor wins), measured. Nothing retuned.",
+      "title" : "ASKI-107 — per-cell fullColor fit verdict: FAIL"
     }
   ],
   "results" : [
@@ -2751,6 +2802,40 @@
       "runner" : "AskiColorLab",
       "schema_version" : "1",
       "summary" : "ASKI-78 AC#1 costing readout (no verdict). Committed versus in-memory regenerated ShapeData on macOS 27.2.1: frozen-reference blocks R_MAE and R_GMSD 1.0000 on both corpora with 0 and 1 of 7752 cells changed; standard 61 and 98 cells changed, R_MAE 0.9998 and 0.9994; braille identical; five sparse sets render all-blank on both sides. The audit reproduces the ASKI-97 CSVs row for row."
+    },
+    {
+      "aski_git_sha" : "e5bfb49415b6065d8af7ec9f5ffcbb2f3c1785ba",
+      "command" : "xcrun swift run -c release aski lab color fullcolor-baseline --cell-color-fit --output-dir <new-dir>",
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
+      "generators" : [
+
+      ],
+      "outputs" : [
+        "README.md",
+        "gates.csv",
+        "summary.csv",
+        "selection.csv",
+        "validation.csv",
+        "run.json",
+        "verdict.txt",
+        "capture.log",
+        "comparison-high-key-james-lovell-portrait-default-vs-fit.png",
+        "comparison-low-key-earthrise-artemis-default-vs-fit.png",
+        "SHA256SUMS"
+      ],
+      "path" : "docs/Research/Results/2026-12-07-aski107-fullcolor-fit",
+      "provenance" : [
+        "Rule committed at e5bfb49 before any fit output on the decisive images; implementation at 5390f1b; clean tree",
+        "Apple M5 Max, macOS 27.2.1 (26B8132), Xcode 27.2 (27B52), Swift 6.4.2, arm64",
+        "Capture exit 0; 23 of 23 validation rows pass; control #000000 rows equal the 2026-11-30 baseline summary (SHA column excluded)",
+        "Renders serial, one at a time on one thread (ASKI-112)"
+      ],
+      "runner" : "AskiColorLab",
+      "schema_version" : "1",
+      "summary" : "FAIL. The per-cell fit passes every gate on three of four images (light kept 0.998 to 1.024, channel error 0.48 to 1.93) but fails james-lovell-portrait (light kept 0.924, channel error 6.89, dE 0.0212, p95 0.0628), where 47 percent of cells drift because the contrast floor darkens the ground under near-white sky. No floor or fidelity violation on any image."
     }
   ]
 }
