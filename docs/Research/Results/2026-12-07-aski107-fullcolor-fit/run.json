@@ -1,0 +1,28 @@
+{
+  "askiGitSHA" : "e5bfb49415b6065d8af7ec9f5ffcbb2f3c1785ba",
+  "command" : "xcrun swift run -c release aski lab color fullcolor-baseline --cell-color-fit --corpus-root <corpus-root> --output-dir <new-output-dir>",
+  "operatingSystem" : "Version 27.2.1 (Build 26B8132)",
+  "renderSHA256" : {
+    "earthrise-artemis-fit-flat-black.png" : "2cac3e95e144643dcd54b1a23014fcdefd5c8ca3f9a5afe65283989b6384c5a7",
+    "earthrise-artemis-fit-per-cell.png" : "6dc0b5023e125c8595057f1e8eb8b7ad71be56097f5bcacf08588f423c1188e9",
+    "earthrise-artemis-fullcolor-black.png" : "f29fcafcb37452971aaf36033df58620a8e4e769519a9003b711d6d233f81a83",
+    "earthrise-artemis-mask-monochrome-black.png" : "9fc3318b22ecc80915ff4967f167f0f35a08564fb618494a9552c29bd5a42e88",
+    "james-lovell-portrait-fit-flat-black.png" : "f3174c9365dd358a7b3f7bc1f8a26538c5ada3400ae3f3102bc0871e5551099b",
+    "james-lovell-portrait-fit-per-cell.png" : "52e511cb165fc0a2b91e809ca6bf743a0893a8d9b63a43ebc5a02f895317c2b7",
+    "james-lovell-portrait-fullcolor-black.png" : "1ac27b1ca26f1c727b30b6108ffcdca90c027859cfbe7d170c1f0ead96645467",
+    "james-lovell-portrait-mask-monochrome-black.png" : "bfe72f41ba844345a03720709621c5856b4868987012bfd4f03db5eb18df2113",
+    "mark-lee-portrait-fit-flat-black.png" : "16cb98fe6b781f595c296453b5bf5a25b7e58377760e8137b008e2b8195f51c1",
+    "mark-lee-portrait-fit-per-cell.png" : "9213c3e7f6d76ee5775f015bf71049ff59f41054ee3f5fcda62a969f099572ea",
+    "mark-lee-portrait-fullcolor-black.png" : "e6e26cdf388fcb8ffa36cf8d20bf985eb836d80e5cc04cf8b183abdbe9a3e704",
+    "mark-lee-portrait-mask-monochrome-black.png" : "c833dd81c1257094dee3a43fed05d4a1134a39e4ec4d943a3bf5105047498657",
+    "multicolor-aurora-fit-flat-black.png" : "c716b0f9c0a7a0ba06019d2e7178b7f21c88a084d212abe6713e0e4553c25122",
+    "multicolor-aurora-fit-per-cell.png" : "6ce9c5f080f393441cfe20fa46e7dba116c03b726c2f4ea28324c4faeab93a62",
+    "multicolor-aurora-fullcolor-black.png" : "24ec402280fc304a1b400e75534fe8a3b40d4ee74cf1b46588a5c7872927edd6",
+    "multicolor-aurora-mask-monochrome-black.png" : "a7395cfbcded52a4575aa3eeec586e35a83c915c08391a8bb35d07c1a73190da",
+    "solid-white-fullcolor-black.png" : "afc2854177492bea8b69f82c860be290002997128968634406d5cbb4c7b70aff",
+    "solid-white-fullcolor-white.png" : "8f19465c25a39b006f3e3d19eec78b356c7543ff14e997dba16fb433ce6cb2ab",
+    "solid-white-mask.png" : "afc2854177492bea8b69f82c860be290002997128968634406d5cbb4c7b70aff",
+    "stripes-mask.png" : "2f4e3d4e321fa0497160b7f3a1279bfa0f92fc8c0dc2d1fae70a4d254960d4fb"
+  },
+  "renders" : "serial, one at a time on one thread"
+}

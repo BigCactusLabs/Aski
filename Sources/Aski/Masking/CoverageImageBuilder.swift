@@ -163,24 +163,26 @@ internal enum CoverageImageBuilder {
         } else {
             startsMaskedOut = false
         }
-        context.setFillColor(gray: startsMaskedOut ? 0 : 1, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        RasterDrawLock.withLock {
+            context.setFillColor(gray: startsMaskedOut ? 0 : 1, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
 
-        for (rowIndex, row) in grid.cells.enumerated() {
-            for (columnIndex, cell) in row.enumerated() {
-                let value = CGFloat(max(0, min(1, cell.coverage)))
-                context.setFillColor(gray: value, alpha: 1)
-                let rect = cellBounds(
-                    column: columnIndex,
-                    row: rowIndex,
-                    shape: shape,
-                    scale: scale
-                )
-                if case .mosaic = mode.representation {
-                    context.fill(rect)
-                } else {
-                    context.addPath(cellPath(shape: shape, in: rect, column: columnIndex))
-                    context.fillPath()
+            for (rowIndex, row) in grid.cells.enumerated() {
+                for (columnIndex, cell) in row.enumerated() {
+                    let value = CGFloat(max(0, min(1, cell.coverage)))
+                    context.setFillColor(gray: value, alpha: 1)
+                    let rect = cellBounds(
+                        column: columnIndex,
+                        row: rowIndex,
+                        shape: shape,
+                        scale: scale
+                    )
+                    if case .mosaic = mode.representation {
+                        context.fill(rect)
+                    } else {
+                        context.addPath(cellPath(shape: shape, in: rect, column: columnIndex))
+                        context.fillPath()
+                    }
                 }
             }
         }

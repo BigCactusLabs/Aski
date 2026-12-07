@@ -12,6 +12,25 @@ import CoreGraphics
 // construction.
 extension ASCIIConverter {
 
+    /// Runs `convert(_:columns:mask:)` with `fit` in place of `cellColorFit`
+    /// and also returns how the fit resolved each cell, row-major as
+    /// `outcomes[row][column]`. The grid equals what `convert` returns with
+    /// `cellColorFit = fit`. Returns `(empty grid, [])` on the branches where
+    /// `convert` returns an empty grid.
+    @_spi(AskiResearch)
+    public func convertReportingCellColorFit(
+        _ image: CGImage,
+        columns: Int,
+        fit: CellColorFit,
+        mask: MaskOptions? = nil
+    ) -> (grid: ASCIIGrid, outcomes: [[CellColorFitOutcome]]) {
+        guard columns > 0, let preparation = prepareConversion(image, columns: columns, mask: mask) else {
+            return (ASCIIGrid(cells: [], colorSpace: colorSpace), [])
+        }
+        let fitted = applyCellColorFit(fit, rows: renderedRows(preparation: preparation), preparation: preparation)
+        return (makeGrid(cells: fitted.rows, cellGrounds: fitted.grounds, preparation: preparation), fitted.outcomes)
+    }
+
     /// The sampling lattice `convert(_:columns:)` would resolve for `image`.
     ///
     /// `cellWidth`/`cellHeight` are the **integer** working-pixel pitch per

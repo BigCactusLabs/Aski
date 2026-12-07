@@ -36,10 +36,12 @@ package enum BrailleRasterizer {
             return [Float](repeating: 0, count: size * size)
         }
 
-        ctx.setFillColor(gray: 0, alpha: 1)
-        ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
-        ctx.setFillColor(gray: 1, alpha: 1)
-        drawRaw(codepoint: codepoint, in: ctx, rect: CGRect(x: 0, y: 0, width: size, height: size))
+        RasterDrawLock.withLock {
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+            ctx.setFillColor(gray: 1, alpha: 1)
+            drawRaw(codepoint: codepoint, in: ctx, rect: CGRect(x: 0, y: 0, width: size, height: size))
+        }
 
         guard let data = ctx.data else {
             return [Float](repeating: 0, count: size * size)

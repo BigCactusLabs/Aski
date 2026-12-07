@@ -4147,6 +4147,45 @@
                       "valueName" : "corpus-root"
                     },
                     {
+                      "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "flag",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "cell-color-fit"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "cell-color-fit"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "cell-color-fit"
+                    },
+                    {
+                      "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+                      "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+                      "isOptional" : true,
+                      "isRepeating" : false,
+                      "kind" : "option",
+                      "names" : [
+                        {
+                          "kind" : "long",
+                          "name" : "baseline-summary"
+                        }
+                      ],
+                      "parsingStrategy" : "default",
+                      "preferredName" : {
+                        "kind" : "long",
+                        "name" : "baseline-summary"
+                      },
+                      "shouldDisplay" : true,
+                      "valueName" : "baseline-summary"
+                    },
+                    {
                       "abstract" : "Directory to write artifacts (created if missing).",
                       "isOptional" : false,
                       "isRepeating" : false,
@@ -10383,6 +10422,45 @@
                   },
                   "shouldDisplay" : true,
                   "valueName" : "corpus-root"
+                },
+                {
+                  "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "flag",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "cell-color-fit"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "cell-color-fit"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "cell-color-fit"
+                },
+                {
+                  "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+                  "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+                  "isOptional" : true,
+                  "isRepeating" : false,
+                  "kind" : "option",
+                  "names" : [
+                    {
+                      "kind" : "long",
+                      "name" : "baseline-summary"
+                    }
+                  ],
+                  "parsingStrategy" : "default",
+                  "preferredName" : {
+                    "kind" : "long",
+                    "name" : "baseline-summary"
+                  },
+                  "shouldDisplay" : true,
+                  "valueName" : "baseline-summary"
                 },
                 {
                   "abstract" : "Directory to write artifacts (created if missing).",
@@ -16753,6 +16831,45 @@
               },
               "shouldDisplay" : true,
               "valueName" : "corpus-root"
+            },
+            {
+              "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "cell-color-fit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "cell-color-fit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "cell-color-fit"
+            },
+            {
+              "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+              "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "baseline-summary"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "baseline-summary"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "baseline-summary"
             },
             {
               "abstract" : "Directory to write artifacts (created if missing).",
@@ -23213,6 +23330,45 @@
               },
               "shouldDisplay" : true,
               "valueName" : "corpus-root"
+            },
+            {
+              "abstract" : "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline.",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "flag",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "cell-color-fit"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "cell-color-fit"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "cell-color-fit"
+            },
+            {
+              "abstract" : "Baseline summary.csv the --cell-color-fit control must reproduce.",
+              "defaultValue" : "docs\/Research\/Results\/2026-11-30-aski107-fullcolor-baseline\/summary.csv",
+              "isOptional" : true,
+              "isRepeating" : false,
+              "kind" : "option",
+              "names" : [
+                {
+                  "kind" : "long",
+                  "name" : "baseline-summary"
+                }
+              ],
+              "parsingStrategy" : "default",
+              "preferredName" : {
+                "kind" : "long",
+                "name" : "baseline-summary"
+              },
+              "shouldDisplay" : true,
+              "valueName" : "baseline-summary"
             },
             {
               "abstract" : "Directory to write artifacts (created if missing).",

@@ -1,0 +1,62 @@
+diff --git a/Sources/Aski/Effects/Internal/CellRasterBuilder.swift b/Sources/Aski/Effects/Internal/CellRasterBuilder.swift
+index 3ac14c6..0c19df6 100644
+--- a/Sources/Aski/Effects/Internal/CellRasterBuilder.swift
++++ b/Sources/Aski/Effects/Internal/CellRasterBuilder.swift
+@@ -14,6 +14,9 @@ internal enum CellCoverageMode: Sendable {
+     case intrinsicAlpha
+ }
+ 
++/// ASKI-112 probe (patch A): one process-wide lock around each glyph draw.
++internal let glyphDrawLock = NSLock()
++
+ internal enum CellRasterBuilder {
+     static func makeASCIIRaster(
+         grid: ASCIIGrid,
+@@ -87,17 +90,21 @@ internal enum CellRasterBuilder {
+                             width: glyphWidth,
+                             height: glyphHeight
+                         )
++                        glyphDrawLock.lock()
+                         BrailleRasterizer.draw(
+                             codepoint: codepoint,
+                             foregroundColor: foregroundColor,
+                             in: context,
+                             rect: cellRect
+                         )
++                        glyphDrawLock.unlock()
+                     } else {
+                         let line = lineCache.line(for: cell.character)
+                         context.setFillColor(foregroundColor)
+                         context.textPosition = CGPoint(x: CGFloat(columnIndex) * glyphWidth, y: y)
++                        glyphDrawLock.lock()
+                         CTLineDraw(line, context)
++                        glyphDrawLock.unlock()
+                     }
+                 }
+             }
+diff --git a/Sources/Aski/Renderers/ImageRenderer.swift b/Sources/Aski/Renderers/ImageRenderer.swift
+index 820b640..ca6d66d 100644
+--- a/Sources/Aski/Renderers/ImageRenderer.swift
++++ b/Sources/Aski/Renderers/ImageRenderer.swift
+@@ -785,17 +785,21 @@ public extension ASCIIGrid {
+                         width: glyphWidth,
+                         height: glyphHeight
+                     )
++                    glyphDrawLock.lock()
+                     BrailleRasterizer.draw(
+                         codepoint: codepoint,
+                         foregroundColor: fg,
+                         in: context,
+                         rect: cellRect
+                     )
++                    glyphDrawLock.unlock()
+                 } else {
+                     let line = lineCache.line(for: cell.character)
+                     context.setFillColor(fg)
+                     context.textPosition = CGPoint(x: CGFloat(columnIndex) * glyphWidth, y: y)
++                    glyphDrawLock.lock()
+                     CTLineDraw(line, context)
++                    glyphDrawLock.unlock()
+                 }
+             }
+         }

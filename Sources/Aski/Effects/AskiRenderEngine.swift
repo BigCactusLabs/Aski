@@ -121,7 +121,11 @@ public actor AskiRenderEngine {
             // it into the engine gamut.
             maskFallback: grid.maskFallback,
             maskGroundColor: grid.maskGroundColor,
-            maskUsesHardEdges: grid.maskUsesHardEdges
+            maskUsesHardEdges: grid.maskUsesHardEdges,
+            // Research per-cell grounds (ASKI-107) convert with the cells.
+            cellGrounds: grid.cellGrounds?.map { row in
+                row.map { convertedDisplayColor($0, from: grid.colorSpace, cache: &colors) }
+            }
         )
     }
 

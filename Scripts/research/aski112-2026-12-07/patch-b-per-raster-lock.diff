@@ -1,0 +1,36 @@
+diff --git a/Sources/Aski/Effects/Internal/CellRasterBuilder.swift b/Sources/Aski/Effects/Internal/CellRasterBuilder.swift
+index 3ac14c6..543d6cd 100644
+--- a/Sources/Aski/Effects/Internal/CellRasterBuilder.swift
++++ b/Sources/Aski/Effects/Internal/CellRasterBuilder.swift
+@@ -14,6 +14,9 @@ internal enum CellCoverageMode: Sendable {
+     case intrinsicAlpha
+ }
+ 
++/// ASKI-112 probe (patch B): one process-wide lock held for each whole glyph loop.
++internal let glyphDrawLock = NSLock()
++
+ internal enum CellRasterBuilder {
+     static func makeASCIIRaster(
+         grid: ASCIIGrid,
+@@ -67,6 +70,8 @@ internal enum CellRasterBuilder {
+             var lineCache = CellLineCache(font: font)
+             let baselineOffset = CTFontGetDescent(font.ctFont)
+ 
++            glyphDrawLock.lock()
++            defer { glyphDrawLock.unlock() }
+             for (rowIndex, row) in grid.cells.enumerated() {
+                 let y = CGFloat(grid.rows - rowIndex - 1) * glyphHeight + baselineOffset
+                 for (columnIndex, cell) in row.enumerated() {
+diff --git a/Sources/Aski/Renderers/ImageRenderer.swift b/Sources/Aski/Renderers/ImageRenderer.swift
+index 820b640..f391127 100644
+--- a/Sources/Aski/Renderers/ImageRenderer.swift
++++ b/Sources/Aski/Renderers/ImageRenderer.swift
+@@ -761,6 +761,8 @@ public extension ASCIIGrid {
+         let glyphHeight = geometry.glyphHeight
+         let baselineOffset = geometry.baselineOffset
+         var lineCache = CellLineCache(font: font)
++        glyphDrawLock.lock()
++        defer { glyphDrawLock.unlock() }
+         for (rowIndex, row) in cells.enumerated() {
+             let y = CGFloat(rows - rowIndex - 1) * glyphHeight + baselineOffset
+             for (columnIndex, cell) in row.enumerated() {

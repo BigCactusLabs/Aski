@@ -1,0 +1,98 @@
+0.04	0	
+0.13	0	
+0.22	0	
+0.31	0	
+0.39	18976	
+0.47	19504	
+0.55	47056	
+0.64	47856	
+0.72	64256	
+0.81	70640	
+0.89	70640	
+0.97	70768	
+1.06	74656	
+1.14	76960	
+1.22	76960	BenchmarkPlugin:C*1,BenchmarkPlugin:E*1
+1.31	76960	
+1.39	76928	
+1.47	77440	
+1.55	78560	
+1.64	84656	
+1.72	102944	
+1.80	112768	
+1.88	124528	
+1.96	127536	
+2.05	147632	
+2.13	147840	
+2.21	147840	
+2.29	147840	
+2.37	147840	
+2.45	147840	
+2.54	147840	
+2.62	147840	
+2.70	181776	
+2.78	415344	ArgumentParserToolInfo:C*1,ArgumentParserToolInfo:E*1
+2.87	497360	ArgumentParserToolInfo:C*1
+2.95	727392	ArgumentParserToolInfo:C*1
+3.04	703616	ArgumentParserToolInfo:C*1
+3.12	676944	
+3.21	677552	_DarwinFoundation2:E*1
+3.29	677680	_DarwinFoundation3:E*1
+3.38	677648	Darwin:E*1,_Builtin_intrinsics:E*1
+3.46	677648	Darwin:E*2,simd:E*1
+3.55	677696	MachO:E*1,simd:E*1
+3.63	677680	ObjectiveC:E*1,Spatial:E*1,os_object:E*1
+3.71	677680	Dispatch:E*1,os_workgroup:E*1
+3.80	677712	CoreFoundation:E*1,XPC:E*1,os:E*1
+3.89	677792	IOKit:E*2,Security:E*2
+3.97	677728	
+4.06	677760	CoreServices:E*2,CoreText:E*1,ImageIO:E*1
+4.13	677744	Foundation:E*1
+4.22	677744	Foundation:E*2
+4.32	678672	ArgumentParser:C*16,ArgumentParser:E*1,Foundation:E*1
+4.44	678768	ArgumentParser:C*15,ArgumentParser:E*1
+4.54	679184	Accessibility:E*1,ApplicationServices:E*1,ArgumentParser:C*9,ArgumentParser:E*1,CoreData:E*1
+4.63	679552	ArgumentParser:C*7,Carbon:E*1,Metal:E*1,OpenGL:E*1
+4.71	679840	ArgumentParser:C*3
+4.80	680400	Accelerate:E*1,ArgumentParser:C*1,CoreImage:E*1,CoreMedia:E*1,QuartzCore:E*1
+4.89	680432	AVFAudio:E*1,Accelerate:E*1,AppKit:E*1,ArgumentParser:C*1,VideoToolbox:E*1
+4.97	680400	AVFoundation:E*1,Accelerate:E*1,AppKit:E*1,ArgumentParser:C*1
+5.06	680384	AVFoundation:E*1,AppKit:E*1,ArgumentParser:C*1
+5.15	680368	AppKit:E*1,ArgumentParser:C*1
+5.27	681376	Aski:C*17,Aski:E*1
+5.36	681376	Aski:C*17,Aski:E*1
+5.47	681376	Aski:C*17,Aski:E*1
+5.57	681456	Aski:C*16,Aski:E*1
+5.67	681456	Aski:C*16,Aski:E*1
+5.77	681456	Aski:C*14
+5.86	687600	Aski:C*4
+5.95	712048	Aski:C*3
+6.04	758672	Aski:C*3
+6.12	699952	Aski:C*2
+6.24	700816	Aski:C*1,AskiToolSupport:C*14,AskiToolSupport:E*1
+6.33	701840	Aski:C*1,AskiToolSupport:C*8,AskiToolSupport:E*1
+6.42	702832	AskiToolSupport:C*3
+6.50	715088	AskiToolSupport:C*1
+6.59	738000	
+6.67	772224	
+6.76	710560	LocalAuthentication:E*1
+6.87	710912	AskiColorLab:C*17,AskiColorLab:E*1
+6.97	710912	AskiColorLab:C*17,AskiColorLab:E*1
+7.08	710912	AskiColorLab:C*16,AskiColorLab:E*1
+7.17	710912	AskiColorLab:C*12,AskiColorLab:E*1
+7.27	710912	AskiColorLab:C*12,AskiColorLab:E*1
+7.37	710912	AskiColorLab:C*11,AskiColorLab:E*1
+7.46	710880	AskiColorLab:C*7,AskiColorLab:E*1
+7.55	710912	AskiColorLab:C*6
+7.65	719776	AskiColorLab:C*5
+7.73	740832	AskiColorLab:C*2
+7.82	774864	AskiColorLab:C*2
+7.91	713872	AskiCLI:C*2,AskiCLI:E*1,AskiColorLab:C*1
+7.99	716464	AskiCLI:C*1,AskiColorLab:C*1
+8.08	725456	AskiCLI:C*1,AskiColorLab:C*1
+8.16	774944	AskiColorLab:C*1
+8.25	719344	AskiCLIRunner:C*1,AskiCLIRunner:E*1
+8.33	722384	
+8.41	722384	
+8.50	722384	
+8.58	0	

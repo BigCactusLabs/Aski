@@ -1094,11 +1094,33 @@ public struct FullColorBaselineSubcommand: ParsableCommand {
     )
     public var corpusRoot: String = "docs/Research/Corpus"
 
+    @Flag(
+        name: .customLong("cell-color-fit"),
+        help: "ASKI-107 AC#3 research arm: measure the per-cell colour fit (research SPI) against the frozen fit rule instead of the baseline."
+    )
+    public var cellColorFit = false
+
+    @Option(
+        name: .customLong("baseline-summary"),
+        help: "Baseline summary.csv the --cell-color-fit control must reproduce."
+    )
+    public var baselineSummary: String = "docs/Research/Results/2026-11-30-aski107-fullcolor-baseline/summary.csv"
+
     @OptionGroup public var provenance: ProvenanceOptions
 
     public init() {}
 
     public func run() throws {
+        if cellColorFit {
+            let verdict = try FullColorFit.run(
+                corpusRoot: corpusRoot,
+                outputDirectory: provenance.outputDirectory,
+                gitSHA: GitSHA.resolve(override: provenance.gitShaOverride),
+                baselineSummary: baselineSummary
+            )
+            guard verdict == "PASS" || verdict == "FAIL" else { throw ExitCode(LabExitCode.failure.rawValue) }
+            return
+        }
         let passed = try FullColorBaseline.run(
             corpusRoot: corpusRoot,
             outputDirectory: provenance.outputDirectory,

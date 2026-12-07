@@ -168,6 +168,15 @@ image's layout and headroom, so the background and the converter read the same p
 whatever else the process holds (ASKI-115). Other images, and ImageIO images with an
 attached mask, go to Core Image as they are.
 
+Every Core Graphics raster loop that draws antialiased or translucent content (glyph and
+braille cells, mask-fallback overlays, tiles, tile coverage, and the glyph-set rasterisers)
+runs inside [RasterDrawLock](../Sources/Aski/Renderers/RasterDrawLock.swift), one
+process-wide lock, because concurrent drawing of that kind corrupts pixels (ASKI-112). The
+lock is not recursive and covers only the drawing: conversion, Core Image stages and encoding
+run outside it. A new draw site of that kind takes the same lock, and
+[RasterDrawLockTests](../Tests/AskiTests/RasterDrawLockTests.swift) is where its concurrent
+arm belongs. See the [ASKI-112 note](Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md).
+
 The exact-width image overload renders at four times the requested width, then
 area-averages in linear light. `ASCIIGrid.maxTargetPixelWidth` accounts for the
 supersampled bitmap ceiling; excessive width or derived height returns the
@@ -176,6 +185,21 @@ The direct target-width arm remains research SPI. See the
 [rendering guide](../Sources/Aski/Aski.docc/Rendering.md),
 [target-width decision](Research/2026-09-01-aski63-target-width-verdict.md), and
 [target-width tests](../Tests/AskiTests/ImageRendererTargetWidthTests.swift).
+
+A research-SPI arm, [CellColorFit](../Sources/Aski/CellColorFit.swift)
+(`@_spi(AskiResearch)`, ASKI-107, off by default), adds a serial post-pass after
+the cell loop in `convert` when set on the converter:
+[CellColorFitter](../Sources/Aski/CellColorFitter.swift) rasterizes each picked
+glyph once in the rendered cell geometry, takes the source structure under it
+from the sampling lattice, and replaces the cell colour with a fitted glyph colour
+and, in the per-cell mode, a ground colour per cell, kept in one SPI table on the
+grid (`ASCIIGrid.cellGrounds`) so `ASCIICell` does not grow. The image renderers
+and the effects raster read that table once per render, fill each cell with its
+ground and clip its glyph to the cell. With the fit unset (the default) the grid
+has no table, the cell loops draw glyphs only, and output is unchanged. Its decisive measurement was
+[FAIL](Research/2026-12-07-aski107-fullcolor-fit-verdict.md), so it stays research
+SPI, reached from the CLI only through `aski lab color fullcolor-baseline
+--cell-color-fit`. See [CellColorFitTests](../Tests/AskiTests/CellColorFitTests.swift).
 
 Mask coverage is sampled before conversion and attached to each cell; matching
 still runs for every cell. [Masking](../Sources/Aski/Masking/) owns coverage,

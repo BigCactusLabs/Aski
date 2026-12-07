@@ -1,0 +1,34 @@
+arm=stages rounds=3000 threads=8 grid=60x35
+full 288x336 rowBytes 1152; raster rowBytes 1152
+serial check: CI stage on serial raster equals full render: true; redraw equals render bytes: false
+golden vs serial render (snapshot redraw): equal
+pixel (197,141): golden [149, 132, 139, 255] render [149, 132, 139, 255] cell raster [46, 47, 50, 80]
+serial check: replica-8bit equals production cell raster: true
+MISMATCH raster round 0 thread 1: 112 bytes, 28 pixels, max 138: (92,69) b0 0->1 (92,69) b1 0->1 (92,69) b2 0->1 (92,69) b3 0->1 (93,69) b0 6->49 (93,69) b1 6->53 (93,69) b2 7->54 (93,69) b3 7->56
+round 0: footprint 202 MB; raster: 1/8 differ
+MISMATCH raster round 9 thread 6: 20 bytes, 5 pixels, max 79: (134,275) b0 42->14 (134,275) b1 42->15 (134,275) b2 42->15 (134,275) b3 55->23 (138,275) b0 40->14 (138,275) b1 40->14 (138,275) b2 39->14 (138,275) b3 52->22
+MISMATCH raster round 12 thread 6: 88 bytes, 22 pixels, max 117: (98,70) b0 41->103 (98,70) b1 43->109 (98,70) b2 44->111 (98,70) b3 45->113 (99,70) b0 63->158 (99,70) b1 67->167 (99,70) b2 68->170 (99,70) b3 69->173
+MISMATCH raster round 12 thread 7: 104 bytes, 26 pixels, max 130: (159,281) b0 4->39 (159,281) b1 4->38 (159,281) b2 4->38 (159,281) b3 5->54 (160,281) b0 9->84 (160,281) b1 9->83 (160,281) b2 9->82 (160,281) b3 12->117
+MISMATCH raster round 12 thread 4: 104 bytes, 26 pixels, max 55: (107,59) b0 1->16 (107,59) b1 1->17 (107,59) b2 1->18 (107,59) b3 1->18 (108,59) b0 0->6 (108,59) b1 0->6 (108,59) b2 0->6 (108,59) b3 0->6
+MISMATCH raster round 18 thread 2: 88 bytes, 22 pixels, max 66: (105,272) b0 26->5 (105,272) b1 26->5 (105,272) b2 26->5 (105,272) b3 30->6 (106,272) b0 53->3 (106,272) b1 53->3 (106,272) b2 53->3 (106,272) b3 63->4
+MISMATCH raster round 21 thread 6: 94 bytes, 27 pixels, max 9: (174,69) b0 30->32 (174,69) b1 33->34 (174,69) b2 33->34 (174,69) b3 36->35 (175,69) b0 27->29 (175,69) b1 29->30 (175,69) b2 30->31 (175,69) b3 33->31
+MISMATCH raster round 27 thread 2: 107 bytes, 27 pixels, max 20: (145,59) b0 13->12 (145,59) b1 14->12 (145,59) b2 14->13 (145,59) b3 15->13 (146,59) b0 40->35 (146,59) b1 42->37 (146,59) b2 43->38 (146,59) b3 45->39
+MISMATCH raster round 42 thread 1: 112 bytes, 28 pixels, max 165: (83,78) b0 2->7 (83,78) b1 2->7 (83,78) b2 2->7 (83,78) b3 2->7 (85,78) b0 2->7 (85,78) b1 2->8 (85,78) b2 2->8 (85,78) b3 2->8
+MISMATCH raster round 45 thread 6: 108 bytes, 27 pixels, max 87: (112,59) b0 11->40 (112,59) b1 12->43 (112,59) b2 12->43 (112,59) b3 12->45 (113,59) b0 4->13 (113,59) b1 4->14 (113,59) b2 4->14 (113,59) b3 4->15
+MISMATCH raster round 69 thread 0: 104 bytes, 26 pixels, max 14: (159,281) b0 4->8 (159,281) b1 4->8 (159,281) b2 4->8 (159,281) b3 5->10 (160,281) b0 9->18 (160,281) b1 9->18 (160,281) b2 9->18 (160,281) b3 12->23
+MISMATCH raster round 75 thread 6: 120 bytes, 30 pixels, max 142: (154,271) b0 8->1 (154,271) b1 8->2 (154,271) b2 9->4 (154,271) b3 11->9 (155,271) b0 70->6 (155,271) b1 72->18 (155,271) b2 73->31 (155,271) b3 94->74
+MISMATCH raster round 75 thread 5: 108 bytes, 27 pixels, max 103: (169,271) b0 33->7 (169,271) b1 34->7 (169,271) b2 34->7 (169,271) b3 43->8 (170,271) b0 68->14 (170,271) b1 70->14 (170,271) b2 71->14 (170,271) b3 89->17
+MISMATCH raster round 90 thread 4: 84 bytes, 21 pixels, max 118: (222,233) b0 6->30 (222,233) b1 7->30 (222,233) b2 8->30 (222,233) b3 11->39 (223,233) b0 9->46 (223,233) b1 11->46 (223,233) b2 12->46 (223,233) b3 16->60
+MISMATCH raster round 96 thread 7: 108 bytes, 27 pixels, max 34: (121,59) b0 8->5 (121,59) b1 8->5 (121,59) b2 8->5 (121,59) b3 9->6 (122,59) b0 23->15 (122,59) b1 25->16 (122,59) b2 25->16 (122,59) b3 26->17
+MISMATCH raster round 102 thread 1: 112 bytes, 28 pixels, max 68: (140,59) b0 1->0 (140,59) b1 1->0 (140,59) b2 1->0 (140,59) b3 1->0 (141,59) b0 52->30 (141,59) b1 56->33 (141,59) b2 57->33 (141,59) b3 58->34
+MISMATCH raster round 102 thread 0: 104 bytes, 26 pixels, max 55: (179,59) b0 1->14 (179,59) b1 1->15 (179,59) b2 1->15 (179,59) b3 1->16 (180,59) b0 0->4 (180,59) b1 0->4 (180,59) b2 0->4 (180,59) b3 0->4
+MISMATCH raster round 108 thread 2: 15 bytes, 15 pixels, max 1: (107,60) b0 3->2 (108,60) b0 2->1 (109,60) b0 3->2 (106,61) b0 3->2 (107,61) b0 4->3 (109,61) b0 3->2 (105,62) b0 1->0 (106,62) b0 3->2
+MISMATCH raster round 108 thread 0: 108 bytes, 27 pixels, max 36: (141,59) b0 52->64 (141,59) b1 56->68 (141,59) b2 57->69 (141,59) b3 58->70 (142,59) b0 32->39 (142,59) b1 34->42 (142,59) b2 35->43 (142,59) b3 36->43
+MISMATCH raster round 108 thread 4: 109 bytes, 28 pixels, max 59: (93,78) b0 7->5 (93,78) b1 8->6 (93,78) b2 8->6 (93,78) b3 8->7 (94,78) b0 5->3 (94,78) b1 5->4 (94,78) b2 5->4 (95,78) b1 3->2
+round 500: footprint 322 MB; ci: 0/1336 differ; raster: 58/1336 differ; redraw: 0/1336 differ
+round 1000: footprint 326 MB; ci: 0/2672 differ; raster: 170/2672 differ; redraw: 0/2664 differ
+round 1500: footprint 326 MB; ci: 0/4000 differ; raster: 457/4008 differ; redraw: 0/4000 differ
+round 2000: footprint 327 MB; ci: 0/5336 differ; raster: 736/5336 differ; redraw: 0/5336 differ
+round 2500: footprint 327 MB; ci: 0/6672 differ; raster: 968/6672 differ; redraw: 0/6664 differ
+done in 39.7 s, peak footprint 333 MB
+SUMMARY stages: ci: 0/8000 differ; raster: 1246/8000 differ; redraw: 0/8000 differ
