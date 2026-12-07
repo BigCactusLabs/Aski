@@ -6,7 +6,7 @@ title: >-
 status: Done
 assignee: []
 created_date: '2026-11-30T05:16:33Z'
-updated_date: '2026-12-07T14:52:58Z'
+updated_date: '2026-12-07T15:33:03Z'
 labels:
   - spike
   - concurrency
@@ -35,4 +35,6 @@ A hedged Apple DTS forum post (developer.apple.com/forums/thread/785954) suggest
 2026-12-07 run 1: note docs/Research/2026-12-07-aski117-cicontext-concurrent-render.md and opt-in probe Tests/AskiTests/SharedCIContextStressTests.swift (ASKI117_STRESS_ROUNDS). No affected release available (macOS 27.2.1 host; iOS 27.0/27.2 simulator runtimes only). Concurrent createCGImage on the shared context: 0 byte mismatches in 18,000 debug and 18,000 release renders, no TSan report. Recommendation: no change. Separate finding: concurrent Core Graphics glyph/mask rasters differ from the serial reference (plain renderer 4,677/9,000 debug, 8,193/9,000 release), matching forum thread 851778; pointer to ASKI-112.
 
 2026-12-07 decision (lead): no change to the shared CIContext. Limit: no affected release (macOS 15.4-15.6, iOS 18.4-18.6) was tested, so they are not cleared; revisit only on a crash report or affected-release stress failure. Probe's Core Graphics concurrent-phase expectations are intermittent known issues pointing to ASKI-112.
+
+2026-12-07 update (lead): ASKI-112 landed in the same batch and serialises the Core Graphics raster loops behind RasterDrawLock. The Core Graphics concurrent-phase expectations in SharedCIContextStressTests are therefore strict now, no longer known issues; the probe ran clean in debug and release after the fix. The shared-CIContext decision above is unchanged.
 <!-- SECTION:NOTES:END -->

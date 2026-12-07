@@ -153,6 +153,24 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Fixed
 
+- **Rendering from several threads no longer changes pixels (ASKI-112).** Core Graphics
+  writes wrong pixels when two or more threads draw translucent or antialiased content into
+  separate bitmap contexts at the same time (measured on macOS 27.2.1; Apple developer forum
+  thread 851778 reports it on macOS, iOS and iPadOS 26 and 27). Concurrent Aski renders
+  therefore differed from serial ones: with 8 threads about 20% of renders of one masked
+  scene differed, from one level in one pixel to more than 100 levels in glyph, braille,
+  mask-fallback and tile cells. Aski now holds one process-wide lock while it draws glyphs,
+  braille dots, mask fallbacks, tiles and tile coverage, and while `RasterizedCharacterSet`
+  rasterises its glyphs. Concurrent renders return the same bytes as serial ones, and
+  single-threaded output is unchanged. That drawing step now runs one render at a time across
+  the process; conversion, Core Image effects and encoding are not serialised. Two limits
+  remain, both described under "Concurrent rendering" in the Rendering guide: Core Graphics
+  or Core Text drawing your app does on another thread is outside the lock and can still
+  corrupt either output, and an `.originalImage` mask fallback is drawn while the lock is
+  held, so pass an already-decoded bitmap when rendering from several threads (ASKI-118).
+  This was also the cause of the intermittent one-pixel `MaskSnapshotTests` failure in
+  `just check`. No public API changes.
+
 - **An ImageIO-backed background renders the same whatever the process holds (ASKI-115).**
   Core Image read a lazily decoded ImageIO image (a JPEG, or a HEIC at photo size, from
   `CGImageSourceCreateImageAtIndex`) through its own decode until about 256 such reads
