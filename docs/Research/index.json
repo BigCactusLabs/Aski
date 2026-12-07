@@ -1959,7 +1959,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "Lead: review the fix in the batch PR, decide whether AC#4 needs more than the one just check run, and resolve blotter cut bl_00a656873d4745d045cc. Test helpers that draw translucent text outside the lock (RenderConcurrencyTests) can still corrupt a concurrent Aski render in the gate; see the Fix section.",
+      "next_action" : "None for the flake: three consecutive just check runs passed on the integrated batch branch, the test and tool helpers that drew glyphs outside the lock now take it, and blotter cut bl_00a656873d4745d045cc is resolved. ASKI-118 owns the remaining limit: an .originalImage mask fallback is drawn while the lock is held.",
       "path" : "docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md",
       "related_specs" : [
         "Tests/AskiTests/MaskSnapshotTests.swift",
