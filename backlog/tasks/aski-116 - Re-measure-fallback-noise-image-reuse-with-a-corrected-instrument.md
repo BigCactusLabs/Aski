@@ -4,7 +4,7 @@ title: Re-measure fallback noise-image reuse with a corrected instrument
 status: To Do
 assignee: []
 created_date: '2026-11-25T19:10:46Z'
-updated_date: '2026-12-07T13:59:43Z'
+updated_date: '2026-12-07T14:09:03Z'
 labels:
   - performance
   - effects
@@ -52,4 +52,6 @@ Verdict (analyze.py):
 - REJECT if cache-retained bytes exceed 16 MiB in any treatment workload, or the primary (fallback 1920x1080 dust+grain same-seed) has m > -Bn, or any other fallback workload has m > +G.
 - ADOPT otherwise. Adoption still requires byte-identical outputs, the effect suites, just check and the effects benchmarks to pass without loosened budgets; if any fails, nothing ships.
 Metal workloads are descriptive: the cache is not on that path (asserted zero lookups).
+
+ASKI-116 result (2026-12-07): REJECT under the frozen rule. Rule commit 55c13e1, A/A thresholds commit 858b10c (F 1.40%, guard +2.80%, benefit -10%). Treatment pairs: primary 1920x1080 dust+grain same-seed -90.13% (pass); all same-seed fallback workloads -81% to -90%; 792 untimed outputs byte-identical; retained bytes <= 16 MiB everywhere; all-miss 512x512 dust changing-seed +7.11% (all ten pairs +5.4% to +16.3%) failed the +2.80% guard. Production unchanged. Note: docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md; packet: Scripts/research/aski116-2026-12-07/.
 <!-- SECTION:NOTES:END -->

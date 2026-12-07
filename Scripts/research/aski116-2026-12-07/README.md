@@ -1,7 +1,9 @@
 # ASKI-116: fallback noise reuse re-measured
 
 Corrected instrument for the bounded fallback noise-raster cache that ASKI-95
-rejected. The rule, the result and their analysis are in the
+rejected. Verdict: **REJECT** again. Same-seed fallback workloads were 81% to 90%
+faster with byte-identical output, but the all-miss 512×512 dust workload
+regressed +7.11% against a +2.80% guard. The rule, the result and their analysis are in the
 [research note](../../../docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md).
 
 ## Files
@@ -14,6 +16,9 @@ rejected. The rule, the result and their analysis are in the
 | [run-pairs.sh](run-pairs.sh) | Runs N alternating pairs, one process per run, and checks both binary hashes |
 | [analyze.py](analyze.py) | `aa`: A/A noise floor and thresholds; `ct`: the registered verdict |
 | [parity-hashes.csv](parity-hashes.csv) | SHA-256 of all 792 untimed outputs; control and treatment files are byte-identical |
+| [summarize.py](summarize.py) | Descriptive per-workload join of the verdict with retained bytes and footprint (added after the result; not part of the rule) |
+| [aa/](aa/), [aa-paired.csv](aa-paired.csv), [thresholds.json](thresholds.json) | A/A captures (timings and counts per run, binary hashes), per-workload A/A changes, and the frozen thresholds |
+| [ct/](ct/), [ct-paired.csv](ct-paired.csv), [ct-summary.csv](ct-summary.csv) | Treatment captures, per-workload changes with the bar applied, and the summary with retained bytes |
 | [validation-treatment-counts.csv](validation-treatment-counts.csv), [validation-control-counts.csv](validation-control-counts.csv) | Untimed validation counts and retained bytes |
 
 ## Replay
@@ -48,3 +53,15 @@ python3 -B $packet/analyze.py aa "$out/aa" aa-paired.csv thresholds.json
 $packet/run-pairs.sh "$out/ct" 10 "$work/control" "$work/treatment"
 python3 -B $packet/analyze.py ct "$out/ct" thresholds.json ct-paired.csv
 ```
+
+## Commits
+
+| Step | Commit |
+| --- | --- |
+| Instrument | `cf97b1d` (built binaries) and `4bdcd65` (runner fix and validation evidence) |
+| Rule registered | `55c13e1358c3016a2849770d5bb03dc1dd061fb9` |
+| A/A floor and thresholds frozen | `858b10c041a1caf16bb943a2492652fa61058b29` |
+| Result | the commit that adds `ct/` |
+
+The control and treatment `AskiTests` binary hashes are in `aa/` and `ct/`
+(`binaries-before.txt`, `binaries-after.txt`).

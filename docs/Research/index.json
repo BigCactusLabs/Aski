@@ -1908,7 +1908,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "Run the treatment pairs and read the verdict off the frozen rule.",
+      "next_action" : "None. Reopening needs a new hypothesis for the all-miss 512x512 dust regression and a new frozen rule; an A/A arm built as a separate binary would also measure build-layout noise.",
       "path" : "docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md",
       "related_specs" : [
         "docs/Research/2026-11-25-aski95-fallback-noise-reuse.md",
@@ -1921,11 +1921,11 @@
 
       ],
       "slug" : "2026-12-07-aski116-fallback-noise-reuse-remeasure",
-      "status" : "active",
+      "status" : "complete",
       "subsystem" : [
         "meta"
       ],
-      "summary" : "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor (F 1.40%, guard +2.80%, benefit -10%). Treatment timing has not run.",
+      "summary" : "Rejected again under a rule registered before timing. With disjoint seed streams, non-thrashing one-block workloads and guards set from an A/A noise floor (F 1.40%, guard +2.80%), the 16 MiB fallback noise cache cut every same-seed fallback workload by 81% to 90% (primary 1920x1080 dust+grain: -90.1%) and kept 792 outputs byte-identical, but the all-miss 512x512 dust workload regressed +7.11% (all ten pairs +5.4% to +16.3%). Production keeps building the raster on each application.",
       "title" : "ASKI-116 fallback noise reuse re-measured with a corrected instrument"
     }
   ],

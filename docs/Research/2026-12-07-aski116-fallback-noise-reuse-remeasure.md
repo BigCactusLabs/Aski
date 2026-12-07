@@ -2,10 +2,10 @@
 title: "ASKI-116 fallback noise reuse re-measured with a corrected instrument"
 slug: "2026-12-07-aski116-fallback-noise-reuse-remeasure"
 date: "2026-12-07"
-status: "active"
+status: "complete"
 subsystem: ["meta"]
-summary: "Pre-registered: re-measure ASKI-95's bounded fallback noise-raster cache with disjoint seed streams, one-block workloads that cannot thrash the 16 MiB bound, asserted hit/miss counts and guard thresholds set from an A/A noise floor (F 1.40%, guard +2.80%, benefit -10%). Treatment timing has not run."
-next_action: "Run the treatment pairs and read the verdict off the frozen rule."
+summary: "Rejected again under a rule registered before timing. With disjoint seed streams, non-thrashing one-block workloads and guards set from an A/A noise floor (F 1.40%, guard +2.80%), the 16 MiB fallback noise cache cut every same-seed fallback workload by 81% to 90% (primary 1920x1080 dust+grain: -90.1%) and kept 792 outputs byte-identical, but the all-miss 512x512 dust workload regressed +7.11% (all ten pairs +5.4% to +16.3%). Production keeps building the raster on each application."
+next_action: "None. Reopening needs a new hypothesis for the all-miss 512x512 dust regression and a new frozen rule; an A/A arm built as a separate binary would also measure build-layout noise."
 related_specs: ["docs/Research/2026-11-25-aski95-fallback-noise-reuse.md", "docs/agents/paired-benchmarks.md"]
 ---
 
@@ -129,7 +129,7 @@ Apple Swift 6.4.2. Release configuration with testable imports
 
 Ten A/A pairs ran under the exclusive gate lock after the rule commit
 `55c13e1358c3016a2849770d5bb03dc1dd061fb9`, with the control binary in both slots
-(hash unchanged before and after; the lock reported no contention). Per-workload
+(hash unchanged before and after; gate-excl printed no NOT QUIET warning). Per-workload
 medians of the ten pair changes ([A/A pairs](../../Scripts/research/aski116-2026-12-07/aa-paired.csv),
 [raw captures](../../Scripts/research/aski116-2026-12-07/aa/)) ranged from −1.00% to +1.40% on the twelve
 fallback workloads and from −1.67% to +0.53% on the Metal workloads. Single pairs
@@ -146,3 +146,70 @@ From the registered functions ([thresholds](../../Scripts/research/aski116-2026-
 | Benefit Bn = max(10%, 2F) | **−10.00%** |
 
 These thresholds were committed before any treatment timing.
+
+## Result: REJECT
+
+Ten treatment pairs ran under the exclusive gate lock after the thresholds
+commit `858b10c041a1caf16bb943a2492652fa61058b29`. Both binary hashes were the
+registered ones before and after; gate-excl printed no NOT QUIET warning; every
+treatment run passed its count assertions. Median of the ten pair changes per
+fallback workload, with the cache's peak retained raster bytes in the treatment
+(the control retains none) ([per-pair changes](../../Scripts/research/aski116-2026-12-07/ct-paired.csv),
+[summary with retained bytes and footprint](../../Scripts/research/aski116-2026-12-07/ct-summary.csv),
+[raw captures](../../Scripts/research/aski116-2026-12-07/ct/)):
+
+| Workload | Control median | Change (median of pairs) | Bar | Retained peak |
+| --- | ---: | ---: | --- | ---: |
+| 1920×1080 dust+grain, same seed (primary) | 5.061 ms | **−90.13%** | ≤ −10.00%: pass | 16,588,800 B |
+| 1920×1080 dust, same seed | 3.059 ms | −83.69% | ≤ +2.80%: pass | 8,294,400 B |
+| 1920×1080 grain, same seed | 3.078 ms | −84.05% | pass | 8,294,400 B |
+| 512×512 dust+grain, same seed | 0.902 ms | −86.77% | pass | 2,097,152 B |
+| 512×512 dust, same seed | 0.701 ms | −82.34% | pass | 1,048,576 B |
+| 512×512 grain, same seed | 0.618 ms | −81.09% | pass | 1,048,576 B |
+| 1920×1080 dust, changing seed | 3.042 ms | +1.19% | pass | 16,588,800 B |
+| 1920×1080 grain, changing seed | 3.076 ms | +1.79% | pass | 16,588,800 B |
+| 1920×1080 dust+grain, changing seed | 5.361 ms | −5.32% | pass | 16,588,800 B |
+| 512×512 dust, changing seed | 0.666 ms | **+7.11%** | ≤ +2.80%: **FAIL** | 16,777,216 B |
+| 512×512 grain, changing seed | 0.618 ms | +1.97% | pass | 16,777,216 B |
+| 512×512 dust+grain, changing seed | 0.942 ms | −5.07% | pass | 16,777,216 B |
+
+Control medians pool all 300 control calls of the workload across the ten pairs
+and are context only; the statistic is the median of per-pair changes.
+
+The 512×512 dust changing-seed workload failed its guard: every one of its ten
+pairs was slower (+5.4% to +16.3%), about 0.05 ms per call. Retained bytes stayed
+within 16 MiB everywhere. Under the frozen rule the verdict is **REJECT**.
+Production sources are unchanged; the cache remains a
+[replay patch](../../Scripts/research/aski116-2026-12-07/candidate-treatment.patch).
+The adoption checks (effect suites, `just check`, effects benchmarks) were not
+run, because the rule did not pass.
+
+## What the result does not show
+
+- **Why the all-miss 512×512 dust workload is slower.** In that workload the
+  treatment keeps the 16 most recent rasters (16 MiB) alive, and its
+  `phys_footprint` grew by a median 19.1 MB across the block against 1.1 MB in
+  the control. That extra retained memory is a hypothesis for the cost, not a
+  finding. The 512×512 grain workload, which retains the same bytes, regressed
+  only 1.97%, and the two all-miss dust+grain workloads were 5% *faster*; this
+  study does not explain either.
+- **Build-to-build noise.** The A/A arm reused one binary, so it measured
+  run-to-run noise only. The Metal workloads never reach the cache (zero lookups
+  were asserted), yet in the treatment pairs ten of twelve of them moved −1.0% to
+  −4.0%, several with every pair on the same side; the A/A Metal medians stayed
+  within −1.7% to +0.5%. Code layout or other differences between the two
+  binaries therefore shift timings by a few percent on this host. The failing
+  workload's +7.1%, with all ten pairs positive, is larger than those shifts, but
+  the rule's floor did not include them. A follow-up A/A arm should compare two
+  separately built control binaries.
+- **Where the speedup comes from.** Same-seed renders fell to about 0.12 ms
+  (512×512) and 0.49 ms (1920×1080) regardless of chain, more than raster
+  construction could account for (ASKI-95 measured construction at 44% of the
+  1920×1080 dust+grain render). One explanation is that Core Image reuses cached
+  work when it sees the same image object; this study does not establish it.
+- **Real devices.** All timing ran on one Apple-family-6 Mac forcing the fallback
+  with `reducedQuality(.metallibUnsupported)`; no device that actually lacks
+  Apple family 6 was measured, and fallback frequency in use is unknown. The timed
+  stage excludes glyph rasterization and composition, so whole-render effects are
+  smaller. `phys_footprint` deltas depend on workload order within a process and
+  are descriptive only.
