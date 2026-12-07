@@ -1933,7 +1933,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "Owner ruling on ASKI-107: accept the measured floor cost on bright high-key images (light band keeps 89 percent), or change the rule (a lower floor or a floor that may invert polarity on bright cells) under a new pre-registered note. The feature stays opt-in either way.",
+      "next_action" : "AC#3 stays open. Promotion needs a newly registered rule and a new decisive run; the trade between tone and glyph legibility seen in the comparison images is one input to that rule. Until then the fit stays research SPI and lab-only.",
       "path" : "docs/Research/2026-12-07-aski107-fullcolor-fit-verdict.md",
       "related_specs" : [
         "docs/Research/2026-12-07-aski107-fullcolor-fit-rule.md",
@@ -1951,7 +1951,7 @@
       "subsystem" : [
         "color-science"
       ],
-      "summary" : "FAIL under the frozen rule. The opt-in per-cell fit (aski render --cell-color-fit per-cell) keeps 99.8 to 102.4 percent of the light on three of the four decisive images, with mean channel error 0.48 to 1.93 of 255 and OKLab dE well inside the gates, and holds the contrast floor and renderer fidelity everywhere. It fails james-lovell-portrait: light kept 0.924, channel error 6.89, mean dE 0.0212, p95 0.0628. In that image 52 percent of cells are near-white sky, where the floor (glyph at least 0.10 OKLab L above ground) forces the ground below the cell mean; 47 percent of cells drift. The cost is the owner's settled rule (floor wins), measured. Nothing retuned.",
+      "summary" : "FAIL under the frozen rule; the owner ruled that the arm lands as research-only code. The per-cell fit keeps 99.8 to 102.4 percent of the light on three of the four decisive images, with mean channel error 0.48 to 1.93 of 255 and OKLab dE well inside the gates, and holds the contrast floor and renderer fidelity everywhere. It fails james-lovell-portrait: light kept 0.924, channel error 6.89, mean dE 0.0212, p95 0.0628, because 52 percent of its cells are near-white and the floor (glyph at least 0.10 OKLab L above ground) forces the ground below the cell mean (47 percent of cells drift). Nothing retuned. The fit is @_spi(AskiResearch) CellColorFit, reached from the CLI only by aski lab color fullcolor-baseline --cell-color-fit; a rerun after the demotion reproduced every CSV row and render PNG.",
       "title" : "ASKI-107 — per-cell fullColor fit verdict: FAIL"
     }
   ],

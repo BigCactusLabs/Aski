@@ -4,8 +4,8 @@ slug: 2026-12-07-aski107-fullcolor-fit-verdict
 date: 2026-12-07
 status: complete
 subsystem: [color-science]
-summary: "FAIL under the frozen rule. The opt-in per-cell fit (aski render --cell-color-fit per-cell) keeps 99.8 to 102.4 percent of the light on three of the four decisive images, with mean channel error 0.48 to 1.93 of 255 and OKLab dE well inside the gates, and holds the contrast floor and renderer fidelity everywhere. It fails james-lovell-portrait: light kept 0.924, channel error 6.89, mean dE 0.0212, p95 0.0628. In that image 52 percent of cells are near-white sky, where the floor (glyph at least 0.10 OKLab L above ground) forces the ground below the cell mean; 47 percent of cells drift. The cost is the owner's settled rule (floor wins), measured. Nothing retuned."
-next_action: "Owner ruling on ASKI-107: accept the measured floor cost on bright high-key images (light band keeps 89 percent), or change the rule (a lower floor or a floor that may invert polarity on bright cells) under a new pre-registered note. The feature stays opt-in either way."
+summary: "FAIL under the frozen rule; the owner ruled that the arm lands as research-only code. The per-cell fit keeps 99.8 to 102.4 percent of the light on three of the four decisive images, with mean channel error 0.48 to 1.93 of 255 and OKLab dE well inside the gates, and holds the contrast floor and renderer fidelity everywhere. It fails james-lovell-portrait: light kept 0.924, channel error 6.89, mean dE 0.0212, p95 0.0628, because 52 percent of its cells are near-white and the floor (glyph at least 0.10 OKLab L above ground) forces the ground below the cell mean (47 percent of cells drift). Nothing retuned. The fit is @_spi(AskiResearch) CellColorFit, reached from the CLI only by aski lab color fullcolor-baseline --cell-color-fit; a rerun after the demotion reproduced every CSV row and render PNG."
+next_action: "AC#3 stays open. Promotion needs a newly registered rule and a new decisive run; the trade between tone and glyph legibility seen in the comparison images is one input to that rule. Until then the fit stays research SPI and lab-only."
 results: [docs/Research/Results/2026-12-07-aski107-fullcolor-fit]
 related_specs: [docs/Research/2026-12-07-aski107-fullcolor-fit-rule.md, docs/Research/2026-11-30-aski107-fullcolor-tone-baseline.md, Sources/Aski/Aski.docc/Rendering.md]
 runners: [AskiColorLab]
@@ -104,6 +104,35 @@ between tone and glyph legibility is not measured by any gate here.
 ## Verdict
 
 **FAIL** (rule section 5): one of four images fails the light, channel-error and ΔE gates.
-Nothing was retuned. The feature stays opt-in (`cellColorFit` is `nil` by default;
-default output is unchanged), and AC#3 stays open pending an owner ruling on the floor's
-cost on bright images.
+Nothing was retuned. AC#3 stays open.
+
+## Owner ruling (2026-12-07)
+
+The FAIL stands; nothing is re-registered or retuned. The arm lands as research-only code
+and is neither promoted nor removed:
+
+- `CellColorFit`, `ASCIIConverter.cellColorFit` and `ASCIICell.groundColor` are
+  `@_spi(AskiResearch)`, with `CellColorFitOutcome` and `convertReportingCellColorFit`;
+  `ASCIICell`'s ordinary initializer is unchanged from before ASKI-107, and an SPI
+  initializer carries the ground. The ordinary public API is the same as before the arm.
+- `aski render --cell-color-fit`, which this note's measurement used at `e5bfb49`, is
+  removed. The CLI reaches the fit only through
+  `aski lab color fullcolor-baseline --cell-color-fit`.
+- The renderers still draw grounds when a grid carries them; default output is unchanged.
+- Promotion needs a newly registered rule and a new decisive run. The trade between tone
+  and glyph legibility described under Appearance is one input to that rule.
+
+## Reproduction after the demotion
+
+With the render flag gone, the lab renders the fit through the research SPI with the
+settings `aski render` uses (`DemoImageIO.encodePNG` for the PNG). The control and mask
+renders still go through `aski render`. The check that the SPI path reproduces
+`aski render` now compares the SPI path without a fit against the `aski render` control
+PNG, per image and on the synthetic ramp (validation row `spi-path-reproduces-cli`,
+replacing `fit-spi-reproduces-cli`).
+
+The decisive command was rerun once, serially, at `d6a53d0` (clean tree, same machine).
+Exit 0; 23 of 23 validation rows pass; verdict FAIL. `summary.csv` and `gates.csv` equal
+the committed files row for row apart from the revision column, `selection.csv` is
+byte-identical, and all 20 render PNG SHA-256 values equal those in the committed
+`run.json`. The committed results are from the `e5bfb49` capture and were not replaced.
