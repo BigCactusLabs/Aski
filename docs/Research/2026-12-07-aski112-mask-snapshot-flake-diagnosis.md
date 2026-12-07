@@ -285,10 +285,15 @@ exact-width, mask-fallback overlay, mask ground, effects cell raster, the effect
 the MaskSnapshotTests scene, tile render, tile raster, tile coverage, and tile with glyphs at
 once. Renders per single-site arm are chosen from the unlocked rate so that a missing lock goes
 unnoticed with probability (1 - rate)^renders below 1e-6 (the test checks this): for example 0.81^72 = 2.6e-7 for the tile
-render, 0.844^88 = 3.3e-7 for the snapshot scene raster, 0.65^40 = 3.3e-8 for tile coverage,
-and below 1e-11 for the glyph arms (8 renders at 96-99%). With the lock body bypassed, 20 of 20
-runs failed and every arm reported mismatches in every run (fewest: 3 of 40 tile-coverage
-renders, 4 of 88 snapshot-scene renders). The extended-range path and the two glyph-set
+render, 0.844^88 = 3.3e-7 for the snapshot scene raster, 0.77^56 = 4.5e-7 for tile coverage,
+and below 1e-11 for the glyph arms (8 renders at 96-99%). These rates and bounds describe the
+suite run alone on 8 workers; when the gate runs suites in parallel, fewer renders overlap and
+the bound is weaker. With the lock body bypassed, 20 of 20 runs failed and every arm reported
+mismatches in every run (fewest: 3 of 40 tile-coverage renders, 4 of 88 snapshot-scene
+renders). Tile coverage was first set at 35% from the per-site harness; those 20 runs pooled
+185 / 800 (23%), so the arm now uses 23% and 7 rounds (56 renders). A rerun of the bypass with
+56 tile-coverage renders: 20 of 20 runs detected it, 320 / 1,120 renders mismatched (29%),
+fewest 8 of 56 in one run. The extended-range path and the two glyph-set
 rasterisers showed no unlocked failure, so no test can show their lock missing.
 
 The ASKI-117 probe ([SharedCIContextStressTests](../../Tests/AskiTests/SharedCIContextStressTests.swift))
@@ -302,25 +307,33 @@ across the process. `just bench` was not rerun for this change.
 Host code that draws translucent text on another thread still corrupts Aski renders: an
 unlocked translucent `CTLineDraw` loop running beside locked glyph renders corrupted 15 / 800
 of the Aski renders (and 161 / 800 of its own). Unlocked antialiased opaque ellipses and a
-gradient-plus-stroke scene did not (0 / 800 each). Test helpers under `Tests/` that draw this
-way while suites run in parallel:
+gradient-plus-stroke scene did not (0 / 800 each).
 
-- Translucent text: [RenderConcurrencyTests.swift:60](../../Tests/AskiTests/RenderConcurrencyTests.swift)
-  (the measured aggressor pattern).
-- `BrailleRasterizer.draw` into a test context, outside the lock:
-  [ImageRendererTests.swift:106](../../Tests/AskiTests/ImageRendererTests.swift),
-  [BrailleRasterizerTests.swift:90](../../Tests/AskiTests/BrailleRasterizerTests.swift).
-- Antialiased paths, gradients or strokes (measured patterns did not corrupt Aski renders):
+Package helpers that draw glyphs, braille or translucent shapes now take the same lock
+(review repair, lead ruling): the translucent `CTLineDraw` reference in
+[RenderConcurrencyTests](../../Tests/AskiTests/RenderConcurrencyTests.swift), the translucent
+soft-mask ellipse in [RasterDrawLockTests](../../Tests/AskiTests/RasterDrawLockTests.swift),
+the `BrailleRasterizer.draw` references in
+[ImageRendererTests](../../Tests/AskiTests/ImageRendererTests.swift) and
+[BrailleRasterizerTests](../../Tests/AskiTests/BrailleRasterizerTests.swift), and the braille and
+Core Text drawing in [GlyphCellRaster](../../Tools/AskiToolSupport/GlyphCellRaster.swift), for
+which `RasterDrawLock` is `package`. None of these regions calls an Aski function that takes
+the lock. Their expected results are unchanged.
+
+Test helpers left unlocked, because their measured analogues did not corrupt Aski renders
+(antialiased opaque paths, gradients or strokes, 0 / 800):
   [MaskSnapshotTests.swift:235](../../Tests/AskiTests/MaskSnapshotTests.swift),
   [VideoEarlySelectionIntegrationTests.swift:156](../../Tests/AskiTests/VideoEarlySelectionIntegrationTests.swift),
   [TargetSizePreparationTests.swift:523-541, 594-597, 662](../../Tests/AskiTests/TargetSizePreparationTests.swift),
   [VideoPipelineTests.swift:208](../../Tests/AskiTests/VideoPipelineTests.swift),
   [ImageIODecodeStabilityTests.swift:412](../../Tests/AskiTests/ImageIODecodeStabilityTests.swift).
-- Tools code the lab tests reach: [GlyphCellRaster.swift:91](../../Tools/AskiToolSupport/GlyphCellRaster.swift)
-  draws braille outside the lock.
 
 The other test draws are opaque rect fills or single image draws. The suites were not
 restructured.
+
+An `.originalImage` mask-fallback image is drawn inside the locked region, so work that image
+defers to draw time (a first decode, a Core Image render, a data-provider callback) runs while
+other renders wait, and a callback that renders through Aski is not supported.
 
 ## Not done
 

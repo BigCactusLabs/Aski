@@ -15,7 +15,9 @@ import Testing
 ///
 /// Rounds per arm come from the unlocked mismatch rate measured per render on eight
 /// threads (ASKI-112 diagnosis note, "Fix" section). With a lock removed, the chance an
-/// arm sees no mismatch is (1 - rate)^renders, below 1e-6 for every single-draw arm.
+/// arm sees no mismatch is (1 - rate)^renders, below 1e-6 for every single-draw arm. The
+/// rates and the bound describe this suite run alone on eight workers; when the gate runs
+/// suites in parallel, fewer renders overlap and the bound is weaker.
 @Suite struct RasterDrawLockTests {
     private static let threads = 8
     private static let black = CGColor(red: 0, green: 0, blue: 0, alpha: 1)
@@ -68,10 +70,12 @@ import Testing
         let context = CGContext(
             data: nil, width: 64, height: 32, bitsPerComponent: 8, bytesPerRow: 64,
             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)!
-        context.setFillColor(gray: 0, alpha: 1)
-        context.fill(CGRect(x: 0, y: 0, width: 64, height: 32))
-        context.setFillColor(gray: 1, alpha: 0.6)
-        context.fillEllipse(in: CGRect(x: 4, y: 2, width: 56, height: 28))
+        RasterDrawLock.withLock {
+            context.setFillColor(gray: 0, alpha: 1)
+            context.fill(CGRect(x: 0, y: 0, width: 64, height: 32))
+            context.setFillColor(gray: 1, alpha: 0.6)
+            context.fillEllipse(in: CGRect(x: 4, y: 2, width: 56, height: 28))
+        }
         return context.makeImage()!
     }()
 
@@ -187,7 +191,7 @@ import Testing
                     }
                 ]),
             Arm(
-                name: "tile-coverage", unlockedRate: 0.35, rounds: 5,
+                name: "tile-coverage", unlockedRate: 0.23, rounds: 7,
                 draws: [
                     {
                         let coverage = CoverageImageBuilder.makeTile(

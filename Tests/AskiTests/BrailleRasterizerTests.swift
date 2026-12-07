@@ -85,13 +85,15 @@ struct BrailleRasterizerTests {
             bitsPerComponent: 8, bytesPerRow: size,
             space: cs, bitmapInfo: CGImageAlphaInfo.none.rawValue
         )!
-        ctx.setFillColor(gray: 0, alpha: 1)
-        ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
-        BrailleRasterizer.draw(
-            codepoint: codepoint,
-            foregroundColor: CGColor(gray: 1, alpha: 1),
-            in: ctx, rect: CGRect(x: 0, y: 0, width: size, height: size)
-        )
+        RasterDrawLock.withLock {
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+            BrailleRasterizer.draw(
+                codepoint: codepoint,
+                foregroundColor: CGColor(gray: 1, alpha: 1),
+                in: ctx, rect: CGRect(x: 0, y: 0, width: size, height: size)
+            )
+        }
         var viaDraw = [Float](repeating: 0, count: size * size)
         let bytes = ctx.data!.assumingMemoryBound(to: UInt8.self)
         for i in 0..<(size * size) {

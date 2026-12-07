@@ -10,12 +10,15 @@ import os
 /// raster loop, so concurrent Aski renders stay byte-identical to serial ones. Core
 /// Image stages, image conversion and encoding run outside it.
 ///
+/// Any new Core Graphics or Core Text glyph drawing in the package, in Sources or Tools,
+/// takes this lock too. It is `package` so tool targets can; it is not public API or SPI.
+///
 /// The lock is not recursive: a locked region must not call another locked region.
 /// Debug builds check this before acquiring.
-internal enum RasterDrawLock {
+package enum RasterDrawLock {
     private static let lock = OSAllocatedUnfairLock()
 
-    static func withLock<Result>(_ body: () throws -> Result) rethrows -> Result {
+    package static func withLock<Result>(_ body: () throws -> Result) rethrows -> Result {
         #if DEBUG
             lock.precondition(.notOwner)
         #endif

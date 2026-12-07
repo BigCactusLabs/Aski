@@ -130,7 +130,8 @@ An extended-range (HDR) sibling of `renderImage` exists behind `@_spi(AskiResear
 You can render from several threads or tasks at once. Core Graphics corrupts pixels when
 several threads draw antialiased or translucent content into separate bitmap contexts at the
 same time, so Aski holds one process-wide lock while it draws glyphs, braille dots, mask
-fallbacks, tiles and tile coverage. Concurrent renders therefore return the same bytes as
+fallbacks, tiles and tile coverage, and while the `RasterizedCharacterSet` initialiser
+rasterises its glyphs. Concurrent renders therefore return the same bytes as
 serial ones, but that drawing step runs one render at a time across the process. Conversion,
 Core Image effects and encoding are not serialised.
 
@@ -139,6 +140,12 @@ with Core Graphics or Core Text on another thread while Aski renders, either out
 be corrupted on an affected release; in Aski's measurement, translucent text drawn beside Aski
 renders changed about 2% of them. Keep such drawing off the threads that render with Aski at
 the same moment, or serialise it with your renders.
+
+An `.originalImage` mask fallback is drawn while the lock is held. When you render from
+several threads, pass an already-decoded bitmap as that image. A deferred or lazily decoded
+image, such as one that still needs its first ImageIO decode or a Core Image render, does that
+work while other Aski renders wait. An image whose data provider calls back into Aski
+rendering is not supported.
 
 Affected releases: Aski measured the defect on macOS 27.2.1. Apple developer forum thread
 [851778](https://developer.apple.com/forums/thread/851778) reports it on macOS 26.5.1 and
