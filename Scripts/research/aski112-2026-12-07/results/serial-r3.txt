@@ -1,0 +1,12 @@
+arm=serial rounds=1000 threads=8 grid=60x35
+full 288x336 rowBytes 1152; raster rowBytes 1152
+serial check: CI stage on serial raster equals full render: true; redraw equals render bytes: false
+golden vs serial render (snapshot redraw): equal
+pixel (197,141): golden [149, 132, 139, 255] render [149, 132, 139, 255] cell raster [46, 47, 50, 80]
+serial check: replica-8bit equals production cell raster: true
+round 0: footprint 200 MB; full: 0/8 differ
+round 500: footprint 201 MB; full: 0/4008 differ
+done in 55.9 s, peak footprint 202 MB
+SUMMARY serial: full: 0/8000 differ
+HISTOGRAM
+single-pixel differences (first 40): none

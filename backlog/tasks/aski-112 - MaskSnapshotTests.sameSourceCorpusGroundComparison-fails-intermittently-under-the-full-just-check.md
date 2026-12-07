@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-24T20:58:27Z'
-updated_date: '2026-11-25T19:02:28Z'
+updated_date: '2026-12-07T14:49:36Z'
 labels:
   - testing
   - flake
@@ -48,4 +48,6 @@ Bitmap copy: an owned bitmap of the decoded bytes rendered identically over 300 
 2026-11-25 correction: run 1 made 16 exploratory test invocations, not 13 (3 of them killed or timed out).
 
 2026-11-25 (lead): the 256-read Core Image decode switch is a product defect separate from this flake and is filed as ASKI-115, which owns the fix choice and any golden re-record. ASKI-112 keeps only the one-pixel, 1-LSB gate failure, which is still unreproduced; blotter cut bl_00a656873d4745d045cc stays open.
+
+2026-12-07 (worker run 1, base 5fee570, M5 Max, macOS 27.2.1, Xcode 27.2): cause found. Core Graphics corrupts the cell raster (CellRasterBuilder.swift:100, CTLineDraw into an 8-bit RGBA context with per-cell translucent fill) when another thread draws translucent glyphs or shapes into its own 8-bit context at the same time. Harness: Scripts/research/aski112-2026-12-07/ (opt-in test). Snapshot scene on 8 threads: 19.9-21.2% of renders differ from the serial reference (8,498/40,000; 3,180/16,000), including 14 one-pixel off-by-1 differences, the gate signature; 2 threads 0.04% (4/10,000); other threads drawing opaque glyphs 0/5,000, translucent glyphs 11.5% (574/5,000, 2 one-pixel off-by-1). Serial controls 0/8,000. Stages: raster alone 15.6%, Core Image graph alone 0/8,000, snapshot redraw 0/8,000 (H2 refuted, H3 not needed). Replica: lock around each draw 0/8,000; antialiasing off 5.3% and 16-bit 75.5% still differ. Patches A (lock per draw) and B (lock per glyph loop) gave 0/16,000; single-capture bench cost within noise for B, 0-15% for A. Product renders made concurrently are affected. Note: docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md. Fix choice pending the lead's ruling. No AC checked.
 <!-- SECTION:NOTES:END -->
