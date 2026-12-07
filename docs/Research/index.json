@@ -1902,6 +1902,31 @@
       ],
       "summary" : "Costing readout for ASKI-78 AC#1, pre-registered before any census number was read; no PASS or KILL. Control: committed ShapeData. Treatment: the loaded channels regenerated in memory on macOS 27.2.1 (M5 Max) with the committed BuildStandardVectors recipe. The audit reproduces the ASKI-97 record row for row (9 of 10 sets drift, largest loaded-channel delta 0.00594). Selection-ceiling census, 76 columns, oversample 2, exact lattice, both naturals corpora: on the frozen-reference blocks row R_MAE and R_GMSD are 1.0000 and 0 and 1 of 7752 cells change glyph; standard changes 61 and 98 cells with R_MAE 0.9998 and 0.9994; braille is identical; five sparse sets render all-blank on both sides, so the census cannot see their drift. The note also counts the per-OS raster maintenance cost from the repository.",
       "title" : "ASKI-78 AC#1 - ShapeData drift selection census and per-OS raster cost"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
+      "next_action" : "None. Reopening needs a new hypothesis for the all-miss 512x512 dust regression and a new frozen rule; an A/A arm built as a separate binary would also measure build-layout noise.",
+      "path" : "docs/Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md",
+      "related_specs" : [
+        "docs/Research/2026-11-25-aski95-fallback-noise-reuse.md",
+        "docs/agents/paired-benchmarks.md"
+      ],
+      "results" : [
+
+      ],
+      "runners" : [
+
+      ],
+      "slug" : "2026-12-07-aski116-fallback-noise-reuse-remeasure",
+      "status" : "complete",
+      "subsystem" : [
+        "meta"
+      ],
+      "summary" : "Rejected again under a rule registered before timing. With disjoint seed streams, non-thrashing one-block workloads and guards set from an A/A noise floor (F 1.40%, guard +2.80%), the 16 MiB fallback noise cache cut every same-seed fallback workload by 81% to 90% (primary 1920x1080 dust+grain: -90.1%) and kept 792 outputs byte-identical, but the all-miss 512x512 dust workload regressed +7.11% (all ten pairs +5.4% to +16.3%). Production keeps building the raster on each application.",
+      "title" : "ASKI-116 fallback noise reuse re-measured with a corrected instrument"
     }
   ],
   "results" : [
