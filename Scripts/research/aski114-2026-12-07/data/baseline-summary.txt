@@ -1,0 +1,10 @@
+control  clean  n=3 wall=[6.7, 6.81, 6.81] median=6.81s rss_median=785858560 bytes
+control  link   n=3 wall=[1.24, 1.38, 1.24] median=1.24s rss_median=311410688 bytes
+control  warm   n=3 wall=[1.04, 1.04, 1.04] median=1.04s rss_median=157204480 bytes
+main     clean  n=3 wall=[8.96, 8.8, 8.93] median=8.93s rss_median=2292137984 bytes
+main     link   n=3 wall=[1.3, 1.45, 1.31] median=1.31s rss_median=351600640 bytes
+main     warm   n=3 wall=[1.11, 1.11, 1.11] median=1.11s rss_median=168755200 bytes
+clean: main-control = +2.12s (+31.1%); fires(either)=True fires(both)=False
+warm: main-control = +0.07s (+6.7%); fires(either)=False fires(both)=False
+verdict (pre-registered, either limit): INVESTIGATE
+alternative reading (both limits): ACCEPT (subject to distribution check)

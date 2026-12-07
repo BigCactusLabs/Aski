@@ -1,0 +1,84 @@
+0.04	0	
+0.13	0	
+0.22	0	
+0.31	0	
+0.39	18864	
+0.47	18864	
+0.55	46992	
+0.63	47808	
+0.71	64064	
+0.80	73888	
+0.88	74768	
+0.96	76624	BenchmarkPlugin:C*1,BenchmarkPlugin:E*1
+1.04	76624	
+1.13	76608	
+1.21	77168	
+1.29	77680	
+1.37	81600	
+1.45	101360	
+1.54	110944	
+1.62	122272	
+1.70	125952	
+1.78	143088	
+1.87	143280	
+1.95	143280	
+2.03	143280	
+2.11	143280	
+2.19	143280	
+2.28	143280	
+2.36	143280	
+2.45	143280	
+2.53	239664	
+2.62	447824	ArgumentParserToolInfo:C*1
+2.71	670352	ArgumentParserToolInfo:C*1
+2.80	745232	ArgumentParserToolInfo:C*1
+2.88	661760	ArgumentParserToolInfo:C*1,_AvailabilityInternal:E*1
+2.97	663312	_DarwinFoundation1:E*1
+3.05	663376	
+3.14	663408	_Builtin_intrinsics:E*1
+3.23	663392	Darwin:E*2,simd:E*1
+3.31	663392	Darwin:E*2,simd:E*1
+3.40	663440	CUPS:E*1,MachO:E*1,launch:E*1,libkern:E*1
+3.48	663408	Spatial:E*1
+3.56	663392	
+3.65	663440	CoreFoundation:E*1
+3.74	663520	IOKit:E*2,Security:E*2
+3.82	663456	
+3.91	663504	CoreServices:E*2,CoreText:E*1,ImageIO:E*1
+3.99	663472	Foundation:E*1
+4.08	663472	Foundation:E*2
+4.16	663472	Foundation:E*1
+4.27	664160	ArgumentParser:C*17,ArgumentParser:E*1
+4.38	664448	ArgumentParser:C*12,ArgumentParser:E*1,CoreData:E*1,IOSurface:E*1
+4.48	664704	ArgumentParser:C*6,CoreAudio:E*1,Metal:E*1,OpenGL:E*1,UniformTypeIdentifiers:E*1
+4.57	664992	ArgumentParser:C*3,Carbon:E*1
+4.67	665072	Accelerate:E*1,ArgumentParser:C*1,AudioToolbox:E*1,CoreImage:E*1,CoreMedia:E*1,QuartzCore:E*1
+4.76	665328	AVFAudio:E*1,Accelerate:E*1,AppKit:E*1,ArgumentParser:C*1,VideoToolbox:E*1
+4.85	665296	AVFoundation:E*1,Accelerate:E*1,AppKit:E*1,ArgumentParser:C*1
+4.94	665296	AVFoundation:E*1,AppKit:E*1,ArgumentParser:C*1
+5.02	665264	AppKit:E*1,ArgumentParser:C*1
+5.12	666160	Aski:C*17,Aski:E*1
+5.22	666160	Aski:C*17,Aski:E*1
+5.33	666160	Aski:C*17,Aski:E*1
+5.43	666272	Aski:C*16,Aski:E*1
+5.54	666624	Aski:C*16,Aski:E*1
+5.65	666624	Aski:C*16
+5.75	668992	Aski:C*5
+5.84	685312	Aski:C*3
+5.93	738368	Aski:C*3
+6.02	680896	Aski:C*3
+6.12	681872	Aski:C*2,AskiToolSupport:C*15,AskiToolSupport:E*1
+6.22	682176	Aski:C*1,AskiToolSupport:C*13,AskiToolSupport:E*1
+6.31	682256	Aski:C*1,AskiToolSupport:C*4,AskiToolSupport:E*1
+6.40	686608	AskiToolSupport:C*1
+6.49	704720	AskiToolSupport:C*1
+6.58	747120	
+6.66	689232	AskiCLI:C*2,AskiCLI:E*1
+6.75	689232	AskiCLI:C*1
+6.84	697360	AskiCLI:C*1
+6.92	721184	
+7.01	739728	
+7.09	690544	
+7.18	690544	
+7.26	690544	
+7.34	0	

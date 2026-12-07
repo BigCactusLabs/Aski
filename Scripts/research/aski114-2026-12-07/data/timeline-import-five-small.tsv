@@ -1,0 +1,96 @@
+0.04	0	
+0.13	0	
+0.22	0	
+0.31	0	
+0.39	18896	
+0.47	19440	
+0.55	46960	
+0.64	47696	
+0.72	64544	
+0.80	70576	
+0.88	70576	
+0.96	70704	
+1.05	74112	
+1.13	76816	
+1.21	76816	BenchmarkPlugin:C*1,BenchmarkPlugin:E*1
+1.30	76816	
+1.38	76784	
+1.46	77312	
+1.54	78304	
+1.62	83872	
+1.71	102752	
+1.79	112400	
+1.87	124032	
+1.95	132816	
+2.04	143056	
+2.12	158000	
+2.20	158000	
+2.28	158000	
+2.37	158000	
+2.45	158000	
+2.53	158000	
+2.61	158000	
+2.69	158000	
+2.78	252848	
+2.87	457760	ArgumentParserToolInfo:C*1
+2.95	663360	ArgumentParserToolInfo:C*1
+3.04	767792	ArgumentParserToolInfo:C*1
+3.13	680928	ArgumentParserToolInfo:C*1
+3.21	682864	_DarwinFoundation1:E*1
+3.30	682928	
+3.38	683040	_Builtin_intrinsics:E*1
+3.46	683056	Darwin:E*2,simd:E*1
+3.55	683056	Darwin:E*1,simd:E*1
+3.64	683104	ObjectiveC:E*1,Spatial:E*1
+3.72	683072	
+3.80	683072	CoreFoundation:E*1
+3.89	683216	CFNetwork:E*1,ColorSync:E*1,CoreAudioTypes:E*1,IOKit:E*2,Security:E*2
+3.97	683120	IOKit:E*1
+4.06	683136	CoreServices:E*2
+4.14	683120	CoreServices:E*1
+4.23	683136	Foundation:E*2
+4.31	683136	Foundation:E*2
+4.43	683824	ArgumentParser:C*17,ArgumentParser:E*1
+4.53	684176	ArgumentParser:C*12,ArgumentParser:E*1,CoreMIDI:E*1,Symbols:E*1
+4.62	684640	ArgumentParser:C*11,ArgumentParser:E*1,CoreAudio:E*1
+4.71	685376	ArgumentParser:C*5,Carbon:E*1,Metal:E*1
+4.79	685728	ArgumentParser:C*2,AudioToolbox:E*1
+4.88	685968	Accelerate:E*1,ArgumentParser:C*1,SwiftUICore:E*1
+4.97	685952	Accelerate:E*1,AppKit:E*1,ArgumentParser:C*1
+5.06	685952	AVFoundation:E*1,Accelerate:E*1,AppKit:E*1,ArgumentParser:C*1
+5.14	685936	AppKit:E*1,ArgumentParser:C*1
+5.24	685920	
+5.35	687008	Aski:C*17,Aski:E*1
+5.45	687008	Aski:C*17,Aski:E*1
+5.55	687216	Aski:C*16,Aski:E*1
+5.65	687520	Aski:C*16,Aski:E*1
+5.75	687520	Aski:C*16
+5.85	690512	Aski:C*6
+5.94	705152	Aski:C*3
+6.03	761888	Aski:C*3
+6.12	704832	Aski:C*3
+6.23	705648	Aski:C*1,AskiToolSupport:C*15,AskiToolSupport:E*1
+6.33	706944	Aski:C*1,AskiToolSupport:C*10,AskiToolSupport:E*1
+6.42	707568	AskiToolSupport:C*4
+6.53	739408	AskiToolSupport:C*1
+6.62	1345664	AskiToolSupport:C*1
+6.75	1738768	
+6.83	1851232	
+6.92	1605664	AskiDecolorLab:C*8,AskiDecolorLab:E*1
+7.03	1606336	AskiAccessLab:E*1,AskiDecolorLab:C*6,AskiHDRLab:C*1,AskiHDRLab:E*1,AskiVideoLab:C*7,AskiVideoLab:E*1
+7.13	1606432	AskiAccessLab:E*1,AskiDecolorLab:C*1,AskiHDRLab:C*1,AskiHDRLab:E*1,AskiMotionLab:C*4,AskiMotionLab:E*1,AskiVideoLab:C*4,AskiVideoLab:E*1
+7.24	1607968	AskiMotionLab:C*12,AskiMotionLab:E*1,AskiVideoLab:C*2
+7.34	1609184	AskiHDRLab:C*3,AskiMotionLab:C*10,AskiVideoLab:C*1
+7.43	1609664	AskiAccessLab:C*6,AskiHDRLab:C*5,AskiMotionLab:C*4,AskiVideoLab:C*1
+7.53	1612864	AskiAccessLab:C*4,AskiHDRLab:C*1,AskiMotionLab:C*2,AskiVideoLab:C*1
+7.61	1628512	
+7.69	1671984	
+7.78	1613792	AskiCLI:C*2,AskiCLI:E*1
+7.86	1613776	AskiCLI:C*1
+7.95	1620880	AskiCLI:C*1
+8.03	1641504	
+8.12	1655216	
+8.20	1614176	
+8.28	1614176	
+8.37	1614176	
+8.45	0	
