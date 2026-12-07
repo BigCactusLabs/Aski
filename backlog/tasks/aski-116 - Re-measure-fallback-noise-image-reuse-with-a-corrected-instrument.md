@@ -1,10 +1,10 @@
 ---
 id: ASKI-116
 title: Re-measure fallback noise-image reuse with a corrected instrument
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-11-25T19:10:46Z'
-updated_date: '2026-12-07T14:09:03Z'
+updated_date: '2026-12-07T14:52:58Z'
 labels:
   - performance
   - effects
@@ -27,11 +27,11 @@ Context: the fallback runs only where the Metal kernels are unavailable (devices
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A decision rule, including an inconclusive branch, is appended to this task before any timing run
-- [ ] #2 Changing-seed workloads use per-case disjoint seed streams so every lookup misses, and same-seed workloads are sized or bounded so the cache does not thrash
-- [ ] #3 A/A control pairs establish the noise floor on the measuring host before guard thresholds are fixed, and every threshold sits above that floor
-- [ ] #4 Retained bytes are reported per workload alongside the timings
-- [ ] #5 The cache is adopted only if the frozen rule passes and the effect suites, just check and the effects benchmarks pass; otherwise the verdict and evidence are recorded in a research note and nothing ships
+- [x] #1 A decision rule, including an inconclusive branch, is appended to this task before any timing run
+- [x] #2 Changing-seed workloads use per-case disjoint seed streams so every lookup misses, and same-seed workloads are sized or bounded so the cache does not thrash
+- [x] #3 A/A control pairs establish the noise floor on the measuring host before guard thresholds are fixed, and every threshold sits above that floor
+- [x] #4 Retained bytes are reported per workload alongside the timings
+- [x] #5 The cache is adopted only if the frozen rule passes and the effect suites, just check and the effects benchmarks pass; otherwise the verdict and evidence are recorded in a research note and nothing ships
 <!-- AC:END -->
 
 ## Implementation Notes
