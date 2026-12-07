@@ -1908,6 +1908,34 @@
 
       ],
       "date" : "2026-12-07",
+      "next_action" : "Lead: review the fix in the batch PR, decide whether AC#4 needs more than the one just check run, and resolve blotter cut bl_00a656873d4745d045cc. Test helpers that draw translucent text outside the lock (RenderConcurrencyTests) can still corrupt a concurrent Aski render in the gate; see the Fix section.",
+      "path" : "docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md",
+      "related_specs" : [
+        "Tests/AskiTests/MaskSnapshotTests.swift",
+        "Sources/Aski/Effects/Internal/CellRasterBuilder.swift",
+        "Sources/Aski/Renderers/ImageRenderer.swift",
+        "Sources/Aski/Effects/ASCIIGrid+Effects.swift",
+        "Scripts/research/aski112-2026-12-07/README.md"
+      ],
+      "results" : [
+
+      ],
+      "runners" : [
+
+      ],
+      "slug" : "2026-12-07-aski112-mask-snapshot-flake-diagnosis",
+      "status" : "complete",
+      "subsystem" : [
+        "meta"
+      ],
+      "summary" : "Diagnosis of the intermittent one-pixel, off-by-one failure of docc-mask-ground-before. Core Graphics corrupts the cell raster when two or more threads draw translucent glyphs or shapes into separate 8-bit contexts at once. A harness reproduced the flake's exact signature (one pixel, one level) and larger corruption: 19.9-21.2% of snapshot renders differed from the serial reference with 8 threads, 0.04% with 2, 11.5% when the other threads drew translucent glyphs and 0% when they drew opaque ones; every serial control and every lock arm was 0. The Core Image stage and the snapshot comparison never differed. Antialiasing off and a 16-bit context did not remove the corruption, unlike the forum report that opened this lead; one process-wide lock around the drawing did, in two measured patch shapes. Product renders made concurrently are affected, not only the test. Fix (lead ruling): one process-wide lock, RasterDrawLock, held per raster loop at every Aski site that draws antialiased or translucent content; on the fixed tree every per-site, mixed-path and snapshot arm is 0 mismatched, and a permanent regression test covers each locked site.",
+      "title" : "ASKI-112 - concurrent translucent glyph drawing explains the MaskSnapshotTests one-pixel flake"
+    },
+    {
+      "datasets" : [
+
+      ],
+      "date" : "2026-12-07",
       "next_action" : "None under ASKI-114. The merge patch stays available if peak build memory becomes a goal of its own; the residual excess is AskiColorLab's own planning, emit-module and compile chain.",
       "path" : "docs/Research/2026-12-07-aski114-cli-build-cost-attribution.md",
       "related_specs" : [
@@ -1960,7 +1988,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "None for ASKI-117. Revisit the decision only if a crash report or a stress run on an affected release (macOS 15.4-15.6, iOS 18.4-18.6) shows a Core Image failure. The Core Graphics concurrent-raster corruption goes to ASKI-112; remove the probe's known-issue wrapper when ASKI-112 lands a fix.",
+      "next_action" : "None for ASKI-117. Revisit the decision only if a crash report or a stress run on an affected release (macOS 15.4-15.6, iOS 18.4-18.6) shows a Core Image failure. The Core Graphics concurrent-raster corruption went to ASKI-112, whose RasterDrawLock fix removed the probe's known-issue wrapper; all four arms now pass strict.",
       "path" : "docs/Research/2026-12-07-aski117-cicontext-concurrent-render.md",
       "related_specs" : [
         "Sources/Aski/Effects/Internal/SharedCIContext.swift",

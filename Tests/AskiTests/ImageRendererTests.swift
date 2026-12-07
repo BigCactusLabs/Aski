@@ -101,14 +101,16 @@ import Testing
             bitsPerComponent: 8, bytesPerRow: pixelWidth * 4,
             space: cs, bitmapInfo: bitmapInfo
         )!
-        refContext.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
-        refContext.fill(CGRect(x: 0, y: 0, width: glyphWidth, height: glyphHeight))
-        BrailleRasterizer.draw(
-            codepoint: codepoint,
-            foregroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 1),
-            in: refContext,
-            rect: CGRect(x: 0, y: 0, width: glyphWidth, height: glyphHeight)
-        )
+        RasterDrawLock.withLock {
+            refContext.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 1))
+            refContext.fill(CGRect(x: 0, y: 0, width: glyphWidth, height: glyphHeight))
+            BrailleRasterizer.draw(
+                codepoint: codepoint,
+                foregroundColor: CGColor(red: 1, green: 1, blue: 1, alpha: 1),
+                in: refContext,
+                rect: CGRect(x: 0, y: 0, width: glyphWidth, height: glyphHeight)
+            )
+        }
         let refImage = refContext.makeImage()!
 
         // Compare ON-pixel masks. ImageRenderer should reproduce the

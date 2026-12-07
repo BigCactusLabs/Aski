@@ -1,0 +1,25 @@
+arm=full rounds=5000 threads=2 grid=60x35
+full 288x336 rowBytes 1152; raster rowBytes 1152
+serial check: CI stage on serial raster equals full render: true; redraw equals render bytes: false
+golden vs serial render (snapshot redraw): equal
+pixel (197,141): golden [149, 132, 139, 255] render [149, 132, 139, 255] cell raster [46, 47, 50, 80]
+serial check: replica-8bit equals production cell raster: true
+round 0: footprint 207 MB; full: 0/2 differ
+round 500: footprint 215 MB; full: 0/1002 differ
+round 1000: footprint 215 MB; full: 0/2002 differ
+round 1500: footprint 215 MB; full: 0/3002 differ
+MISMATCH full round 1677 thread 0: 49 bytes, 17 pixels, max 89: (191,263) b0 208->141 (191,263) b1 220->157 (191,263) b2 223->172 (187,264) b0 204->142 (187,264) b1 215->157 (187,264) b2 220->171 (188,264) b0 207->147 (188,264) b1 219->162
+round 2000: footprint 215 MB; full: 1/4002 differ
+MISMATCH full round 2143 thread 1: 47 bytes, 18 pixels, max 4: (198,262) b0 169->170 (198,262) b1 182->184 (198,262) b2 181->182 (199,262) b0 177->178 (197,263) b0 169->171 (197,263) b1 186->187 (197,263) b2 182->183 (198,263) b0 165->168
+MISMATCH full round 2441 thread 1: 40 bytes, 17 pixels, max 3: (121,61) b0 231->228 (121,61) b1 247->244 (121,61) b2 250->249 (122,61) b0 232->230 (122,61) b1 249->246 (123,61) b0 230->228 (123,61) b1 247->245 (124,61) b0 230->229
+round 2500: footprint 215 MB; full: 3/5002 differ
+round 3000: footprint 216 MB; full: 3/6002 differ
+round 3500: footprint 216 MB; full: 3/7002 differ
+round 4000: footprint 216 MB; full: 3/8002 differ
+MISMATCH full round 4227 thread 1: 77 bytes, 28 pixels, max 44: (159,271) b0 170->169 (159,271) b1 179->176 (159,271) b2 175->172 (160,271) b0 168->161 (160,271) b1 178->169 (160,271) b2 178->167 (161,271) b0 168->160 (161,271) b1 177->165
+round 4500: footprint 216 MB; full: 4/9002 differ
+done in 60.1 s, peak footprint 235 MB
+SUMMARY full: full: 4/10000 differ
+HISTOGRAM
+full: [px 17-64 / max 16-63] 1, [px 17-64 / max 2-3] 1, [px 17-64 / max 4-15] 1, [px 17-64 / max >63] 1
+single-pixel differences (first 40): none

@@ -82,44 +82,47 @@ public enum GlyphCellRaster {
         else {
             return [Float](repeating: 0, count: w * h)
         }
-        ctx.setFillColor(gray: 0, alpha: 1)
-        ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        // ASKI-112: the same process-wide lock as Aski's own glyph drawing.
+        RasterDrawLock.withLock {
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
 
-        if let scalar = character.unicodeScalars.first,
-            (0x2800...0x28FF).contains(scalar.value)
-        {
-            BrailleRasterizer.draw(
-                codepoint: scalar.value,
-                foregroundColor: CGColor(gray: 1, alpha: 1),
-                in: ctx,
-                rect: CGRect(x: 0, y: 0, width: w, height: h)
-            )
-        } else {
-            let pointSize = CGFloat(h) / heightRatio
-            let font = CTFontCreateWithName("Courier" as CFString, pointSize, nil)
-            let str = NSAttributedString(
-                string: String(character),
-                attributes: [
-                    kCTFontAttributeName as NSAttributedString.Key: font,
-                    kCTForegroundColorAttributeName as NSAttributedString.Key:
-                        CGColor(gray: 1, alpha: 1),
-                ]
-            )
-            let line = CTLineCreateWithAttributedString(str)
-            if boundsCentred {
-                // The matcher's centring rule (`RasterizedCharacterSet.rasterize`),
-                // applied INSIDE this path so a caller comparing the two
-                // placements changes the placement and nothing else. Centring
-                // happens in the supersampled domain, so the offset lands on a
-                // sub-output-pixel grid rather than snapping to whole cells.
-                let bounds = CTLineGetImageBounds(line, ctx)
-                ctx.textPosition = CGPoint(
-                    x: (CGFloat(w) - bounds.width) / 2 - bounds.origin.x,
-                    y: (CGFloat(h) - bounds.height) / 2 - bounds.origin.y)
+            if let scalar = character.unicodeScalars.first,
+                (0x2800...0x28FF).contains(scalar.value)
+            {
+                BrailleRasterizer.draw(
+                    codepoint: scalar.value,
+                    foregroundColor: CGColor(gray: 1, alpha: 1),
+                    in: ctx,
+                    rect: CGRect(x: 0, y: 0, width: w, height: h)
+                )
             } else {
-                ctx.textPosition = CGPoint(x: 0, y: CTFontGetDescent(font))
+                let pointSize = CGFloat(h) / heightRatio
+                let font = CTFontCreateWithName("Courier" as CFString, pointSize, nil)
+                let str = NSAttributedString(
+                    string: String(character),
+                    attributes: [
+                        kCTFontAttributeName as NSAttributedString.Key: font,
+                        kCTForegroundColorAttributeName as NSAttributedString.Key:
+                            CGColor(gray: 1, alpha: 1),
+                    ]
+                )
+                let line = CTLineCreateWithAttributedString(str)
+                if boundsCentred {
+                    // The matcher's centring rule (`RasterizedCharacterSet.rasterize`),
+                    // applied INSIDE this path so a caller comparing the two
+                    // placements changes the placement and nothing else. Centring
+                    // happens in the supersampled domain, so the offset lands on a
+                    // sub-output-pixel grid rather than snapping to whole cells.
+                    let bounds = CTLineGetImageBounds(line, ctx)
+                    ctx.textPosition = CGPoint(
+                        x: (CGFloat(w) - bounds.width) / 2 - bounds.origin.x,
+                        y: (CGFloat(h) - bounds.height) / 2 - bounds.origin.y)
+                } else {
+                    ctx.textPosition = CGPoint(x: 0, y: CTFontGetDescent(font))
+                }
+                CTLineDraw(line, ctx)
             }
-            CTLineDraw(line, ctx)
         }
 
         guard let data = ctx.data else { return [Float](repeating: 0, count: w * h) }

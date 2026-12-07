@@ -6,7 +6,7 @@ status: complete
 subsystem: [meta]
 summary: "Decision (lead, 2026-12-07): no change to the shared CIContext. No affected OS release (macOS 15.4/15.5, iOS 18.4/18.5) was available: the host runs macOS 27.2.1 and only iOS 27.0 and 27.2 simulator runtimes are installed, so the affected releases are not cleared. On the host, 18 threads calling createCGImage concurrently on EffectsRenderEngine.shared over prebuilt CIImages produced 0 byte mismatches in 18,000 renders in a debug build and 18,000 in a release build, and Thread Sanitizer (1,152 concurrent renders) reported no race; TSan does not instrument Core Image. The same stress found a different defect: concurrent renders whose glyph or mask rasters are drawn by Core Graphics differ from the serial reference (plain glyph renderer, no Core Image: 4,677 of 9,000 debug and 8,193 of 9,000 release renders, largest channel difference 179), while serial controls never differed. That matches Apple forum thread 851778 and belongs to ASKI-112."
 related_specs: [Sources/Aski/Effects/Internal/SharedCIContext.swift, Sources/Aski/Effects/ASCIIGrid+Effects.swift, Sources/Aski/Effects/TileGrid+Effects.swift, Sources/Aski/Renderers/ImageRenderer.swift, Sources/Aski/Effects/AskiRenderEngine.swift, Tests/AskiTests/SharedCIContextStressTests.swift]
-next_action: "None for ASKI-117. Revisit the decision only if a crash report or a stress run on an affected release (macOS 15.4-15.6, iOS 18.4-18.6) shows a Core Image failure. The Core Graphics concurrent-raster corruption goes to ASKI-112; remove the probe's known-issue wrapper when ASKI-112 lands a fix."
+next_action: "None for ASKI-117. Revisit the decision only if a crash report or a stress run on an affected release (macOS 15.4-15.6, iOS 18.4-18.6) shows a Core Image failure. The Core Graphics concurrent-raster corruption went to ASKI-112, whose RasterDrawLock fix removed the probe's known-issue wrapper; all four arms now pass strict."
 ---
 
 # ASKI-117: concurrent `createCGImage` on the shared `CIContext`
@@ -109,12 +109,12 @@ Each arm renders every case once for a serial reference, runs the same rounds on
 (serial control), then on 18 threads (`activeProcessorCount`), and compares the raw bytes of
 every output with the reference. A crash, a failed render or any byte difference counts.
 Each sync iteration runs in an `autoreleasepool`. Arms run one at a time.
-In `syncPaths`, `asyncEngine` and `coreGraphicsOnly`, only the concurrent-phase mismatch
-expectation is marked as an intermittent known issue (`withKnownIssue`, citing ASKI-112
-and thread 851778; removed when ASKI-112 lands a fix). Serial controls, render counts and
-both `ciOnly` phases stay strict. The results table below was recorded before that
-wrapper was added; a 16-round run after it passed with three known issues recorded and
-`ciOnly` clean (0 / 576).
+Every expectation is strict. Until ASKI-112 landed its fix, the concurrent-phase mismatch
+expectation of `syncPaths`, `asyncEngine` and `coreGraphicsOnly` was an intermittent
+known issue (`withKnownIssue`); a 16-round run with that wrapper passed with three known
+issues recorded and `ciOnly` clean (0 / 576). The ASKI-112 fix (one process-wide lock,
+`RasterDrawLock`, around Aski's Core Graphics raster loops) removed the wrapper. The
+first results table below was recorded before the fix; the post-fix runs follow it.
 
 | Arm | What runs concurrently | Production call it exercises |
 | --- | --- | --- |
@@ -132,6 +132,16 @@ Performance Checker was not loaded. Tested commit: `faeb915` (the test file on `
 | Debug, 500 rounds | 0 / 18,000 | 3,879 / 36,000 | 793 / 18,000 | 4,677 / 9,000 |
 | Release (`-c release -Xswiftc -enable-testing`), 500 rounds | 0 / 18,000 | 25,648 / 36,000 | 7,785 / 18,000 | 8,193 / 9,000 |
 | Debug with `--sanitize=thread`, 32 rounds | 0 / 1,152 | 44 / 2,304 | 21 / 1,152 | 32 / 576 |
+
+After the ASKI-112 fix (sources at `7b68a2f`, this probe without the wrapper), same host,
+200 rounds, 18 workers, every expectation strict:
+
+| Run | `ciOnly` concurrent | `syncPaths` concurrent | `asyncEngine` concurrent | `coreGraphicsOnly` concurrent |
+| --- | --- | --- | --- | --- |
+| Debug | 0 / 7,200 | 0 / 14,400 | 0 / 7,200 | 0 / 3,600 |
+| Release (`-c release -Xswiftc -enable-testing`) | 0 / 7,200 | 0 / 14,400 | 0 / 7,200 | 0 / 3,600 |
+
+Serial controls were also clean (400, 800, 400 and 200 renders per arm in each build).
 
 Cells are mismatched renders / concurrent renders. Every serial control (1,000, 2,000,
 1,000 and 500 renders per arm at 500 rounds) had 0 mismatches, and no run crashed.

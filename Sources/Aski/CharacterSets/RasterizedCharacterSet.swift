@@ -95,9 +95,6 @@ public struct RasterizedCharacterSet: ASCIICharacterSet, GlyphBankProviding {
             )
         else { return [Float](repeating: 0, count: size * size) }
 
-        ctx.setFillColor(gray: 0, alpha: 1)
-        ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
-
         let str = NSAttributedString(
             string: String(character),
             attributes: [
@@ -109,8 +106,12 @@ public struct RasterizedCharacterSet: ASCIICharacterSet, GlyphBankProviding {
         let bounds = CTLineGetImageBounds(line, ctx)
         let x = (CGFloat(size) - bounds.width) / 2 - bounds.origin.x
         let y = (CGFloat(size) - bounds.height) / 2 - bounds.origin.y
-        ctx.textPosition = CGPoint(x: x, y: y)
-        CTLineDraw(line, ctx)
+        RasterDrawLock.withLock {
+            ctx.setFillColor(gray: 0, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: size, height: size))
+            ctx.textPosition = CGPoint(x: x, y: y)
+            CTLineDraw(line, ctx)
+        }
 
         guard let data = ctx.data else {
             return [Float](repeating: 0, count: size * size)

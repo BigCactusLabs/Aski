@@ -111,30 +111,32 @@ public extension TileGrid {
         context.translateBy(x: 0, y: CGFloat(pixelHeight))
         context.scaleBy(x: 1, y: -1)
 
-        context.setFillColor(backgroundColor)
-        context.fill(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
-
-        if case .mosaic(let grout, _, _) = mode.representation {
-            context.setFillColor(grout)
+        RasterDrawLock.withLock {
+            context.setFillColor(backgroundColor)
             context.fill(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
-        }
 
-        if let fallback = maskFallback,
-            !fallback.isTransparentFallback,
-            maskContainsCoverageBelowOne(self)
-        {
-            drawTileFallbackOverlay(
-                fallback,
-                mode: mode,
-                cellShape: cellShape,
-                scale: scale,
-                pixelWidth: pixelWidth,
-                pixelHeight: pixelHeight,
-                in: context
-            )
-        }
+            if case .mosaic(let grout, _, _) = mode.representation {
+                context.setFillColor(grout)
+                context.fill(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
+            }
 
-        drawCells(mode: mode, cellShape: cellShape, scale: scale, in: context)
+            if let fallback = maskFallback,
+                !fallback.isTransparentFallback,
+                maskContainsCoverageBelowOne(self)
+            {
+                drawTileFallbackOverlay(
+                    fallback,
+                    mode: mode,
+                    cellShape: cellShape,
+                    scale: scale,
+                    pixelWidth: pixelWidth,
+                    pixelHeight: pixelHeight,
+                    in: context
+                )
+            }
+
+            drawCells(mode: mode, cellShape: cellShape, scale: scale, in: context)
+        }
 
         return context.makeImage() ?? Self.emptyImage()
     }
@@ -334,23 +336,25 @@ internal extension TileGrid {
         coverageMode: CellCoverageMode = .multiplyCoverage,
         in context: CGContext
     ) {
-        if case .mosaic(let grout, _, _) = mode.representation {
-            context.setFillColor(grout)
-            context.fill(
-                CGRect(
-                    x: 0,
-                    y: 0,
-                    width: CGFloat(context.width),
-                    height: CGFloat(context.height)
-                ))
-        }
+        RasterDrawLock.withLock {
+            if case .mosaic(let grout, _, _) = mode.representation {
+                context.setFillColor(grout)
+                context.fill(
+                    CGRect(
+                        x: 0,
+                        y: 0,
+                        width: CGFloat(context.width),
+                        height: CGFloat(context.height)
+                    ))
+            }
 
-        drawCells(
-            mode: mode,
-            cellShape: cellShape,
-            scale: scale,
-            coverageMode: coverageMode,
-            in: context
-        )
+            drawCells(
+                mode: mode,
+                cellShape: cellShape,
+                scale: scale,
+                coverageMode: coverageMode,
+                in: context
+            )
+        }
     }
 }
