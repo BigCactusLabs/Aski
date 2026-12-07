@@ -289,33 +289,35 @@ public extension ASCIIGrid {
             context.scaleBy(x: scale, y: scale)
             let pointWidth = CGFloat(geometry.pixelWidth) / scale
             let pointHeight = CGFloat(geometry.pixelHeight) / scale
-            context.setFillColor(backgroundColor)
-            context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
-            context.textMatrix = .identity
+            RasterDrawLock.withLock {
+                context.setFillColor(backgroundColor)
+                context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
+                context.textMatrix = .identity
 
-            if let fallback = maskFallback,
-                !fallback.isTransparentFallback,
-                maskContainsCoverageBelowOne(self)
-            {
-                drawMaskFallbackOverlay(
-                    fallback,
+                if let fallback = maskFallback,
+                    !fallback.isTransparentFallback,
+                    maskContainsCoverageBelowOne(self)
+                {
+                    drawMaskFallbackOverlay(
+                        fallback,
+                        font: font,
+                        scale: scale,
+                        glyphWidth: geometry.glyphWidth,
+                        glyphHeight: geometry.glyphHeight,
+                        baselineOffset: geometry.baselineOffset,
+                        in: context
+                    )
+                }
+
+                // Interpret the display-ready components in the grid's encoded gamut;
+                // the context applies any composition-space conversion.
+                drawCells(
+                    in: context,
                     font: font,
-                    scale: scale,
-                    glyphWidth: geometry.glyphWidth,
-                    glyphHeight: geometry.glyphHeight,
-                    baselineOffset: geometry.baselineOffset,
-                    in: context
-                )
-            }
-
-            // Interpret the display-ready components in the grid's encoded gamut;
-            // the context applies any composition-space conversion.
-            drawCells(
-                in: context,
-                font: font,
-                geometry: geometry
-            ) { cell, effectiveAlpha in
-                colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
+                    geometry: geometry
+                ) { cell, effectiveAlpha in
+                    colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
+                }
             }
 
             return context.makeImage() ?? Self.emptyImage()
@@ -458,8 +460,6 @@ public extension ASCIIGrid {
         context.scaleBy(x: scale, y: scale)
         let pointWidth = CGFloat(geometry.pixelWidth) / scale
         let pointHeight = CGFloat(geometry.pixelHeight) / scale
-        context.setFillColor(backgroundColor)
-        context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
         context.textMatrix = .identity
 
         if subpixelPositioning {
@@ -469,29 +469,34 @@ public extension ASCIIGrid {
             context.setShouldSubpixelQuantizeFonts(false)
         }
 
-        if let fallback = maskFallback,
-            !fallback.isTransparentFallback,
-            maskContainsCoverageBelowOne(self)
-        {
-            drawMaskFallbackOverlay(
-                fallback,
-                font: font,
-                scale: scale,
-                glyphWidth: geometry.glyphWidth,
-                glyphHeight: geometry.glyphHeight,
-                baselineOffset: geometry.baselineOffset,
-                in: context
-            )
-        }
+        RasterDrawLock.withLock {
+            context.setFillColor(backgroundColor)
+            context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
 
-        // Interpret the display-ready components in the grid's encoded gamut;
-        // the context applies any composition-space conversion.
-        drawCells(
-            in: context,
-            font: font,
-            geometry: geometry
-        ) { cell, effectiveAlpha in
-            colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
+            if let fallback = maskFallback,
+                !fallback.isTransparentFallback,
+                maskContainsCoverageBelowOne(self)
+            {
+                drawMaskFallbackOverlay(
+                    fallback,
+                    font: font,
+                    scale: scale,
+                    glyphWidth: geometry.glyphWidth,
+                    glyphHeight: geometry.glyphHeight,
+                    baselineOffset: geometry.baselineOffset,
+                    in: context
+                )
+            }
+
+            // Interpret the display-ready components in the grid's encoded gamut;
+            // the context applies any composition-space conversion.
+            drawCells(
+                in: context,
+                font: font,
+                geometry: geometry
+            ) { cell, effectiveAlpha in
+                colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
+            }
         }
 
         return context.makeImage() ?? Self.emptyImage()
@@ -951,27 +956,29 @@ public extension ASCIIGrid {
             context.scaleBy(x: scale, y: scale)
             let pointWidth = CGFloat(geometry.pixelWidth) / scale
             let pointHeight = CGFloat(geometry.pixelHeight) / scale
-            // CoreGraphics colour-matches the (encoded, SDR-tagged) background into the
-            // extended-linear space. The backdrop is non-emissive, so it lands ≈ the
-            // SDR base and the gain map stays ~1 there (the built-in no-harm property).
-            context.setFillColor(backgroundColor)
-            context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
             context.textMatrix = .identity
 
             let maxHeadroom = max(1, emission.maxHeadroom)
 
-            drawCells(
-                in: context,
-                font: font,
-                geometry: geometry
-            ) { cell, effectiveAlpha in
-                Self.emissiveColor(
-                    for: cell,
-                    effectiveAlpha: effectiveAlpha,
-                    emission: emission,
-                    maxHeadroom: maxHeadroom,
-                    colorSpace: extendedSpace
-                )
+            RasterDrawLock.withLock {
+                // CoreGraphics colour-matches the (encoded, SDR-tagged) background into the
+                // extended-linear space. The backdrop is non-emissive, so it lands ≈ the
+                // SDR base and the gain map stays ~1 there (the built-in no-harm property).
+                context.setFillColor(backgroundColor)
+                context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
+                drawCells(
+                    in: context,
+                    font: font,
+                    geometry: geometry
+                ) { cell, effectiveAlpha in
+                    Self.emissiveColor(
+                        for: cell,
+                        effectiveAlpha: effectiveAlpha,
+                        emission: emission,
+                        maxHeadroom: maxHeadroom,
+                        colorSpace: extendedSpace
+                    )
+                }
             }
 
             return context.makeImage()
@@ -1079,33 +1086,36 @@ public extension ASCIIGrid {
             cellSize: CGSize(width: geometry.glyphWidth * scale, height: geometry.glyphHeight * scale),
             extent: extent
         )
-        activeContext.setFillColor(backgroundColor)
-        activeContext.fill(canvas)
-        let canvasImage = presence == nil ? nil : activeContext.makeImage()
-        activeContext.setFillColor(groundColor)
-        activeContext.fill(canvas)
-        drawCells(
-            in: activeContext,
-            font: font,
-            geometry: geometry,
-            coverageMode: .intrinsicAlpha
-        ) { cell, effectiveAlpha in
-            colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
-        }
-
-        inactiveContext.setFillColor(backgroundColor)
-        inactiveContext.fill(canvas)
-        if let fallback = maskFallback, !fallback.isTransparentFallback {
-            drawMaskFallbackOverlay(
-                fallback,
+        let canvasImage: CGImage? = RasterDrawLock.withLock {
+            activeContext.setFillColor(backgroundColor)
+            activeContext.fill(canvas)
+            let canvasImage = presence == nil ? nil : activeContext.makeImage()
+            activeContext.setFillColor(groundColor)
+            activeContext.fill(canvas)
+            drawCells(
+                in: activeContext,
                 font: font,
-                scale: scale,
-                glyphWidth: geometry.glyphWidth,
-                glyphHeight: geometry.glyphHeight,
-                baselineOffset: geometry.baselineOffset,
-                completedBranch: true,
-                in: inactiveContext
-            )
+                geometry: geometry,
+                coverageMode: .intrinsicAlpha
+            ) { cell, effectiveAlpha in
+                colorSpace.encodedColor(cell.displayColor, alpha: effectiveAlpha)
+            }
+
+            inactiveContext.setFillColor(backgroundColor)
+            inactiveContext.fill(canvas)
+            if let fallback = maskFallback, !fallback.isTransparentFallback {
+                drawMaskFallbackOverlay(
+                    fallback,
+                    font: font,
+                    scale: scale,
+                    glyphWidth: geometry.glyphWidth,
+                    glyphHeight: geometry.glyphHeight,
+                    baselineOffset: geometry.baselineOffset,
+                    completedBranch: true,
+                    in: inactiveContext
+                )
+            }
+            return canvasImage
         }
 
         guard let activeImage = activeContext.makeImage(), let inactiveImage = inactiveContext.makeImage() else {

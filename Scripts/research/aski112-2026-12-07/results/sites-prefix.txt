@@ -1,0 +1,58 @@
+sites rounds=200 threads=8 per site
+  overlay-solid 1.2 s
+  overlay-image 1.8 s
+  overlay-character 0.9 s
+  braille-draw 1.0 s
+  braille-draw-translucent 1.8 s
+  braille-rasterize 0.9 s
+  charset 2.3 s
+  tile-pixelart 0.7 s
+  tile-brick 2.7 s
+  tile-raster 2.2 s
+  coverage-tile 1.2 s
+  read-rgba8 0.0 s
+  mask-sample 0.2 s
+  owned-bitmap 0.1 s
+  encoder-draw 0.1 s
+  glyph-translucent 1.0 s
+  mixed-braille-glyph 1.0 s
+  mixed-encoder-glyph 0.8 s
+  mixed-mask-glyph 0.8 s
+  mixed-overlay-tile 1.3 s
+  mixed-owned-glyph 0.8 s
+  mixed-pixelart-glyph 0.9 s
+  mixed-read-glyph 0.8 s
+  mixed-tile-glyph 1.6 s
+RESULT braille-draw: 0/1600 mismatched (0.000%)
+RESULT braille-draw-translucent: 1580/1600 mismatched (98.750%)
+RESULT braille-rasterize: 0/1600 mismatched (0.000%)
+RESULT charset: 0/1600 mismatched (0.000%)
+RESULT coverage-tile: 620/1600 mismatched (38.750%)
+RESULT encoder-draw: 0/1600 mismatched (0.000%)
+RESULT glyph-translucent: 1570/1600 mismatched (98.125%)
+RESULT mask-sample: 0/1600 mismatched (0.000%)
+RESULT mixed-braille-glyph:braille-draw: 0/800 mismatched (0.000%)
+RESULT mixed-braille-glyph:glyph-translucent: 145/800 mismatched (18.125%)
+RESULT mixed-encoder-glyph:encoder-draw: 0/800 mismatched (0.000%)
+RESULT mixed-encoder-glyph:glyph-translucent: 55/800 mismatched (6.875%)
+RESULT mixed-mask-glyph:glyph-translucent: 76/800 mismatched (9.500%)
+RESULT mixed-mask-glyph:mask-sample: 0/800 mismatched (0.000%)
+RESULT mixed-overlay-tile:overlay-image: 0/800 mismatched (0.000%)
+RESULT mixed-overlay-tile:tile-pixelart: 0/800 mismatched (0.000%)
+RESULT mixed-owned-glyph:glyph-translucent: 93/800 mismatched (11.625%)
+RESULT mixed-owned-glyph:owned-bitmap: 0/800 mismatched (0.000%)
+RESULT mixed-pixelart-glyph:glyph-translucent: 483/800 mismatched (60.375%)
+RESULT mixed-pixelart-glyph:tile-pixelart: 0/800 mismatched (0.000%)
+RESULT mixed-read-glyph:glyph-translucent: 28/800 mismatched (3.500%)
+RESULT mixed-read-glyph:read-rgba8: 0/800 mismatched (0.000%)
+RESULT mixed-tile-glyph:glyph-translucent: 663/800 mismatched (82.875%)
+RESULT mixed-tile-glyph:tile-brick: 320/800 mismatched (40.000%)
+RESULT overlay-character: 1551/1600 mismatched (96.938%)
+RESULT overlay-image: 0/1600 mismatched (0.000%)
+RESULT overlay-solid: 0/1600 mismatched (0.000%)
+RESULT owned-bitmap: 0/1600 mismatched (0.000%)
+RESULT read-rgba8: 0/1600 mismatched (0.000%)
+RESULT tile-brick: 315/1600 mismatched (19.688%)
+RESULT tile-pixelart: 0/1600 mismatched (0.000%)
+RESULT tile-raster: 261/1600 mismatched (16.312%)
+done in 26.4 s

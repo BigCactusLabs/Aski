@@ -43,21 +43,24 @@ import Testing
         in context: CGContext
     ) {
         let baselineOffset = CTFontGetDescent(font.ctFont)
-        for (rowIndex, row) in grid.cells.enumerated() {
-            let y = CGFloat(grid.rows - rowIndex - 1) * glyphHeight + baselineOffset
-            for (columnIndex, cell) in row.enumerated() {
-                let alpha = max(0, min(1, cell.alpha * cell.coverage))
-                guard alpha > 0 else { continue }
-                let attributed = NSAttributedString(
-                    string: String(cell.character),
-                    attributes: [
-                        NSAttributedString.Key(kCTFontAttributeName as String): font.ctFont,
-                        NSAttributedString.Key(kCTForegroundColorAttributeName as String):
-                            grid.colorSpace.encodedColor(cell.displayColor, alpha: alpha),
-                    ]
-                )
-                context.textPosition = CGPoint(x: CGFloat(columnIndex) * glyphWidth, y: y)
-                CTLineDraw(CTLineCreateWithAttributedString(attributed), context)
+        // ASKI-112: translucent text drawn outside the lock corrupts concurrent Aski renders.
+        RasterDrawLock.withLock {
+            for (rowIndex, row) in grid.cells.enumerated() {
+                let y = CGFloat(grid.rows - rowIndex - 1) * glyphHeight + baselineOffset
+                for (columnIndex, cell) in row.enumerated() {
+                    let alpha = max(0, min(1, cell.alpha * cell.coverage))
+                    guard alpha > 0 else { continue }
+                    let attributed = NSAttributedString(
+                        string: String(cell.character),
+                        attributes: [
+                            NSAttributedString.Key(kCTFontAttributeName as String): font.ctFont,
+                            NSAttributedString.Key(kCTForegroundColorAttributeName as String):
+                                grid.colorSpace.encodedColor(cell.displayColor, alpha: alpha),
+                        ]
+                    )
+                    context.textPosition = CGPoint(x: CGFloat(columnIndex) * glyphWidth, y: y)
+                    CTLineDraw(CTLineCreateWithAttributedString(attributed), context)
+                }
             }
         }
     }

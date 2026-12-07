@@ -51,7 +51,7 @@ the results do not establish a universal speedup or a general ban on a mechanism
 | ASKI-92 — shared tile samples | Rejected | [Fresh, decisive study](../../Scripts/research/aski92-2026-11-14/README.md). The shared-sample candidate is absent from production; the independently qualified allocator classifier correction is retained. |
 | ASKI-93 — early video selection | Adopted | [Study and contracts](../../Scripts/research/video-frame-selection.md). Explicit `targetFPS` selects before ASCII conversion and reuses grids for duplicate slots. |
 | ASKI-94 — one fallback-image draw | Rejected | [Parity veto and control baseline](../../Scripts/research/aski94-2026-11-15/README.md). The candidate changed pixels in 239 of 1,161 cases; no candidate timing verdict followed. |
-| ASKI-95 — fallback-noise reuse | Rejected | [Study and replay patch](../../Scripts/research/aski95-2026-11-25/README.md). Output stayed exact and the primary case improved 78%, but two changing-seed guards failed; fallback frequency is unknown. ASKI-116 (To Do) re-measures with a corrected instrument. |
+| ASKI-95 — fallback-noise reuse | Rejected | [Study and replay patch](../../Scripts/research/aski95-2026-11-25/README.md). Output stayed exact and the primary case improved 78%, but two changing-seed guards failed; fallback frequency is unknown. ASKI-116 re-measured it with a corrected instrument and [rejected it again](../Research/2026-12-07-aski116-fallback-noise-reuse-remeasure.md): same-seed workloads were 81–90% faster, but an all-miss 512×512 dust guard regressed +7.1% against +2.8%. |
 
 Closed candidates require a materially new hypothesis and a new frozen rule to
 reopen. The reusable comparison tool does not promote a candidate or rewrite the

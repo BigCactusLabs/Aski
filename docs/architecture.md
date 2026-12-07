@@ -168,6 +168,15 @@ image's layout and headroom, so the background and the converter read the same p
 whatever else the process holds (ASKI-115). Other images, and ImageIO images with an
 attached mask, go to Core Image as they are.
 
+Every Core Graphics raster loop that draws antialiased or translucent content (glyph and
+braille cells, mask-fallback overlays, tiles, tile coverage, and the glyph-set rasterisers)
+runs inside [RasterDrawLock](../Sources/Aski/Renderers/RasterDrawLock.swift), one
+process-wide lock, because concurrent drawing of that kind corrupts pixels (ASKI-112). The
+lock is not recursive and covers only the drawing: conversion, Core Image stages and encoding
+run outside it. A new draw site of that kind takes the same lock, and
+[RasterDrawLockTests](../Tests/AskiTests/RasterDrawLockTests.swift) is where its concurrent
+arm belongs. See the [ASKI-112 note](Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md).
+
 The exact-width image overload renders at four times the requested width, then
 area-averages in linear light. `ASCIIGrid.maxTargetPixelWidth` accounts for the
 supersampled bitmap ceiling; excessive width or derived height returns the

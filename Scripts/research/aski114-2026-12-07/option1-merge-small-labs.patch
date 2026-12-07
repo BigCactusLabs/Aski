@@ -1,0 +1,820 @@
+diff --git a/Package.swift b/Package.swift
+index 0ce93de..db8de23 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -102,95 +102,55 @@ let package = Package(
+             swiftSettings: [.swiftLanguageMode(.v6)]
+         ),
+         .target(
+-            name: "AskiMotionLab",
++            name: "AskiSmallLabs",
+             dependencies: [
+                 "Aski",
+                 "AskiToolSupport",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+             ],
+-            path: "Tools/AskiMotionLab",
++            path: "Tools/AskiSmallLabs",
+             swiftSettings: [.swiftLanguageMode(.v6)]
+         ),
+         .executableTarget(
+             name: "AskiMotionLabRunner",
+             dependencies: [
+-                "AskiMotionLab",
++                "AskiSmallLabs",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+             ],
+             path: "Tools/AskiMotionLabRunner",
+             swiftSettings: [.swiftLanguageMode(.v6)]
+         ),
+-        .target(
+-            name: "AskiVideoLab",
+-            dependencies: [
+-                "Aski",
+-                "AskiToolSupport",
+-                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+-            ],
+-            path: "Tools/AskiVideoLab",
+-            swiftSettings: [.swiftLanguageMode(.v6)]
+-        ),
+         .executableTarget(
+             name: "AskiVideoLabRunner",
+             dependencies: [
+-                "AskiVideoLab",
++                "AskiSmallLabs",
+                 "AskiToolSupport",
+             ],
+             path: "Tools/AskiVideoLabRunner",
+             swiftSettings: [.swiftLanguageMode(.v6)]
+         ),
+-        .target(
+-            name: "AskiAccessLab",
+-            dependencies: [
+-                "Aski",
+-                "AskiToolSupport",
+-                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+-            ],
+-            path: "Tools/AskiAccessLab",
+-            swiftSettings: [.swiftLanguageMode(.v6)]
+-        ),
+         .executableTarget(
+             name: "AskiAccessLabRunner",
+             dependencies: [
+-                "AskiAccessLab",
++                "AskiSmallLabs",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+             ],
+             path: "Tools/AskiAccessLabRunner",
+             swiftSettings: [.swiftLanguageMode(.v6)]
+         ),
+-        .target(
+-            name: "AskiDecolorLab",
+-            dependencies: [
+-                "Aski",
+-                "AskiToolSupport",
+-                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+-            ],
+-            path: "Tools/AskiDecolorLab",
+-            swiftSettings: [.swiftLanguageMode(.v6)]
+-        ),
+         .executableTarget(
+             name: "AskiDecolorLabRunner",
+             dependencies: [
+-                "AskiDecolorLab",
++                "AskiSmallLabs",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+             ],
+             path: "Tools/AskiDecolorLabRunner",
+             swiftSettings: [.swiftLanguageMode(.v6)]
+         ),
+-        .target(
+-            name: "AskiHDRLab",
+-            dependencies: [
+-                "Aski",
+-                "AskiToolSupport",
+-                .product(name: "ArgumentParser", package: "swift-argument-parser"),
+-            ],
+-            path: "Tools/AskiHDRLab",
+-            swiftSettings: [.swiftLanguageMode(.v6)]
+-        ),
+         .executableTarget(
+             name: "AskiHDRLabRunner",
+             dependencies: [
+-                "AskiHDRLab",
++                "AskiSmallLabs",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+             ],
+             path: "Tools/AskiHDRLabRunner",
+@@ -201,11 +161,7 @@ let package = Package(
+             dependencies: [
+                 "AskiToolSupport",
+                 "AskiColorLab",
+-                "AskiMotionLab",
+-                "AskiVideoLab",
+-                "AskiAccessLab",
+-                "AskiDecolorLab",
+-                "AskiHDRLab",
++                "AskiSmallLabs",
+                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+             ],
+             path: "Tools/AskiCLI",
+@@ -240,11 +196,7 @@ let package = Package(
+                 "AskiToolSupport",
+                 "AskiCLI",
+                 "AskiColorLab",
+-                "AskiMotionLab",
+-                "AskiVideoLab",
+-                "AskiAccessLab",
+-                "AskiDecolorLab",
+-                "AskiHDRLab",
++                "AskiSmallLabs",
+                 "BuildStandardVectors",
+                 "BuildResearchIndex",
+                 "BuildRepoMap",
+diff --git a/Tests/AskiTests/AskiAccessLabArgumentsTests.swift b/Tests/AskiTests/AskiAccessLabArgumentsTests.swift
+index e5f5752..2a9985a 100644
+--- a/Tests/AskiTests/AskiAccessLabArgumentsTests.swift
++++ b/Tests/AskiTests/AskiAccessLabArgumentsTests.swift
+@@ -1,7 +1,7 @@
+ import ArgumentParser
+ import AskiToolSupport
+ import Testing
+-@testable import AskiAccessLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiAccessLabArgumentsTests {
+     // Subcommand options (no leading `audit` token — that is the root's job).
+diff --git a/Tests/AskiTests/AskiAccessLabCVDModelTests.swift b/Tests/AskiTests/AskiAccessLabCVDModelTests.swift
+index 63cdc8d..b267fec 100644
+--- a/Tests/AskiTests/AskiAccessLabCVDModelTests.swift
++++ b/Tests/AskiTests/AskiAccessLabCVDModelTests.swift
+@@ -1,6 +1,6 @@
+ import Testing
+ import simd
+-@testable import AskiAccessLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiAccessLabCVDModelTests {
+     @Test func modelMetadataIsPinned() {
+diff --git a/Tests/AskiTests/AskiAccessLabFixturesTests.swift b/Tests/AskiTests/AskiAccessLabFixturesTests.swift
+index 13bd3a4..d95b300 100644
+--- a/Tests/AskiTests/AskiAccessLabFixturesTests.swift
++++ b/Tests/AskiTests/AskiAccessLabFixturesTests.swift
+@@ -1,7 +1,7 @@
+ import Aski
+ import Testing
+ import simd
+-@testable import AskiAccessLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiAccessLabFixturesTests {
+     @Test func palettesIncludeDefaultsAndGeneratedCandidate() {
+diff --git a/Tests/AskiTests/AskiAccessLabRunTests.swift b/Tests/AskiTests/AskiAccessLabRunTests.swift
+index 4b7ed76..3921337 100644
+--- a/Tests/AskiTests/AskiAccessLabRunTests.swift
++++ b/Tests/AskiTests/AskiAccessLabRunTests.swift
+@@ -1,7 +1,7 @@
+ import ArgumentParser
+ import Foundation
+ import Testing
+-@testable import AskiAccessLab
++@testable import AskiSmallLabs
+ @testable import BuildResearchIndex
+ 
+ @Suite struct AskiAccessLabRunTests {
+diff --git a/Tests/AskiTests/AskiAccessLabScoringTests.swift b/Tests/AskiTests/AskiAccessLabScoringTests.swift
+index d3b4c5d..2e1a9f2 100644
+--- a/Tests/AskiTests/AskiAccessLabScoringTests.swift
++++ b/Tests/AskiTests/AskiAccessLabScoringTests.swift
+@@ -1,6 +1,6 @@
+ import Testing
+ import simd
+-@testable import AskiAccessLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiAccessLabScoringTests {
+     @Test func hexSerializationIsDelimiterSafeAndUppercase() {
+diff --git a/Tests/AskiTests/AskiChunkedGIFProviderLifetimeTests.swift b/Tests/AskiTests/AskiChunkedGIFProviderLifetimeTests.swift
+index ee04fed..3c1ddde 100644
+--- a/Tests/AskiTests/AskiChunkedGIFProviderLifetimeTests.swift
++++ b/Tests/AskiTests/AskiChunkedGIFProviderLifetimeTests.swift
+@@ -3,7 +3,7 @@ import Darwin
+ import Foundation
+ import Testing
+ @testable import Aski
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ /// Opt-in ASKI-4 AC#1 evidence for the 2026-11-30 chunked-join arm, using the
+ /// frozen 2026-11-13 provider fixture: a distinct immutable 640 x 360 RGBA8
+diff --git a/Tests/AskiTests/AskiChunkedGIFWriterTests.swift b/Tests/AskiTests/AskiChunkedGIFWriterTests.swift
+index d93e299..9f1899e 100644
+--- a/Tests/AskiTests/AskiChunkedGIFWriterTests.swift
++++ b/Tests/AskiTests/AskiChunkedGIFWriterTests.swift
+@@ -3,7 +3,7 @@ import Foundation
+ import ImageIO
+ import Testing
+ @testable import Aski
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ /// ASKI-4 2026-11-30 research arm: chunked in-memory ImageIO destinations joined
+ /// at byte level (Tools/AskiMotionLab/ChunkedGIFWriter.swift), checked against
+diff --git a/Tests/AskiTests/AskiDecolorLabRunTests.swift b/Tests/AskiTests/AskiDecolorLabRunTests.swift
+index be02f04..23882d3 100644
+--- a/Tests/AskiTests/AskiDecolorLabRunTests.swift
++++ b/Tests/AskiTests/AskiDecolorLabRunTests.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ import Testing
+-@testable import AskiDecolorLab
++@testable import AskiSmallLabs
+ @testable import BuildResearchIndex
+ import Aski
+ 
+diff --git a/Tests/AskiTests/AskiDecolorLabScoringTests.swift b/Tests/AskiTests/AskiDecolorLabScoringTests.swift
+index f3caf6c..8da0505 100644
+--- a/Tests/AskiTests/AskiDecolorLabScoringTests.swift
++++ b/Tests/AskiTests/AskiDecolorLabScoringTests.swift
+@@ -1,4 +1,4 @@
+-@testable import AskiDecolorLab
++@testable import AskiSmallLabs
+ import Aski
+ import Testing
+ import simd
+diff --git a/Tests/AskiTests/AskiHDRLabRunTests.swift b/Tests/AskiTests/AskiHDRLabRunTests.swift
+index 322d2ad..60c588f 100644
+--- a/Tests/AskiTests/AskiHDRLabRunTests.swift
++++ b/Tests/AskiTests/AskiHDRLabRunTests.swift
+@@ -2,7 +2,7 @@ import ArgumentParser
+ import AskiToolSupport
+ import Foundation
+ import Testing
+-@testable import AskiHDRLab
++@testable import AskiSmallLabs
+ @testable import BuildResearchIndex
+ 
+ @Suite struct AskiHDRLabRunTests {
+diff --git a/Tests/AskiTests/AskiMotionLabArgumentsTests.swift b/Tests/AskiTests/AskiMotionLabArgumentsTests.swift
+index 8ccc53a..11a730c 100644
+--- a/Tests/AskiTests/AskiMotionLabArgumentsTests.swift
++++ b/Tests/AskiTests/AskiMotionLabArgumentsTests.swift
+@@ -1,7 +1,7 @@
+ import ArgumentParser
+ import AskiToolSupport
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabArgumentsTests {
+     @Test func defaultsApplyWhenOnlyOutputDirGiven() throws {
+diff --git a/Tests/AskiTests/AskiMotionLabCLITests.swift b/Tests/AskiTests/AskiMotionLabCLITests.swift
+index 39418ce..589f404 100644
+--- a/Tests/AskiTests/AskiMotionLabCLITests.swift
++++ b/Tests/AskiTests/AskiMotionLabCLITests.swift
+@@ -1,7 +1,7 @@
+ import ArgumentParser
+ import AskiToolSupport
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabCLITests {
+     @Test func helpListsCommandName() {
+diff --git a/Tests/AskiTests/AskiMotionLabFlickerTests.swift b/Tests/AskiTests/AskiMotionLabFlickerTests.swift
+index fcf45dc..7aed2b5 100644
+--- a/Tests/AskiTests/AskiMotionLabFlickerTests.swift
++++ b/Tests/AskiTests/AskiMotionLabFlickerTests.swift
+@@ -1,6 +1,6 @@
+ import Aski
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabFlickerTests {
+     private func grids(_ options: AnimationOptions, fps: Int = 12) -> [ASCIIGrid] {
+diff --git a/Tests/AskiTests/AskiMotionLabFrameTests.swift b/Tests/AskiTests/AskiMotionLabFrameTests.swift
+index bc66942..db97c17 100644
+--- a/Tests/AskiTests/AskiMotionLabFrameTests.swift
++++ b/Tests/AskiTests/AskiMotionLabFrameTests.swift
+@@ -1,6 +1,6 @@
+ import Aski
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabFrameTests {
+     private func textFrames(
+diff --git a/Tests/AskiTests/AskiMotionLabFrameTextRendererTests.swift b/Tests/AskiTests/AskiMotionLabFrameTextRendererTests.swift
+index 11b60a0..9bc4a42 100644
+--- a/Tests/AskiTests/AskiMotionLabFrameTextRendererTests.swift
++++ b/Tests/AskiTests/AskiMotionLabFrameTextRendererTests.swift
+@@ -1,7 +1,7 @@
+ import Aski
+ import Testing
+ import simd
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabFrameTextRendererTests {
+     private func cell(alpha: Float, coverage: Float) -> ASCIICell {
+diff --git a/Tests/AskiTests/AskiMotionLabGIFTests.swift b/Tests/AskiTests/AskiMotionLabGIFTests.swift
+index b83d444..5c41878 100644
+--- a/Tests/AskiTests/AskiMotionLabGIFTests.swift
++++ b/Tests/AskiTests/AskiMotionLabGIFTests.swift
+@@ -3,7 +3,7 @@ import CoreGraphics
+ import Foundation
+ import ImageIO
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabGIFTests {
+     @Test func writesNonEmptyGifWithExpectedFrameCount() throws {
+diff --git a/Tests/AskiTests/AskiMotionLabRunTests.swift b/Tests/AskiTests/AskiMotionLabRunTests.swift
+index 9a6d23b..01d1356 100644
+--- a/Tests/AskiTests/AskiMotionLabRunTests.swift
++++ b/Tests/AskiTests/AskiMotionLabRunTests.swift
+@@ -2,7 +2,7 @@ import ArgumentParser
+ import AskiToolSupport
+ import Foundation
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ @testable import BuildResearchIndex
+ 
+ @Suite struct AskiMotionLabRunTests {
+diff --git a/Tests/AskiTests/AskiMotionLabSyntheticImageTests.swift b/Tests/AskiTests/AskiMotionLabSyntheticImageTests.swift
+index 92b2bdb..2ee446b 100644
+--- a/Tests/AskiTests/AskiMotionLabSyntheticImageTests.swift
++++ b/Tests/AskiTests/AskiMotionLabSyntheticImageTests.swift
+@@ -1,5 +1,5 @@
+ import Testing
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiMotionLabSyntheticImageTests {
+     @Test func pixelBufferHasRGBA8Length() {
+diff --git a/Tests/AskiTests/AskiVideoLabCLITests.swift b/Tests/AskiTests/AskiVideoLabCLITests.swift
+index 7fdcf22..9638cd1 100644
+--- a/Tests/AskiTests/AskiVideoLabCLITests.swift
++++ b/Tests/AskiTests/AskiVideoLabCLITests.swift
+@@ -6,7 +6,7 @@ import CoreMedia
+ import Foundation
+ import Testing
+ @testable import Aski
+-@testable import AskiVideoLab
++@testable import AskiSmallLabs
+ @testable import BuildResearchIndex
+ 
+ @Suite struct AskiVideoLabCLITests {
+diff --git a/Tests/AskiTests/AskiVideoLabEffectsTests.swift b/Tests/AskiTests/AskiVideoLabEffectsTests.swift
+index 3263655..30caefe 100644
+--- a/Tests/AskiTests/AskiVideoLabEffectsTests.swift
++++ b/Tests/AskiTests/AskiVideoLabEffectsTests.swift
+@@ -5,7 +5,7 @@ import CoreMedia
+ import Foundation
+ import Testing
+ @testable import Aski
+-@testable import AskiVideoLab
++@testable import AskiSmallLabs
+ 
+ /// Parse-level coverage for the cosmetic post-render effect flags (ASTSK-39
+ /// step b). `resolvedEffects` is a pure function of the flags, so these are fast
+diff --git a/Tests/AskiTests/AskiVideoLabGIFTests.swift b/Tests/AskiTests/AskiVideoLabGIFTests.swift
+index 31c6639..cf4d649 100644
+--- a/Tests/AskiTests/AskiVideoLabGIFTests.swift
++++ b/Tests/AskiTests/AskiVideoLabGIFTests.swift
+@@ -4,7 +4,7 @@ import CoreGraphics
+ import Foundation
+ import Testing
+ @testable import Aski
+-@testable import AskiVideoLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiVideoLabGIFTests {
+     /// Builds a 3-frame animated-GIF source (variable delays 0.02s/0.2s/0.2s,
+diff --git a/Tests/AskiTests/AskiVideoLabPatternTests.swift b/Tests/AskiTests/AskiVideoLabPatternTests.swift
+index a42e854..0863d47 100644
+--- a/Tests/AskiTests/AskiVideoLabPatternTests.swift
++++ b/Tests/AskiTests/AskiVideoLabPatternTests.swift
+@@ -5,7 +5,7 @@ import CoreMedia
+ import Foundation
+ import Testing
+ @testable import Aski
+-@testable import AskiVideoLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct AskiVideoLabPatternArgumentsTests {
+     private let base = ["--input", "clip.mp4", "--output-dir", "/tmp/out"]
+diff --git a/Tests/AskiTests/BackendHDRInputParityTests.swift b/Tests/AskiTests/BackendHDRInputParityTests.swift
+index a6366c4..51beb6c 100644
+--- a/Tests/AskiTests/BackendHDRInputParityTests.swift
++++ b/Tests/AskiTests/BackendHDRInputParityTests.swift
+@@ -6,7 +6,7 @@ import Darwin
+ import Foundation
+ import ImageIO
+ import Testing
+-@testable import AskiHDRLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct BackendHDRInputParityTests {
+     private static let outputVariable = "ASKI_HDR_BOUNDARY_OUTPUT"
+diff --git a/Tests/AskiTests/CommandSurfaceGoldenTests.swift b/Tests/AskiTests/CommandSurfaceGoldenTests.swift
+index 3336fc7..0537b94 100644
+--- a/Tests/AskiTests/CommandSurfaceGoldenTests.swift
++++ b/Tests/AskiTests/CommandSurfaceGoldenTests.swift
+@@ -2,14 +2,10 @@ import ArgumentParser
+ import Foundation
+ import Testing
+ 
+-import AskiAccessLab
++import AskiSmallLabs
+ import AskiCLI
+ import AskiColorLab
+-import AskiDecolorLab
+-import AskiHDRLab
+-import AskiMotionLab
+ import AskiToolSupport
+-import AskiVideoLab
+ 
+ /// Guards the ASTSK-59 / PR #62 drift class A: the CLI command surface of the
+ /// Aski tools (subcommands, options, flags) silently diverging from what the
+@@ -50,9 +46,9 @@ import AskiVideoLab
+             ("aski lab video", "AskiCLIRunner", AskiCLI.VideoLabCommand._dumpHelp),
+             ("AskiDemo", "AskiDemo", AskiDemoCommand._dumpHelp),
+             ("AskiHDRLab", "AskiHDRLabRunner", AskiHDRLabCommand._dumpHelp),
+-            ("AskiMotionLab", "AskiMotionLabRunner", AskiMotionLab.MotionLabCommand._dumpHelp),
++            ("AskiMotionLab", "AskiMotionLabRunner", AskiSmallLabs.MotionLabCommand._dumpHelp),
+             ("AskiTileMatrix", "AskiTileMatrix", TileMatrixCommand._dumpHelp),
+-            ("AskiVideoLab", "AskiVideoLabRunner", AskiVideoLab.VideoLabCommand._dumpHelp),
++            ("AskiVideoLab", "AskiVideoLabRunner", AskiSmallLabs.VideoLabCommand._dumpHelp),
+         ]
+     }
+ 
+diff --git a/Tests/AskiTests/ExtendedRangeRenderTests.swift b/Tests/AskiTests/ExtendedRangeRenderTests.swift
+index 80a806c..1a49733 100644
+--- a/Tests/AskiTests/ExtendedRangeRenderTests.swift
++++ b/Tests/AskiTests/ExtendedRangeRenderTests.swift
+@@ -2,7 +2,7 @@ import Testing
+ import CoreGraphics
+ import Foundation
+ @_spi(AskiResearch) import Aski
+-@testable import AskiHDRLab
++@testable import AskiSmallLabs
+ 
+ /// Step 2 (ASTSK-10): the `@_spi(AskiResearch) renderExtendedRangeImage` path —
+ /// dimension parity with the SDR render, linear-domain emission that exceeds 1.0
+diff --git a/Tests/AskiTests/HDRArtifactsTests.swift b/Tests/AskiTests/HDRArtifactsTests.swift
+index c96ebe5..f0135f3 100644
+--- a/Tests/AskiTests/HDRArtifactsTests.swift
++++ b/Tests/AskiTests/HDRArtifactsTests.swift
+@@ -1,7 +1,7 @@
+ import CoreGraphics
+ import Foundation
+ import Testing
+-@testable import AskiHDRLab
++@testable import AskiSmallLabs
+ 
+ /// A1 (ASTSK-10): prove the G4 float scanner (`HDRArtifacts.floatStats`) actually
+ /// *fires*. The renderer pre-clamps to `maxHeadroom` and pre-guards NaN/Inf, so on
+diff --git a/Tests/AskiTests/HDRGatesTests.swift b/Tests/AskiTests/HDRGatesTests.swift
+index 74668e4..ca35dff 100644
+--- a/Tests/AskiTests/HDRGatesTests.swift
++++ b/Tests/AskiTests/HDRGatesTests.swift
+@@ -1,5 +1,5 @@
+ import Testing
+-@testable import AskiHDRLab
++@testable import AskiSmallLabs
+ 
+ /// Deterministic unit tests for the decisive verdict gates — no rendering, so the
+ /// pass/KILL logic is exercised directly on crafted measurements.
+diff --git a/Tests/AskiTests/SourceTetherExperimentTests.swift b/Tests/AskiTests/SourceTetherExperimentTests.swift
+index a8d480c..ee8eb90 100644
+--- a/Tests/AskiTests/SourceTetherExperimentTests.swift
++++ b/Tests/AskiTests/SourceTetherExperimentTests.swift
+@@ -2,7 +2,7 @@ import ArgumentParser
+ import Foundation
+ import Testing
+ 
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct SourceTetherExperimentTests {
+     private func temporaryDirectory() throws -> URL {
+diff --git a/Tests/AskiTests/SourceTetherGateTests.swift b/Tests/AskiTests/SourceTetherGateTests.swift
+index 657058c..5afea07 100644
+--- a/Tests/AskiTests/SourceTetherGateTests.swift
++++ b/Tests/AskiTests/SourceTetherGateTests.swift
+@@ -1,6 +1,6 @@
+ import Testing
+ 
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ /// ASTSK-45 source-tether gate. Forks the ASTSK-41 §7 decision rule to a scalar-rho
+ /// operating point, reusing the churn/GMSD/HaarPSI triple screen, the three tolerance
+diff --git a/Tests/AskiTests/SyntheticMotionTests.swift b/Tests/AskiTests/SyntheticMotionTests.swift
+index e5edd92..2bfbce5 100644
+--- a/Tests/AskiTests/SyntheticMotionTests.swift
++++ b/Tests/AskiTests/SyntheticMotionTests.swift
+@@ -1,7 +1,7 @@
+ import CoreGraphics
+ import Testing
+ 
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct SyntheticMotionTests {
+     @Test func frameCountAndRenderSizeAreFrozen() {
+diff --git a/Tests/AskiTests/TemporalGateTests.swift b/Tests/AskiTests/TemporalGateTests.swift
+index bf0309c..9fe847f 100644
+--- a/Tests/AskiTests/TemporalGateTests.swift
++++ b/Tests/AskiTests/TemporalGateTests.swift
+@@ -1,6 +1,6 @@
+ import Testing
+ 
+-@testable import AskiMotionLab
++@testable import AskiSmallLabs
+ 
+ @Suite struct TemporalGateTests {
+     static func cell(
+diff --git a/Tools/AskiAccessLabRunner/main.swift b/Tools/AskiAccessLabRunner/main.swift
+index 836fcf2..dce7e4c 100644
+--- a/Tools/AskiAccessLabRunner/main.swift
++++ b/Tools/AskiAccessLabRunner/main.swift
+@@ -1,4 +1,4 @@
+ import ArgumentParser
+-import AskiAccessLab
++import AskiSmallLabs
+ 
+ AskiAccessLabCommand.main()
+diff --git a/Tools/AskiCLI/AskiCommand.swift b/Tools/AskiCLI/AskiCommand.swift
+index 0ca2818..dcff1b0 100644
+--- a/Tools/AskiCLI/AskiCommand.swift
++++ b/Tools/AskiCLI/AskiCommand.swift
+@@ -1,11 +1,7 @@
+ import ArgumentParser
+-import AskiAccessLab
++import AskiSmallLabs
+ import AskiColorLab
+-import AskiDecolorLab
+-import AskiHDRLab
+-import AskiMotionLab
+ import AskiToolSupport
+-import AskiVideoLab
+ 
+ /// First-class product command. `render` remains the default subcommand so the
+ /// historical one-shot invocation stays valid while the lab tree is discoverable.
+@@ -64,10 +60,10 @@ public struct ColorLabCommand: ParsableCommand {
+ public struct MotionLabCommand: ParsableCommand {
+     public static let configuration = CommandConfiguration(
+         commandName: "motion",
+-        abstract: AskiMotionLab.MotionLabCommand.configuration.abstract,
++        abstract: AskiSmallLabs.MotionLabCommand.configuration.abstract,
+         version: ToolVersion.current,
+-        subcommands: AskiMotionLab.MotionLabCommand.configuration.subcommands,
+-        defaultSubcommand: AskiMotionLab.MotionLabCommand.configuration.defaultSubcommand
++        subcommands: AskiSmallLabs.MotionLabCommand.configuration.subcommands,
++        defaultSubcommand: AskiSmallLabs.MotionLabCommand.configuration.defaultSubcommand
+     )
+ 
+     public init() {}
+@@ -78,11 +74,11 @@ public struct MotionLabCommand: ParsableCommand {
+ public struct VideoLabCommand: AsyncParsableCommand {
+     public static let configuration = CommandConfiguration(
+         commandName: "video",
+-        abstract: AskiVideoLab.VideoLabCommand.configuration.abstract,
++        abstract: AskiSmallLabs.VideoLabCommand.configuration.abstract,
+         version: ToolVersion.current
+     )
+ 
+-    @OptionGroup public var options: AskiVideoLab.VideoLabCommand
++    @OptionGroup public var options: AskiSmallLabs.VideoLabCommand
+ 
+     public init() {}
+ 
+diff --git a/Tools/AskiDecolorLabRunner/main.swift b/Tools/AskiDecolorLabRunner/main.swift
+index ff84a22..8b2ad6d 100644
+--- a/Tools/AskiDecolorLabRunner/main.swift
++++ b/Tools/AskiDecolorLabRunner/main.swift
+@@ -1,4 +1,4 @@
+ import ArgumentParser
+-import AskiDecolorLab
++import AskiSmallLabs
+ 
+ AskiDecolorLabCommand.main()
+diff --git a/Tools/AskiHDRLabRunner/main.swift b/Tools/AskiHDRLabRunner/main.swift
+index cba8cdc..811786f 100644
+--- a/Tools/AskiHDRLabRunner/main.swift
++++ b/Tools/AskiHDRLabRunner/main.swift
+@@ -1,4 +1,4 @@
+ import ArgumentParser
+-import AskiHDRLab
++import AskiSmallLabs
+ 
+ AskiHDRLabCommand.main()
+diff --git a/Tools/AskiMotionLabRunner/main.swift b/Tools/AskiMotionLabRunner/main.swift
+index 1b722ea..725edd7 100644
+--- a/Tools/AskiMotionLabRunner/main.swift
++++ b/Tools/AskiMotionLabRunner/main.swift
+@@ -1,4 +1,4 @@
+ import ArgumentParser
+-import AskiMotionLab
++import AskiSmallLabs
+ 
+ MotionLabCommand.main()
+diff --git a/Tools/AskiAccessLab/AccessFixtures.swift b/Tools/AskiSmallLabs/AskiAccessLab/AccessFixtures.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AccessFixtures.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AccessFixtures.swift
+diff --git a/Tools/AskiAccessLab/AccessLabArguments.swift b/Tools/AskiSmallLabs/AskiAccessLab/AccessLabArguments.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AccessLabArguments.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AccessLabArguments.swift
+diff --git a/Tools/AskiAccessLab/AccessLabCLI.swift b/Tools/AskiSmallLabs/AskiAccessLab/AccessLabCLI.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AccessLabCLI.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AccessLabCLI.swift
+diff --git a/Tools/AskiAccessLab/AccessLabPalette.swift b/Tools/AskiSmallLabs/AskiAccessLab/AccessLabPalette.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AccessLabPalette.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AccessLabPalette.swift
+diff --git a/Tools/AskiAccessLab/AccessLabResults.swift b/Tools/AskiSmallLabs/AskiAccessLab/AccessLabResults.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AccessLabResults.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AccessLabResults.swift
+diff --git a/Tools/AskiAccessLab/AccessScoring.swift b/Tools/AskiSmallLabs/AskiAccessLab/AccessScoring.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AccessScoring.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AccessScoring.swift
+diff --git a/Tools/AskiAccessLab/AskiAccessLabCommand.swift b/Tools/AskiSmallLabs/AskiAccessLab/AskiAccessLabCommand.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/AskiAccessLabCommand.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/AskiAccessLabCommand.swift
+diff --git a/Tools/AskiAccessLab/CVDModel.swift b/Tools/AskiSmallLabs/AskiAccessLab/CVDModel.swift
+similarity index 100%
+rename from Tools/AskiAccessLab/CVDModel.swift
+rename to Tools/AskiSmallLabs/AskiAccessLab/CVDModel.swift
+diff --git a/Tools/AskiDecolorLab/AskiDecolorLabCommand.swift b/Tools/AskiSmallLabs/AskiDecolorLab/AskiDecolorLabCommand.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/AskiDecolorLabCommand.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/AskiDecolorLabCommand.swift
+diff --git a/Tools/AskiDecolorLab/DecolorFixtures.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorFixtures.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorFixtures.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorFixtures.swift
+diff --git a/Tools/AskiDecolorLab/DecolorGate.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorGate.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorGate.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorGate.swift
+diff --git a/Tools/AskiDecolorLab/DecolorLabArguments.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorLabArguments.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorLabArguments.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorLabArguments.swift
+diff --git a/Tools/AskiDecolorLab/DecolorLabCLI.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorLabCLI.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorLabCLI.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorLabCLI.swift
+diff --git a/Tools/AskiDecolorLab/DecolorLabResults.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorLabResults.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorLabResults.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorLabResults.swift
+diff --git a/Tools/AskiDecolorLab/DecolorOracle.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorOracle.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorOracle.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorOracle.swift
+diff --git a/Tools/AskiDecolorLab/DecolorPalettes.swift b/Tools/AskiSmallLabs/AskiDecolorLab/DecolorPalettes.swift
+similarity index 100%
+rename from Tools/AskiDecolorLab/DecolorPalettes.swift
+rename to Tools/AskiSmallLabs/AskiDecolorLab/DecolorPalettes.swift
+diff --git a/Tools/AskiHDRLab/HDRArtifacts.swift b/Tools/AskiSmallLabs/AskiHDRLab/HDRArtifacts.swift
+similarity index 100%
+rename from Tools/AskiHDRLab/HDRArtifacts.swift
+rename to Tools/AskiSmallLabs/AskiHDRLab/HDRArtifacts.swift
+diff --git a/Tools/AskiHDRLab/HDRFixtures.swift b/Tools/AskiSmallLabs/AskiHDRLab/HDRFixtures.swift
+similarity index 100%
+rename from Tools/AskiHDRLab/HDRFixtures.swift
+rename to Tools/AskiSmallLabs/AskiHDRLab/HDRFixtures.swift
+diff --git a/Tools/AskiHDRLab/HDRGates.swift b/Tools/AskiSmallLabs/AskiHDRLab/HDRGates.swift
+similarity index 100%
+rename from Tools/AskiHDRLab/HDRGates.swift
+rename to Tools/AskiSmallLabs/AskiHDRLab/HDRGates.swift
+diff --git a/Tools/AskiHDRLab/HDRLabCLI.swift b/Tools/AskiSmallLabs/AskiHDRLab/HDRLabCLI.swift
+similarity index 100%
+rename from Tools/AskiHDRLab/HDRLabCLI.swift
+rename to Tools/AskiSmallLabs/AskiHDRLab/HDRLabCLI.swift
+diff --git a/Tools/AskiHDRLab/HDRLabCommand.swift b/Tools/AskiSmallLabs/AskiHDRLab/HDRLabCommand.swift
+similarity index 100%
+rename from Tools/AskiHDRLab/HDRLabCommand.swift
+rename to Tools/AskiSmallLabs/AskiHDRLab/HDRLabCommand.swift
+diff --git a/Tools/AskiHDRLab/HDRResultsWriter.swift b/Tools/AskiSmallLabs/AskiHDRLab/HDRResultsWriter.swift
+similarity index 100%
+rename from Tools/AskiHDRLab/HDRResultsWriter.swift
+rename to Tools/AskiSmallLabs/AskiHDRLab/HDRResultsWriter.swift
+diff --git a/Tools/AskiMotionLab/ChunkedGIFWriter.swift b/Tools/AskiSmallLabs/AskiMotionLab/ChunkedGIFWriter.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/ChunkedGIFWriter.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/ChunkedGIFWriter.swift
+diff --git a/Tools/AskiMotionLab/FlickerMetrics.swift b/Tools/AskiSmallLabs/AskiMotionLab/FlickerMetrics.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/FlickerMetrics.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/FlickerMetrics.swift
+diff --git a/Tools/AskiMotionLab/FrameTextRenderer.swift b/Tools/AskiSmallLabs/AskiMotionLab/FrameTextRenderer.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/FrameTextRenderer.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/FrameTextRenderer.swift
+diff --git a/Tools/AskiMotionLab/GIFChunkCaptureSubcommand.swift b/Tools/AskiSmallLabs/AskiMotionLab/GIFChunkCaptureSubcommand.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/GIFChunkCaptureSubcommand.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/GIFChunkCaptureSubcommand.swift
+diff --git a/Tools/AskiMotionLab/MotionLabArguments.swift b/Tools/AskiSmallLabs/AskiMotionLab/MotionLabArguments.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/MotionLabArguments.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/MotionLabArguments.swift
+diff --git a/Tools/AskiMotionLab/MotionLabCLI.swift b/Tools/AskiSmallLabs/AskiMotionLab/MotionLabCLI.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/MotionLabCLI.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/MotionLabCLI.swift
+diff --git a/Tools/AskiMotionLab/MotionLabCommand.swift b/Tools/AskiSmallLabs/AskiMotionLab/MotionLabCommand.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/MotionLabCommand.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/MotionLabCommand.swift
+diff --git a/Tools/AskiMotionLab/MotionPresets.swift b/Tools/AskiSmallLabs/AskiMotionLab/MotionPresets.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/MotionPresets.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/MotionPresets.swift
+diff --git a/Tools/AskiMotionLab/ResultsWriter.swift b/Tools/AskiSmallLabs/AskiMotionLab/ResultsWriter.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/ResultsWriter.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/ResultsWriter.swift
+diff --git a/Tools/AskiMotionLab/SourceTetherExperiment.swift b/Tools/AskiSmallLabs/AskiMotionLab/SourceTetherExperiment.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/SourceTetherExperiment.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/SourceTetherExperiment.swift
+diff --git a/Tools/AskiMotionLab/SourceTetherGate.swift b/Tools/AskiSmallLabs/AskiMotionLab/SourceTetherGate.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/SourceTetherGate.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/SourceTetherGate.swift
+diff --git a/Tools/AskiMotionLab/SourceTetherSubcommand.swift b/Tools/AskiSmallLabs/AskiMotionLab/SourceTetherSubcommand.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/SourceTetherSubcommand.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/SourceTetherSubcommand.swift
+diff --git a/Tools/AskiMotionLab/SyntheticImage.swift b/Tools/AskiSmallLabs/AskiMotionLab/SyntheticImage.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/SyntheticImage.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/SyntheticImage.swift
+diff --git a/Tools/AskiMotionLab/SyntheticMotion.swift b/Tools/AskiSmallLabs/AskiMotionLab/SyntheticMotion.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/SyntheticMotion.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/SyntheticMotion.swift
+diff --git a/Tools/AskiMotionLab/TemporalGate.swift b/Tools/AskiSmallLabs/AskiMotionLab/TemporalGate.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/TemporalGate.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/TemporalGate.swift
+diff --git a/Tools/AskiMotionLab/TemporalPriorExperiment.swift b/Tools/AskiSmallLabs/AskiMotionLab/TemporalPriorExperiment.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/TemporalPriorExperiment.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/TemporalPriorExperiment.swift
+diff --git a/Tools/AskiMotionLab/TemporalPriorSubcommand.swift b/Tools/AskiSmallLabs/AskiMotionLab/TemporalPriorSubcommand.swift
+similarity index 100%
+rename from Tools/AskiMotionLab/TemporalPriorSubcommand.swift
+rename to Tools/AskiSmallLabs/AskiMotionLab/TemporalPriorSubcommand.swift
+diff --git a/Tools/AskiVideoLab/CappedRenderDriver.swift b/Tools/AskiSmallLabs/AskiVideoLab/CappedRenderDriver.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/CappedRenderDriver.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/CappedRenderDriver.swift
+diff --git a/Tools/AskiVideoLab/VideoFramePrefixDriver.swift b/Tools/AskiSmallLabs/AskiVideoLab/VideoFramePrefixDriver.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/VideoFramePrefixDriver.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/VideoFramePrefixDriver.swift
+diff --git a/Tools/AskiVideoLab/VideoLabArguments.swift b/Tools/AskiSmallLabs/AskiVideoLab/VideoLabArguments.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/VideoLabArguments.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/VideoLabArguments.swift
+diff --git a/Tools/AskiVideoLab/VideoLabCLI.swift b/Tools/AskiSmallLabs/AskiVideoLab/VideoLabCLI.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/VideoLabCLI.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/VideoLabCLI.swift
+diff --git a/Tools/AskiVideoLab/VideoLabCommand.swift b/Tools/AskiSmallLabs/AskiVideoLab/VideoLabCommand.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/VideoLabCommand.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/VideoLabCommand.swift
+diff --git a/Tools/AskiVideoLab/VideoLabMemory.swift b/Tools/AskiSmallLabs/AskiVideoLab/VideoLabMemory.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/VideoLabMemory.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/VideoLabMemory.swift
+diff --git a/Tools/AskiVideoLab/VideoLabResults.swift b/Tools/AskiSmallLabs/AskiVideoLab/VideoLabResults.swift
+similarity index 100%
+rename from Tools/AskiVideoLab/VideoLabResults.swift
+rename to Tools/AskiSmallLabs/AskiVideoLab/VideoLabResults.swift
+diff --git a/Tools/AskiVideoLabRunner/main.swift b/Tools/AskiVideoLabRunner/main.swift
+index edbe1b8..9003825 100644
+--- a/Tools/AskiVideoLabRunner/main.swift
++++ b/Tools/AskiVideoLabRunner/main.swift
+@@ -1,4 +1,4 @@
+ import AskiToolSupport
+-import AskiVideoLab
++import AskiSmallLabs
+ 
+ await AsyncCommandRunner.main(VideoLabCommand.self)

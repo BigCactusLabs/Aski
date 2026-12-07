@@ -1,0 +1,33 @@
+arm=full rounds=1000 threads=8 grid=60x35
+full 288x336 rowBytes 1152; raster rowBytes 1152
+serial check: CI stage on serial raster equals full render: true; redraw equals render bytes: false
+golden vs serial render (snapshot redraw): equal
+pixel (197,141): golden [149, 132, 139, 255] render [149, 132, 139, 255] cell raster [46, 47, 50, 80]
+serial check: replica-8bit equals production cell raster: true
+MISMATCH full round 0 thread 4: 75 bytes, 28 pixels, max 17: (207,242) b0 223->226 (207,242) b1 231->233 (207,242) b2 234->237 (208,242) b0 213->225 (208,242) b1 223->231 (208,242) b2 226->235 (209,242) b0 209->219 (209,242) b1 221->227
+round 0: footprint 268 MB; full: 1/8 differ
+MISMATCH full round 1 thread 0: 78 bytes, 26 pixels, max 99: (192,70) b0 139->141 (192,70) b1 124->127 (192,70) b2 136->138 (193,70) b0 154->184 (193,70) b1 140->182 (193,70) b2 155->192 (194,70) b0 135->183 (194,70) b1 123->185
+MISMATCH full round 1 thread 7: 54 bytes, 26 pixels, max 2: (145,59) b0 228->229 (145,59) b1 244->245 (145,59) b2 248->249 (146,59) b0 228->229 (146,59) b1 243->244 (146,59) b2 248->250 (147,59) b0 229->228 (148,59) b0 227->226
+MISMATCH full round 3 thread 2: 63 bytes, 24 pixels, max 5: (102,69) b0 232->231 (104,69) b0 232->230 (104,69) b1 248->247 (104,69) b2 252->251 (102,70) b0 233->229 (102,70) b1 247->245 (102,70) b2 252->250 (103,70) b0 231->229
+MISMATCH full round 3 thread 4: 69 bytes, 31 pixels, max 5: (136,59) b0 229->230 (136,59) b1 245->246 (136,59) b2 249->250 (137,59) b0 228->229 (137,59) b2 248->249 (138,59) b1 244->245 (134,60) b0 229->230 (134,60) b1 244->245
+MISMATCH full round 3 thread 7: 126 bytes, 44 pixels, max 17: (87,262) b0 218->217 (87,262) b1 212->211 (87,262) b2 208->207 (88,262) b0 217->211 (88,262) b1 215->211 (88,262) b2 213->210 (89,262) b0 223->217 (89,262) b1 224->220
+MISMATCH full round 4 thread 7: 66 bytes, 24 pixels, max 49: (181,59) b0 202->203 (181,59) b1 219->220 (181,59) b2 227->228 (178,60) b0 215->216 (178,60) b2 246->247 (179,60) b0 213->214 (179,60) b2 247->246 (180,60) b1 226->227
+MISMATCH full round 4 thread 4: 141 bytes, 69 pixels, max 13: (123,59) b2 252->251 (142,59) b1 242->243 (143,59) b2 249->248 (120,60) b2 250->249 (121,60) b0 230->229 (121,60) b1 246->245 (122,60) b0 232->231 (122,60) b1 247->246
+MISMATCH full round 5 thread 7: 8 bytes, 3 pixels, max 3: (148,275) b0 160->158 (148,275) b1 164->161 (148,275) b2 161->159 (144,276) b0 188->187 (144,276) b2 188->187 (147,276) b0 190->188 (147,276) b1 195->193 (147,276) b2 195->192
+MISMATCH full round 6 thread 0: 61 bytes, 22 pixels, max 3: (93,69) b0 231->230 (93,69) b1 244->243 (93,69) b2 250->249 (94,69) b0 232->231 (94,69) b1 246->245 (92,70) b0 233->232 (92,70) b1 246->245 (92,70) b2 252->251
+MISMATCH full round 6 thread 4: 38 bytes, 21 pixels, max 2: (112,59) b1 248->247 (113,59) b1 246->247 (114,59) b0 235->234 (114,59) b1 248->247 (114,59) b2 252->253 (111,60) b1 248->247 (112,60) b0 232->231 (112,60) b1 248->247
+MISMATCH full round 6 thread 1: 123 bytes, 45 pixels, max 13: (169,59) b1 238->237 (169,59) b2 244->243 (171,59) b1 239->240 (169,60) b0 221->222 (170,60) b0 223->225 (170,60) b1 240->241 (170,60) b2 246->247 (171,60) b0 222->225
+MISMATCH full round 7 thread 4: 55 bytes, 22 pixels, max 24: (140,281) b0 178->179 (140,281) b1 176->177 (140,281) b2 171->172 (141,281) b0 183->181 (141,281) b1 180->183 (141,281) b2 175->178 (142,281) b0 190->188 (142,281) b2 186->187
+MISMATCH full round 7 thread 6: 64 bytes, 24 pixels, max 25: (174,59) b0 221->223 (174,59) b1 238->239 (174,59) b2 244->246 (175,59) b0 223->224 (176,59) b0 223->224 (176,59) b1 239->241 (176,59) b2 245->246 (174,60) b0 222->224
+MISMATCH full round 8 thread 2: 69 bytes, 29 pixels, max 25: (193,78) b0 113->114 (193,78) b1 114->115 (193,78) b2 121->120 (193,79) b0 118->128 (193,79) b1 107->114 (193,79) b2 117->123 (194,79) b0 121->123 (194,79) b2 104->103
+MISMATCH full round 8 thread 0: 41 bytes, 21 pixels, max 2: (165,59) b0 222->221 (165,59) b1 239->238 (165,59) b2 246->244 (166,59) b1 239->240 (167,59) b0 223->222 (167,59) b1 240->239 (165,60) b0 222->223 (165,60) b2 245->246
+MISMATCH full round 9 thread 7: 81 bytes, 27 pixels, max 99: (178,271) b0 229->225 (178,271) b1 236->232 (178,271) b2 241->237 (179,271) b0 220->185 (179,271) b1 228->195 (179,271) b2 232->205 (180,271) b0 217->172 (180,271) b1 228->185
+MISMATCH full round 9 thread 6: 60 bytes, 21 pixels, max 20: (116,272) b0 210->222 (116,272) b1 207->220 (116,272) b2 205->218 (117,272) b0 202->221 (117,272) b1 201->220 (117,272) b2 200->220 (118,272) b0 204->219 (118,272) b1 200->214
+MISMATCH full round 10 thread 7: 37 bytes, 24 pixels, max 2: (155,59) b0 225->226 (155,59) b1 242->243 (155,59) b2 248->249 (156,59) b1 243->242 (157,59) b0 226->225 (154,60) b0 226->225 (155,60) b2 248->249 (156,60) b1 242->241
+MISMATCH full round 10 thread 6: 47 bytes, 22 pixels, max 2: (123,59) b2 252->251 (120,60) b2 250->249 (121,60) b0 230->229 (121,60) b1 246->245 (122,60) b0 232->231 (122,60) b1 247->246 (122,60) b2 251->250 (123,60) b0 231->229
+round 500: footprint 319 MB; full: 821/4008 differ
+done in 44.6 s, peak footprint 329 MB
+SUMMARY full: full: 1686/8000 differ
+HISTOGRAM
+full: [px 1 / max 1] 5, [px 1 / max 2-3] 4, [px 1 / max 4-15] 1, [px 17-64 / max 1] 21, [px 17-64 / max 16-63] 381, [px 17-64 / max 2-3] 487, [px 17-64 / max 4-15] 406, [px 17-64 / max >63] 116, [px 2-4 / max 1] 19, [px 2-4 / max 16-63] 4, [px 2-4 / max 2-3] 13, [px 2-4 / max 4-15] 11, [px 2-4 / max >63] 1, [px 5-16 / max 1] 32, [px 5-16 / max 16-63] 52, [px 5-16 / max 2-3] 61, [px 5-16 / max 4-15] 36, [px 5-16 / max >63] 17, [px >64 / max 16-63] 8, [px >64 / max 2-3] 1, [px >64 / max 4-15] 8, [px >64 / max >63] 2
+single-pixel differences (first 40): full (144,64) max 1 round 114 thread 3; full (196,264) max 1 round 272 thread 1; full (107,74) max 2 round 289 thread 2; full (131,64) max 1 round 360 thread 7; full (137,276) max 11 round 449 thread 5; full (187,266) max 3 round 678 thread 5; full (84,84) max 2 round 711 thread 2; full (187,266) max 1 round 802 thread 2; full (84,84) max 3 round 927 thread 7; full (98,260) max 1 round 959 thread 7
