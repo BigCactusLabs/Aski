@@ -20,6 +20,16 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   (ASKI-78 drift census); and `aski lab color fullcolor-baseline`, which measures light
   kept, cell colour error and glyph-ground contrast of fullColor renders (ASKI-107).
 
+- Research-only per-cell colour fit for fullColor renders (ASKI-107; no default,
+  rendering or ordinary public API change). `@_spi(AskiResearch) CellColorFit`, set through
+  `ASCIIConverter.cellColorFit`, solves a glyph colour and a ground colour for each cell so
+  the drawn cell keeps the source cell's mean colour. The grounds travel in the SPI table
+  `ASCIIGrid.cellGrounds`, which the image renderer and the effects raster fill under each
+  glyph; `aski lab color fullcolor-baseline --cell-color-fit` measures the result. The
+  decisive measurement was FAIL: three of four corpus images passed and a bright high-key
+  portrait kept 92% of its light, so the fit is not promoted and `aski render` has no flag
+  for it. See `docs/Research/2026-12-07-aski107-fullcolor-fit-verdict.md`.
+
 - `just docs-check` validates maintained documentation paths, images, heading anchors,
   DocC article links, and same-repository `main` links without Xcode or network access.
   It also runs in the structural phase of `just check` and `just check-fast`, which

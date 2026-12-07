@@ -6,7 +6,7 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-12T21:48:00Z'
-updated_date: '2026-12-07T15:12:38Z'
+updated_date: '2026-12-07T15:39:21Z'
 labels:
   - correctness
   - rendering
@@ -47,4 +47,6 @@ Audit 2026-11-24: correction to the note above: ASKI-57 covers only the blocks s
 ASKI-107 run 1 (worker, branch worktree-agent-ade0afa2e6b49ae6b): implementation 5390f1b; frozen rule e5bfb49; decisive serial run at e5bfb49 -> FAIL (james-lovell-portrait light kept 0.924, channel error 6.89, dE 0.0212/p95 0.0628; other three images pass; no floor or fidelity violation). Results 2886064 in docs/Research/Results/2026-12-07-aski107-fullcolor-fit/. AC#3 open pending owner ruling on floor cost.
 
 Run 2 (owner ruling 2026-12-07): FAIL stands; arm demoted to @_spi(AskiResearch) + lab command at d6a53d0, aski render --cell-color-fit removed. Serial decisive rerun at d6a53d0 reproduced summary/gates CSVs (revision column aside) and all 20 render PNG hashes. AC#3 open; promotion needs a new registered rule and decisive run.
+
+2026-12-07 (lead): landed in the batch PR as research code only, per the owner ruling. After independent review the per-cell grounds moved from ASCIICell to the SPI table ASCIIGrid.cellGrounds, so ASCIICell is unchanged (48-byte stride); the fit coverage rasteriser takes RasterDrawLock (ASKI-112). Decisive rerun on the merged tree reproduced the FAIL verdict and all 20 render hashes. The task stays To Do with no acceptance criterion checked for the fit, because nothing was promoted; a new arm needs a new registered rule.
 <!-- SECTION:NOTES:END -->
