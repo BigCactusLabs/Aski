@@ -184,24 +184,28 @@ internal struct CellColorFitter {
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
         else { return blank }
 
-        context.setFillColor(colorSpace.encodedColor(SIMD3(0, 0, 0), alpha: 1))
-        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
-        context.scaleBy(x: CGFloat(width) / glyphWidth, y: CGFloat(height) / glyphHeight)
-        context.textMatrix = .identity
-        context.setAllowsFontSubpixelPositioning(true)
-        context.setShouldSubpixelPositionFonts(true)
-        context.setAllowsFontSubpixelQuantization(false)
-        context.setShouldSubpixelQuantizeFonts(false)
         let white = colorSpace.encodedColor(SIMD3(1, 1, 1), alpha: 1)
         let cell = CGRect(x: 0, y: 0, width: glyphWidth, height: glyphHeight)
         let codepoint = character.unicodeScalars.first?.value ?? 0
-        if (0x2800...0x28FF).contains(codepoint) {
-            BrailleRasterizer.draw(codepoint: codepoint, foregroundColor: white, in: context, rect: cell)
-        } else {
-            var lineCache = CellLineCache(font: ASCIIFont(ctFont: font))
-            context.setFillColor(white)
-            context.textPosition = CGPoint(x: 0, y: CTFontGetDescent(font))
-            CTLineDraw(lineCache.line(for: character), context)
+        // Antialiased glyph drawing takes the process-wide raster lock
+        // (ASKI-112); the pixel reads below run outside it.
+        RasterDrawLock.withLock {
+            context.setFillColor(colorSpace.encodedColor(SIMD3(0, 0, 0), alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+            context.scaleBy(x: CGFloat(width) / glyphWidth, y: CGFloat(height) / glyphHeight)
+            context.textMatrix = .identity
+            context.setAllowsFontSubpixelPositioning(true)
+            context.setShouldSubpixelPositionFonts(true)
+            context.setAllowsFontSubpixelQuantization(false)
+            context.setShouldSubpixelQuantizeFonts(false)
+            if (0x2800...0x28FF).contains(codepoint) {
+                BrailleRasterizer.draw(codepoint: codepoint, foregroundColor: white, in: context, rect: cell)
+            } else {
+                var lineCache = CellLineCache(font: ASCIIFont(ctFont: font))
+                context.setFillColor(white)
+                context.textPosition = CGPoint(x: 0, y: CTFontGetDescent(font))
+                CTLineDraw(lineCache.line(for: character), context)
+            }
         }
         guard let data = context.data?.assumingMemoryBound(to: UInt8.self) else { return blank }
 
