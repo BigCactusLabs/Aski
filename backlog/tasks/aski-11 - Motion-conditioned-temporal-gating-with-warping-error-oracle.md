@@ -3,13 +3,16 @@ id: ASKI-11
 title: Motion-conditioned temporal gating with warping-error oracle
 status: To Do
 assignee: []
-created_date: '2026-08-18 18:02'
-updated_date: '2026-09-10 04:38'
+created_date: '2026-08-18T18:02:00Z'
+updated_date: '2026-12-20T15:24:28Z'
+field_updated_at:
+  content: '2026-12-20T15:24:28.350Z'
 labels:
   - research
   - animation
 dependencies: []
 priority: medium
+type: spike
 ordinal: 11000
 ---
 

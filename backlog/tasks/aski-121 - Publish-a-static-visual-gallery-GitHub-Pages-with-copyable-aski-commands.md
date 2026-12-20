@@ -4,9 +4,11 @@ title: Publish a static visual gallery (GitHub Pages) with copyable aski command
 status: To Do
 assignee: []
 created_date: '2026-12-08T12:05:13Z'
+updated_date: '2026-12-20T15:24:30Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:30.241Z'
 labels:
   - distribution
-  - docs
 dependencies: []
 priority: medium
 type: docs

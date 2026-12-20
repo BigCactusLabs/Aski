@@ -6,7 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-27T21:12:00Z'
-updated_date: '2026-11-24T20:22:53Z'
+updated_date: '2026-12-20T15:24:29Z'
+field_updated_at:
+  content: '2026-12-20T15:24:29.568Z'
 labels:
   - research
   - arbiter
@@ -14,6 +16,7 @@ labels:
 dependencies:
   - ASKI-62
 priority: low
+type: spike
 ordinal: 86000
 ---
 

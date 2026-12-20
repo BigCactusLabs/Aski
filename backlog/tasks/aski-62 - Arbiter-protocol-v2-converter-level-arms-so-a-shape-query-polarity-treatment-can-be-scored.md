@@ -6,7 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-01T21:42:00Z'
-updated_date: '2026-11-30T05:16:32Z'
+updated_date: '2026-12-20T15:24:29Z'
+field_updated_at:
+  content: '2026-12-20T15:24:29.157Z'
 labels:
   - research
   - arbiter
@@ -24,6 +26,7 @@ modified_files:
   - docs/Research/2026-09-04-aski62-arbiter-v2-protocol.md
   - docs/Research/2026-09-04-aski62-arbiter-v2-validation.md
 priority: high
+type: task
 ordinal: 63000
 ---
 

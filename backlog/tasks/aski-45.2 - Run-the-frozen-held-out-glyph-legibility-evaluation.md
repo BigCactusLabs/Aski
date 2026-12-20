@@ -3,14 +3,16 @@ id: ASKI-45.2
 title: Run the frozen held-out glyph-legibility evaluation
 status: To Do
 assignee: []
-created_date: 2026-08-21 00:42
-updated_date: '2026-11-13T05:21:00Z'
+created_date: '2026-08-21T00:42:00Z'
+updated_date: '2026-12-20T15:24:30Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:30.646Z'
 labels:
   - research
   - accessibility
-  - color-science
   - masking
-  - motion
+  - color
+  - animation
 dependencies:
   - ASKI-45.1
 references:

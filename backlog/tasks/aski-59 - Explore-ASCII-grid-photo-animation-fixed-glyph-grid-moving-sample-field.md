@@ -4,11 +4,17 @@ title: 'Explore ASCII-grid photo animation: fixed glyph grid, moving sample fiel
 status: To Do
 assignee: []
 created_date: '2026-08-27T05:15:00Z'
-updated_date: '2026-11-24T20:23:14Z'
-labels: []
+updated_date: '2026-12-20T15:24:28Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:28.889Z'
+  content: '2026-12-20T15:24:28.889Z'
+labels:
+  - research
+  - animation
 dependencies: []
 references:
   - docs/Research/2026-09-03-future-direction-and-architecture.md
+type: spike
 ordinal: 60000
 ---
 

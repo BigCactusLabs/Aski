@@ -5,13 +5,16 @@ title: >-
   mask
 status: To Do
 assignee: []
-created_date: 2026-08-18 18:02
-updated_date: '2026-11-14T21:38:00Z'
+created_date: '2026-08-18T18:02:00Z'
+updated_date: '2026-12-20T15:24:28Z'
+field_updated_at:
+  content: '2026-12-20T15:24:28.222Z'
 labels:
   - research
   - algorithms
 dependencies: []
 priority: medium
+type: spike
 ordinal: 10000
 ---
 

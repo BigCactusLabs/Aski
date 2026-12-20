@@ -6,13 +6,16 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-12T21:48:00Z'
-updated_date: '2026-12-07T15:39:21Z'
+updated_date: '2026-12-20T15:24:29Z'
+field_updated_at:
+  content: '2026-12-20T15:24:29.703Z'
 labels:
   - correctness
   - rendering
   - color
 dependencies: []
 priority: medium
+type: bug
 ordinal: 108000
 ---
 

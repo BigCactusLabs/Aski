@@ -6,13 +6,16 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-01T22:16:00Z'
-updated_date: '2026-11-24T21:10:25Z'
+updated_date: '2026-12-20T15:24:39Z'
+field_updated_at:
+  content: '2026-12-20T15:24:39.901Z'
 labels:
   - video
   - animation
   - research
 dependencies: []
 priority: medium
+type: feature
 ordinal: 65000
 ---
 
@@ -61,3 +64,13 @@ Refresh 2026-11-24 (ASKI-64 AC#1 inputs; AC#6 GIF half). No owner decision recor
 - Alternatives: no pure-Swift encoder with lossless animated WebP found; BZsombor/swift-raster-webp (created 2026-11-18, 0.3.0) decodes stills only, encoding on its roadmap (https://github.com/BZsombor/swift-raster-webp). No Apple API route.
 - Recommended shape still stands: separate product on libwebp-Xcode 1.6.0 with WebPAnimEncoder, core Aski dependency-free; visionOS proof must be the build, not the manifest. New caveat for the owner: the pinned 1.6.0 lacks the unreleased upstream anim_encode hardening; the encoder only consumes Aski's own rendered frames, so exposure is to caller-supplied CGImages, not untrusted WebP input.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-20T15:24:39Z
+
+> AC#1 gate: is a libwebp C dependency acceptable for the lossless animated WebP encoder, and if so, should it live in a separate SwiftPM product so the core Aski target stays dependency-free (the recommended option)? No code starts before this is answered.
+<!-- SECTION:QUESTIONS:END -->
