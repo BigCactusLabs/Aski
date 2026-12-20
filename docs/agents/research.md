@@ -10,7 +10,7 @@ note marked `complete` does not mean its treatment ships.
 
 | Question | Read first | Source of truth |
 | --- | --- | --- |
-| What work is open, and what counts as complete? | [Backlog workflow](backlog.md) | The current branch's `backlog/tasks/`; use `backlog task view ASKI-NN --plain` |
+| What work is open, and what counts as complete? | [Backlog workflow](backlog.md) | The current branch's `backlog/tasks/` (open) and `backlog/completed/` (finished); use `backlog task view ASKI-NN --plain` |
 | Where is the implementation? | [Code navigation](navigation.md), then [architecture](../architecture.md) | `Sources/Aski/`, `Tools/`, `Tests/`, and `Package.swift` |
 | Why was a choice made? | [Research index](../Research/README.md), or search the topic below | The dated note and its frozen rule, including retractions and later decisions |
 | Where are the measurements? | The note's result links | `docs/Research/Results/` manifests and the study's `Scripts/research/` packet |

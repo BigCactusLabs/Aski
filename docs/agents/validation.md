@@ -13,6 +13,7 @@ submitting a PR, and explicitly report when the native gate could not run.
 | Change | Focused checks and required evidence |
 | --- | --- |
 | Markdown navigation, README, or agent guide | `just docs-check`; review linked paths and current behavior |
+| Backlog task records, dependencies, or status changes | `just backlog-check`; a Done task reopened on purpose needs a `Reopened:` note ([backlog checks](backlog.md#checks)) |
 | DocC recipes or public symbols | `just docs-check`, `just docc`; `just test-artifacts` for documentation and command contracts |
 | Conversion, palettes, geometry, or other Swift implementation | A named suite with `xcrun swift test --filter 'SuiteName'`, then `just check-fast` |
 | Render output, masks, effects, or snapshots | `just test-snapshots`; explain changed goldens and include the frozen-reference no-harm census when applicable |
@@ -69,6 +70,7 @@ and Xcode. In a Linux environment, these commands provide useful, limited eviden
 
 ```bash
 python3 -B Scripts/check-doc-links.py
+python3 -B Scripts/check-backlog.py
 python3 -B -m unittest discover -s Scripts/tests -p 'test_*.py' -v
 git diff --check
 ```

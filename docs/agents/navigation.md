@@ -78,7 +78,7 @@ implementations. Search them when investigating a decision or replaying a study.
 | --- | --- |
 | Does this type, option, or behavior exist now? | Current source and its tests; `Package.swift` for products/platforms/dependencies. |
 | Which command/check should I run? | `justfile`, the implementing script, and current CLI `--help` / `aski metadata`. |
-| Which task is open or complete? | Checked-in `backlog/tasks/` on this branch, viewed with `backlog … --plain`. |
+| Which task is open or complete? | Checked-in `backlog/tasks/` (open) and `backlog/completed/` (finished) on this branch, viewed with `backlog … --plain`. |
 | Why was an experiment adopted or rejected? | The dated protocol, result artifacts, and recorded decision linked from [research navigation](research.md). |
 | What changed in a released version? | [CHANGELOG](../../CHANGELOG.md) and the matching [release notes](../release-notes/); `main` can be ahead of a tag. |
 | Where should a documentation change go? | [Docs ownership](../README.md#maintaining-documentation). |
