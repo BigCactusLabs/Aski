@@ -3,14 +3,16 @@ id: ASKI-45
 title: Research automatic legibility treatments for glyphs over image backgrounds
 status: To Do
 assignee: []
-created_date: 2026-08-20 23:59
-updated_date: '2026-11-13T05:21:00Z'
+created_date: '2026-08-20T23:59:00Z'
+updated_date: '2026-12-20T15:24:30Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:30.376Z'
 labels:
   - research
   - masking
   - accessibility
-  - color-science
-  - motion
+  - color
+  - animation
 dependencies:
   - ASKI-43
 references:

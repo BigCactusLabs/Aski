@@ -6,10 +6,15 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-08-24T17:54:00Z'
-updated_date: '2026-11-24T20:22:53Z'
+updated_date: '2026-12-20T15:24:40Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:28.621Z'
+  content: '2026-12-20T15:24:40.159Z'
 labels:
   - research
+  - matcher
 dependencies: []
+type: spike
 ordinal: 58000
 ---
 
@@ -47,3 +52,13 @@ Source map: `Tools/AskiColorLab/SamplingLattice/SelectionCeiling.swift`, `Tests/
 
 Audit 2026-11-24 (owner-approved): removed the 2026-11-13 hard dependency on ASKI-62, following the 2026-09-16 rule applied to ASKI-61 (docs/Research/2026-09-02-backlog-architecture-audit.md): a Backlog.md edge blocks the whole task, but only AC#2 needs the arbiter. AC#1 (the frozen decisive rule) and AC#3 (meanRank for every arm; `ArmRow` and the CSV header in Tools/AskiColorLab/SamplingLattice/SelectionCeiling.swift still lack it) can start now. AC#2 still waits on ASKI-62 AC#4 or an explicit owner waiver, and no verdict is read before AC#2 is met.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-20T15:24:40Z
+
+> AC#2: should the SSIM knife-edge inversions on blocks be resolved before a verdict is read, or do you waive that question? The answer goes into the new pre-registration.
+<!-- SECTION:QUESTIONS:END -->

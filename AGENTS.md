@@ -31,6 +31,7 @@ the same names and still requires `just`.
 ```bash
 just --list                    # discover recipes
 just docs-check                # portable documentation paths, images, and anchors
+just backlog-check             # task graph + Done-regression guard vs origin/main
 just check-fast                # native inner loop; not the acceptance gate
 just check                     # authoritative full local gate
 just test-infra                # portable script tests; no Apple runtime coverage
@@ -83,6 +84,12 @@ not establish Apple rendering or snapshot parity. There is no hosted CI workflow
   actually checked, not later commits.
 - **Edit tasks through `backlog`, never by hand.** Follow the
   [backlog guide](docs/agents/backlog.md); the checked-in task state is authoritative.
+  Commit a new task record before dispatching a worker worktree for it, so the worktree
+  can run `backlog task view` and the merge has no add/add conflict. Record a question
+  only the owner can settle with `backlog task ask` (it then appears in
+  `backlog task list --needs-feedback`), link governing decisions with
+  `backlog task edit ASKI-NN --add-decision <id>`, and add a `Reopened:` note when
+  moving a Done task back to open, or `just backlog-check` fails.
 - **Keep Blotter public and append-only.** No secrets or absolute paths in the ledger.
 
 ## Repo map

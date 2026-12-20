@@ -3,11 +3,17 @@ id: ASKI-58
 title: Investigate bcl-web ASCII shader spike settings as atlas/ramp defaults
 status: To Do
 assignee: []
-created_date: 2026-08-27 05:03
-updated_date: '2026-11-14T21:46:00Z'
-labels: []
+created_date: '2026-08-27T05:03:00Z'
+updated_date: '2026-12-20T15:24:28Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:28.754Z'
+  content: '2026-12-20T15:24:28.754Z'
+labels:
+  - research
+  - rendering
 dependencies:
   - ASKI-15
+type: spike
 ordinal: 59000
 ---
 

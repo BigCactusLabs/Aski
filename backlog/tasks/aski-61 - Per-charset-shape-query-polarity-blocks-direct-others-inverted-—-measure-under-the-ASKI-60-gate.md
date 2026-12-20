@@ -6,9 +6,15 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-01T20:37:00Z'
-updated_date: '2026-11-24T20:23:14Z'
-labels: []
+updated_date: '2026-12-20T15:24:29Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:29.025Z'
+  content: '2026-12-20T15:24:29.025Z'
+labels:
+  - research
+  - matcher
 dependencies: []
+type: spike
 ordinal: 62000
 ---
 

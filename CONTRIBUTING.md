@@ -123,8 +123,8 @@ option after its named replay dependencies close. Unsettled work belongs in a la
 behind `@_spi(AskiResearch)`. Follow the [research methodology](docs/agents/research-methodology.md)
 and [note format](docs/Research/README.md).
 
-Manage `backlog/tasks/` through the [Backlog CLI](docs/agents/backlog.md), not direct
-edits. Use [Blotter](AGENTS.md#blotter) selectively for reusable friction or findings.
+Manage task records (`backlog/tasks/`, `backlog/completed/`, `backlog/archive/`) through
+the [Backlog CLI](docs/agents/backlog.md), not direct edits. Use [Blotter](AGENTS.md#blotter) selectively for reusable friction or findings.
 Its committed ledger is public; run `blotter doctor --leaks` before pushing ledger
 changes. Private stimuli and participant-level logs stay outside the repository.
 

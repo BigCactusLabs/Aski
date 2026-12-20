@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-24T20:58:27Z'
+updated_date: '2026-12-20T15:24:29Z'
+field_updated_at:
+  content: '2026-12-20T15:24:29.969Z'
 labels:
   - research
   - arbiter
@@ -16,6 +19,7 @@ references:
   - docs/Research/2026-08-24-aski-30-28-battery-verdict.md
   - docs/Research/2026-08-27-aski56-arbiter-verdict.md
 priority: low
+type: spike
 ordinal: 114000
 ---
 

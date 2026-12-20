@@ -6,6 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-12-07T15:33:02Z'
+updated_date: '2026-12-20T15:24:30Z'
+field_updated_at:
+  content: '2026-12-20T15:24:30.105Z'
 labels:
   - concurrency
   - rendering
@@ -16,6 +19,7 @@ references:
   - Sources/Aski/Tiles/TileGrid+Rendering.swift
   - docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md
 priority: low
+type: bug
 ordinal: 119000
 ---
 

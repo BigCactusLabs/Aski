@@ -6,12 +6,15 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-09-23T15:47:00Z'
-updated_date: '2026-11-30T04:23:31Z'
+updated_date: '2026-12-20T15:24:40Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:29.431Z'
+  content: '2026-12-20T15:24:40.032Z'
 labels:
-  - spike
   - gate
 dependencies: []
 priority: medium
+type: task
 ordinal: 79000
 ---
 
@@ -58,3 +61,13 @@ AC#1 selection-ceiling MAE/GMSD census (regenerated in-memory vs committed vecto
 
 2026-11-30 AC#1 costing: docs/Research/2026-11-30-aski78-shapedata-drift-census.md, results in docs/Research/Results/2026-11-30-aski78-drift-census/. Readout pre-registered before any census number; no verdict. Host: M5 Max, macOS 27.2.1, Xcode 27.2. The audit reproduces the ASKI-97 CSVs row for row (9 of 10 sets drift, largest loaded-channel delta 0.00594, braille byte-identical). Selection-ceiling census (76 columns, oversample 2, both naturals corpora), committed versus in-memory regenerated vectors: frozen-reference blocks R_MAE and R_GMSD 1.0000 on both corpora with 0 and 1 of 7752 cells changing glyph; standard 61 and 98 cells, R_MAE 0.9998 and 0.9994; braille identical. minimal, dots, diagonal, cross and diamond render all-blank on both sides, so the census cannot see their drift. Per-OS raster maintenance cost is in note section 4. New lab option: `aski lab color selection-ceiling --shape-data regenerated`. One host only: Stage 0 (same-OS cross-host drift) is not addressed. The owner decision of 2026-11-24 is unchanged; regeneration stays blocked.
 <!-- SECTION:NOTES:END -->
+
+## Questions & answers
+
+<!-- SECTION:QUESTIONS:BEGIN -->
+### Q1
+
+Asked 2026-12-20T15:24:40Z
+
+> Which mechanism should keep ShapeData stable across Core Text drift: a vendored deterministic glyph rasterizer or explicit per-OS rasters (AC#2)? And how should rendered goldens handle more than one OS: per-OS rasters, a perceptual comparison, or macOS 27 only as accepted in ASKI-77 (AC#4)?
+<!-- SECTION:QUESTIONS:END -->

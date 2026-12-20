@@ -7,6 +7,7 @@ check:
     ./Scripts/swift-format-check.sh
     xcrun swift build --build-tests
     just docs-check
+    just backlog-check
     ASKI_SKIP_BUILD=1 just lifecycle-check
     ASKI_SKIP_BUILD=1 just repo-map-check
     ASKI_SKIP_BUILD=1 ASKI_SKIP_REGISTRY_TESTS=1 ASKI_SKIP_MEDIA_TESTS=1 just test-without-video-deadlock
@@ -21,6 +22,7 @@ check-fast:
     ./Scripts/swift-format-check.sh
     just test-fast
     just docs-check
+    just backlog-check
     ASKI_SKIP_BUILD=1 just lifecycle-check
     ASKI_SKIP_BUILD=1 just repo-map-check
 
@@ -57,6 +59,13 @@ docc:
 # Offline navigation guard; no Swift build or Apple tools required.
 docs-check:
     python3 -B Scripts/check-doc-links.py
+
+# Offline Backlog.md guard: whole task graph (duplicate IDs across tasks/, completed/
+# and archive/tasks/, self-dependencies, cycles, dangling or archived-unfinished
+# dependencies) plus the Done-regression check against ASKI_BACKLOG_BASE
+# (default origin/main) when that ref exists. See docs/agents/backlog.md.
+backlog-check:
+    @base="${ASKI_BACKLOG_BASE:-origin/main}"; if git rev-parse --verify --quiet "$base^{commit}" >/dev/null; then python3 -B Scripts/check-backlog.py --base "$base"; else echo "backlog-check: base $base not found; graph check only"; python3 -B Scripts/check-backlog.py; fi
 
 research-check:
     just lifecycle-check

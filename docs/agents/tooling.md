@@ -92,6 +92,7 @@ holds the frozen research recipe; it is not a public preset API.
 | Tool / recipe | Purpose | Source and details |
 | --- | --- | --- |
 | `just docs-check` | Portable documentation navigation check | [check-doc-links.py](../../Scripts/check-doc-links.py) |
+| `just backlog-check` | Portable Backlog task-graph check and Done-regression guard against `origin/main` (`ASKI_BACKLOG_BASE`) | [check-backlog.py](../../Scripts/check-backlog.py), [backlog checks](backlog.md#checks) |
 | `just regen-kernels` | Regenerate the bundled Metal library | [BuildKernelLibrary](../../Tools/BuildKernelLibrary/) |
 | `just regen-vectors` / `just audit-vectors --output-dir <dir>` | Compare raster drift; production regeneration is blocked pending ASKI-78 ([current boundary](research.md#other-decision-routes)) | [BuildStandardVectors](../../Tools/BuildStandardVectors/), [drift policy](../Research/2026-09-04-aski51-core-text-drift-policy.md) |
 | `xcrun swift run BuildResearchIndex` / `just research-check` | Generate or validate the research registry, manifests, and lifecycle rules | [BuildResearchIndex](../../Tools/BuildResearchIndex/) |

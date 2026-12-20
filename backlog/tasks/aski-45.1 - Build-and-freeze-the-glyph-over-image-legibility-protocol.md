@@ -3,13 +3,15 @@ id: ASKI-45.1
 title: Build and freeze the glyph-over-image legibility protocol
 status: To Do
 assignee: []
-created_date: 2026-08-21 00:42
-updated_date: '2026-11-13T05:21:00Z'
+created_date: '2026-08-21T00:42:00Z'
+updated_date: '2026-12-20T15:24:30Z'
+field_updated_at:
+  labels: '2026-12-20T15:24:30.508Z'
 labels:
   - research
   - accessibility
-  - color-science
   - masking
+  - color
 dependencies:
   - ASKI-43
 references:

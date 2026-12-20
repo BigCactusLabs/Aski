@@ -12,3 +12,6 @@ docs/image-corpus/
 # Local Python tooling caches
 __pycache__/
 *.py[cod]
+
+# Backlog.md 2.0 transient edit locks
+backlog/.locks/

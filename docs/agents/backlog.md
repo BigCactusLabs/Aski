@@ -4,7 +4,7 @@ Aski develops in the open: the task queue lives in-repo under `backlog/`, manage
 
 ## Hard rules
 
-- **Never edit files under `backlog/tasks/` directly.** Create and modify tasks only through the CLI (`backlog task create`, `backlog task edit`). Direct file edits break the CLI's bookkeeping.
+- **Never edit task records directly.** That covers `backlog/tasks/`, `backlog/completed/` and `backlog/archive/`, plus `backlog/decisions/` and `backlog/milestones/`. Create and modify records only through the CLI (`backlog task create`, `backlog task edit`, `backlog task ask`, `backlog decision …`). Direct file edits break the CLI's bookkeeping. `backlog.config.yml` is the exception: the CLI cannot set `labels`, so edit that list by hand.
 - **Never pass section markers inside CLI text.** Text given to `-d`, `--notes`, or `--append-notes` must not contain `<!-- SECTION:*:BEGIN/END -->` or `<!-- AC:BEGIN/END -->` lines. The CLI wraps the text in a fresh marker pair without stripping the ones inside, so pasting a description back from the task file or `--plain` output nests markers and later edits swallow the AC and Notes sections (ASKI-60, 2026-09-01; upstream MrLesk/Backlog.md#990). If a task file shows more than one `SECTION:DESCRIPTION:BEGIN`, stop and report it.
 - **Text only.** No binaries, images, or attachments in backlog content — SwiftPM consumers clone the whole repository, so the queue stays small and diff-able.
 - **Append notes; do not replace them.** Use `--append-notes` to add a note. `--notes` replaces every existing note, and once erased a task's record (ASKI-54).
@@ -15,6 +15,9 @@ Aski develops in the open: the task queue lives in-repo under `backlog/`, manage
 ```bash
 backlog task list --plain --status "To Do"        # the live queue
 backlog task list --plain --status "In Progress"
+backlog task list --needs-feedback --plain         # tasks waiting on an owner answer
+backlog task list --completed --plain              # finished history
+backlog statistics --plain                         # ready, blocked and waiting-on-human summary
 backlog task view ASKI-1 --plain
 ```
 
@@ -36,7 +39,28 @@ Rely on `--help` per subcommand for the full field surface; run `backlog agent-i
 - **Finishing needs checked criteria.** `task edit -s Done` refuses while any acceptance criterion or Definition of Done item is unchecked unless you pass `--force`. Do not use `--force` to close a task whose criteria describe unintegrated work (see the hard rules above).
 - **Assigned tasks need `--take-over`.** Editing a task someone else holds prints a revision; repeat the edit with `--take-over <revision>` only after checking the holder.
 - **Plain lists page at 50 items** and end with a `Next:` command. Pass `--max-count` or `--json` in scripts that need the whole set; `--json` output is versioned (`schemaVersion`, `kind`, and a `tasks` array for `task list`).
-- **Finished history** is under `backlog task list --completed` (`backlog/completed/`, created by `backlog task archive` or `backlog cleanup` on Done tasks); `--archived` lists parked, unfinished work in `backlog/archive/`. Aski keeps Done tasks in `backlog/tasks/` until someone archives them.
+- **Finished history** lives in `backlog/completed/` (`backlog task list --completed`). `backlog/archive/tasks/` holds parked, unfinished work (`--archived`). `backlog/tasks/` holds only open tasks.
+
+## Board workflow
+
+- **Finishing a task.** Set `-s Done` with checked criteria, then move it off the board with `backlog task archive ASKI-NN`, which files a Done task under `backlog/completed/`. `backlog cleanup` does the same in bulk but prompts interactively (it needs a TTY).
+- **Reopening a task.** `just backlog-check` fails when a task that is Done on `origin/main` is open on your branch. Reopen deliberately: `backlog task restore` it if needed, set the status, and run `backlog task edit ASKI-NN --append-notes "Reopened: <why>"`. The note is what tells the check the change is intended. `python3 -B Scripts/check-backlog.py --base origin/main --allow-reopen ASKI-NN` is the one-off override.
+- **Questions for the owner.** When a task cannot move until the owner rules or confirms something, record it with `backlog task ask ASKI-NN "<question>"` instead of a note. Open questions appear in `backlog task list --needs-feedback` and in the "Waiting on Human" section of `backlog statistics`. Record the ruling with `backlog task answer`.
+- **Decisions.** Record a choice that governs future work, such as a methodology ruling, with `backlog decision create`, and link it on the tasks it governs with `backlog task edit ASKI-NN --add-decision <id>`. When a ruling replaces an older one, run `backlog decision supersede <old> --with <new>`; do not edit the old record. Research verdicts and their frozen rules stay in `docs/Research/`; a decision record links to the note, it does not copy it.
+- **Labels.** `labels:` in `backlog.config.yml` is the canonical list. Use only those labels on open tasks, and do not repeat the task `type` (`spike`, `docs`, …) as a label. Every open task carries a `type`. Aski does not use milestones.
+- **Docs stay in `docs/`.** Project and research docs live under `docs/` and are linked with `--doc` or `--ref`. `backlog/docs/` is unused. Aski does not record `--modified-file`.
+- **Worker worktrees.** Commit a new task record on the branch the worktree starts from before dispatching a worker, so the worktree can run `backlog task view` and the two branches do not both add the same file (an add/add conflict at merge).
+
+## Checks
+
+`just backlog-check` runs [check-backlog.py](../../Scripts/check-backlog.py) without the Backlog CLI. It loads `backlog/tasks/`, `backlog/completed/` and `backlog/archive/tasks/` as one graph and fails on:
+
+- duplicate IDs in any of those folders, or a filename ID that disagrees with the record,
+- self-dependencies and dependency cycles,
+- dependencies on IDs that exist nowhere, or on archived tasks that are not Done,
+- a task that is Done on `origin/main` (override with `ASKI_BACKLOG_BASE`) but open here, unless it has a `Reopened:` note. Tasks this branch never touched are skipped, because a merge keeps the base status.
+
+`just check` and `just check-fast` run it. Its unit tests are part of `just test-infra`. `backlog doctor` checks duplicates and cycles too, but it needs the CLI and does not cover the dangling-dependency, archive or regression rules.
 
 ## Repo-specific configuration
 

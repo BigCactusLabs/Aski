@@ -6,7 +6,9 @@ title: >-
 status: To Do
 assignee: []
 created_date: '2026-11-24T20:45:57Z'
-updated_date: '2026-11-30T05:16:32Z'
+updated_date: '2026-12-20T15:24:29Z'
+field_updated_at:
+  content: '2026-12-20T15:24:29.835Z'
 labels:
   - research
   - matcher
@@ -16,6 +18,7 @@ references:
   - docs/Research/Results/2026-11-14-aski108-near-white/README.md
   - Tools/AskiToolSupport/FrozenRenderReference.swift
 priority: low
+type: spike
 ordinal: 112000
 ---
 
