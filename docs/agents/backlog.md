@@ -1,6 +1,6 @@
 # Backlog conventions
 
-Aski develops in the open: the task queue lives in-repo under `backlog/`, managed by the [Backlog.md CLI](https://github.com/MrLesk/Backlog.md) (`backlog` ≥ 1.47). Tasks use the `ASKI-NN` id prefix. (`ASTSK-NN` ids in `CHANGELOG.md` and `docs/Research/` refer to the pre-public private tracker; the two sequences are unrelated.)
+Aski develops in the open: the task queue lives in-repo under `backlog/`, managed by the [Backlog.md CLI](https://github.com/MrLesk/Backlog.md) (`backlog` ≥ 2.0; the repo was upgraded from 1.x on 2026-12-20 following the [2.0 migration guide](https://github.com/MrLesk/Backlog.md/blob/v2.0.0/MIGRATING-TO-2.0.md)). Tasks use the `ASKI-NN` id prefix. (`ASTSK-NN` ids in `CHANGELOG.md` and `docs/Research/` refer to the pre-public private tracker; the two sequences are unrelated.)
 
 ## Hard rules
 
@@ -28,7 +28,15 @@ backlog task edit ASKI-1 --status "In Progress"
 backlog task edit ASKI-1 --append-notes "Progress note"
 ```
 
-Rely on `--help` per subcommand for the full field surface; run `backlog instructions overview` once per session for the CLI's own agent guidance.
+Rely on `--help` per subcommand for the full field surface; run `backlog agent-instructions` once per session for the CLI's own agent guidance (it lists step guides such as `backlog agent-instructions task-finalization`). Backlog 2.0 has no MCP server; agents use the CLI.
+
+2.0 behavior that differs from 1.x:
+
+- **List flags on `task edit` replace the whole list.** `--label`, `--dep`, `--ref` and `--doc` replace; use `--add-label`/`--remove-label` (and the matching `--add-*`/`--remove-*`) to change one entry, and `--clear-labels`, `--clear-deps`, `--clear-ac` and so on to empty a list. An empty value such as `--label ""` rejects the entire edit. `--labels` remains the filter spelling on `task list`.
+- **Finishing needs checked criteria.** `task edit -s Done` refuses while any acceptance criterion or Definition of Done item is unchecked unless you pass `--force`. Do not use `--force` to close a task whose criteria describe unintegrated work (see the hard rules above).
+- **Assigned tasks need `--take-over`.** Editing a task someone else holds prints a revision; repeat the edit with `--take-over <revision>` only after checking the holder.
+- **Plain lists page at 50 items** and end with a `Next:` command. Pass `--max-count` or `--json` in scripts that need the whole set; `--json` output is versioned (`schemaVersion`, `kind`, and a `tasks` array for `task list`).
+- **Finished history** is under `backlog task list --completed` (`backlog/completed/`, created by `backlog task archive` or `backlog cleanup` on Done tasks); `--archived` lists parked, unfinished work in `backlog/archive/`. Aski keeps Done tasks in `backlog/tasks/` until someone archives them.
 
 ## Repo-specific configuration
 
