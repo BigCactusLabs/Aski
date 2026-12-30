@@ -14,3 +14,4 @@ check_active_branches: false
 active_branch_days: 30
 task_prefix: "ASKI"
 backlog_directory: "backlog"
+backlog_data_version: "v2.0.2"
