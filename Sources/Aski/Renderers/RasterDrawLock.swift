@@ -18,10 +18,31 @@ import os
 package enum RasterDrawLock {
     private static let lock = OSAllocatedUnfairLock()
 
+    #if DEBUG
+        private static let holder = OSAllocatedUnfairLock<UInt64?>(initialState: nil)
+
+        /// The `currentThreadID` of the thread that holds the lock, for tests that check what
+        /// a render does under it. Debug builds only.
+        static var holderThreadID: UInt64? { holder.withLock { $0 } }
+
+        static var currentThreadID: UInt64 {
+            var id: UInt64 = 0
+            pthread_threadid_np(nil, &id)
+            return id
+        }
+    #endif
+
     package static func withLock<Result>(_ body: () throws -> Result) rethrows -> Result {
         #if DEBUG
             lock.precondition(.notOwner)
+            return try lock.withLockUnchecked {
+                let id = currentThreadID
+                holder.withLock { $0 = id }
+                defer { holder.withLock { $0 = nil } }
+                return try body()
+            }
+        #else
+            return try lock.withLockUnchecked(body)
         #endif
-        return try lock.withLockUnchecked(body)
     }
 }

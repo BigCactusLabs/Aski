@@ -42,6 +42,14 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- **More `.originalImage` mask fallbacks keep their pixels, and a hidden one is not prepared
+  (ASKI-124).** A fallback that ImageIO decodes as an 8-bit indexed image, such as an opaque
+  palette PNG, now keeps the pixels of a direct draw when enlarged; an indexed image made in
+  memory does too when its rows have no padding. A synchronous image render with a mask ground
+  color and a hard-edged mask that covers every cell no longer decodes or copies its fallback.
+  The copy still reads everything the image's data provider serves. See "Concurrent rendering"
+  in the Rendering guide.
+
 - **CLI packaging names release archives by version (ASKI-119).** `just package-cli <new-dir> X.Y.Z`
   (`Scripts/package-cli.sh --version X.Y.Z`, or `ASKI_PACKAGE_VERSION` with `make`) names the
   archive `aski-X.Y.Z-macos-arm64.tar.gz` and refuses unless tag `vX.Y.Z` points at the
