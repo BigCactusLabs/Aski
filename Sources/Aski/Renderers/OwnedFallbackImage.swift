@@ -19,6 +19,7 @@ import UniformTypeIdentifiers
 ///   | --- | --- | --- | --- |
 ///   | Gray | 8 / 8 | none | default |
 ///   | RGB | 8 / 24 | none | default |
+///   | Indexed over RGB, unless `isPossibleCrop` | 8 / 8 | none | default |
 ///   | RGB | 8 / 32 | skipped, premultiplied or straight; first or last | default, 32-bit big or little |
 ///   | RGB, integer | 16 / 48 | none | 16-bit little |
 ///   | RGB, integer | 16 / 64 | skipped, premultiplied or straight; first or last | 16-bit little |
@@ -115,6 +116,9 @@ internal struct OwnedFallbackImage {
         switch (image.colorSpace?.model, image.bitsPerComponent, image.bitsPerPixel) {
         case (.monochrome, 8, 8), (.rgb, 8, 24):
             return alpha == .none && order == .orderDefault
+        case (.indexed, 8, 8):
+            return alpha == .none && order == .orderDefault && image.colorSpace?.baseColorSpace?.model == .rgb
+                && !isPossibleCrop(image)
         case (.rgb, 8, 32):
             return hasFourthComponent && [.orderDefault, .order32Big, .order32Little].contains(order)
         case (.rgb, 16, 48):
@@ -124,6 +128,21 @@ internal struct OwnedFallbackImage {
         default:
             return false
         }
+    }
+
+    /// Whether an 8-bit indexed image can be a crop. Core Graphics enlarges a crop differently
+    /// from a copy of its bytes, and an indexed one by far more than the few levels of the
+    /// other layouts.
+    ///
+    /// CGImage has no property for it. A crop has no `utType`. A crop of an image in memory
+    /// keeps that image's row bytes, so its rows are wider than its pixels unless it has the
+    /// full width, and then a copy matches. A crop of an ImageIO image has rows of its own
+    /// width, but so has a crop of that crop, where a crop of an image in memory would keep
+    /// the row bytes.
+    private static func isPossibleCrop(_ image: CGImage) -> Bool {
+        guard image.utType == nil else { return false }
+        let narrower = image.cropping(to: CGRect(x: 0, y: 0, width: image.width - 1, height: image.height))
+        return image.bytesPerRow != image.width || narrower?.bytesPerRow != image.bytesPerRow
     }
 
     /// Whether the image has a mask or masking color, which its bytes do not include. CGImage

@@ -154,19 +154,27 @@ fallback outside the lock, from a decoded copy if ImageIO created the image and 
 reproduce it, otherwise from your image itself.
 
 The direct copy lasts for one render and has a cost. For the layouts ImageIO and `CGContext`
-normally produce (8-bit gray; 8-bit RGB with or without alpha; 16-bit little-endian RGB; 10-bit
-RGB as HEIC decodes it), with no mask and no decode array, it holds the decoded image at full
-size, including any other bytes its data provider serves, and keeps the pixels of a direct draw.
-For anything else (a stencil, a masked or color-keyed image, an image with a decode array, an
-indexed, 1-bit, 16-bit big-endian or floating-point image, or a JPEG drawn smaller than its
-size) it is a bitmap the size of the output, drawn once. Each render of an undecoded image can
-decode it again, so decode it once yourself when you render it many times.
+normally produce (8-bit gray; 8-bit RGB with or without alpha; some 8-bit indexed RGB, described
+below; 16-bit little-endian RGB; 10-bit RGB as HEIC decodes it), with no mask and no decode array,
+it holds the decoded image at full size, including any other bytes its data provider serves, and
+keeps the pixels of a direct draw. For anything else (a stencil, a masked or color-keyed image, an
+image with a decode array, any other indexed image, a 1-, 2- or 4-bit, 16-bit big-endian or
+floating-point image, or a JPEG drawn smaller than its size) it is a bitmap the size of the output,
+drawn once. No copy is made when a mask ground color is set and a hard-edged mask covers every
+cell, because the fallback is then not visible. Each render of an undecoded image can decode it
+again, so decode it once yourself when you render it many times.
+
+An 8-bit indexed RGB image is copied when it is the image ImageIO decoded, such as an opaque
+palette PNG. One made in memory is copied only when its rows are exactly as wide as its pixels;
+with padded rows it is drawn once at the output's size. So is the image that
+`CGImage.cropping(to:)` returns for part of an ImageIO image.
 
 The output-sized bitmap can differ from a direct draw by a few levels at antialiased edges and
 in translucent pixels, and by more at hard color steps when it enlarges the image: up to 63 of
-255 for random 1-bit gray pixels in Aski's measurement. Two other images can differ whichever
-copy is made: an enlarged premultiplied image whose bytes come from a provider callback, and a
-deferred Core Image render, whose result depends on the regions requested.
+255 for random 1-bit gray pixels in Aski's measurement. Three other images can differ whichever
+copy is made: an enlarged crop (up to 6 of 255 for random RGB pixels), an enlarged premultiplied
+image whose bytes come from a provider callback, and a deferred Core Image render, whose result
+depends on the regions requested.
 
 Affected releases: Aski measured the defect on macOS 27.2.1. Apple developer forum thread
 [851778](https://developer.apple.com/forums/thread/851778) reports it on macOS 26.5.1 and

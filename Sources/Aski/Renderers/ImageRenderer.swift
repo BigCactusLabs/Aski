@@ -1102,8 +1102,12 @@ public extension ASCIIGrid {
             cellSize: CGSize(width: geometry.glyphWidth * scale, height: geometry.glyphHeight * scale),
             extent: extent
         )
+        // A hard mask is sampled at the nearest cell, so when it covers every cell the blend
+        // below takes no pixel from the inactive branch.
+        let showsFallback =
+            maskHasNonTransparentFallback(maskFallback) && (!maskUsesHardEdges || maskContainsCoverageBelowOne(self))
         var fallbackImage: OwnedFallbackImage?
-        if case .originalImage(let image, let sizing) = maskFallback {
+        if showsFallback, case .originalImage(let image, let sizing) = maskFallback {
             // Outside the lock: this runs whatever work the caller's image deferred.
             let canvas = fallbackCanvas(geometry: geometry)
             guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: inactiveContext) else {
@@ -1128,7 +1132,7 @@ public extension ASCIIGrid {
 
             inactiveContext.setFillColor(backgroundColor)
             inactiveContext.fill(canvas)
-            if let fallback = maskFallback, !fallback.isTransparentFallback {
+            if showsFallback, let fallback = maskFallback {
                 drawMaskFallbackOverlay(
                     fallback,
                     image: fallbackImage,

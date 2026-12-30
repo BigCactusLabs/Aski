@@ -1,5 +1,6 @@
 import Accelerate
 import CoreGraphics
+import CoreImage
 import Foundation
 import ImageIO
 import Testing
@@ -19,37 +20,32 @@ import UniformTypeIdentifiers
 
     // MARK: - Data providers
 
-    /// Bytes served through a data-provider callback. Every read checks whether another
-    /// thread can take RasterDrawLock while the callback is still running: if the render
-    /// holds the lock across the callback, that thread cannot. One such read settles the
-    /// result, so later reads do not wait again.
+    /// Bytes served through a data-provider callback. Every read checks whether the thread that
+    /// created the source, which is also the one that renders with it, holds RasterDrawLock at
+    /// that moment. A render on another thread that holds the lock does not count.
     private final class ProbedSource: @unchecked Sendable {
         let bytes: [UInt8]
-        let probes: Bool
+        #if DEBUG
+            private let renderThreadID = RasterDrawLock.currentThreadID
+            private var isLockHeld: Bool { RasterDrawLock.holderThreadID == renderThreadID }
+        #else
+            private var isLockHeld: Bool { false }
+        #endif
         private let state = NSLock()
         private var reads = 0
-        private var blocked = false
+        private var lockWasHeld = false
 
-        init(_ bytes: [UInt8], probes: Bool) {
+        init(_ bytes: [UInt8]) {
             self.bytes = bytes
-            self.probes = probes
         }
 
-        var result: (reads: Int, lockWasHeld: Bool) { state.withLock { (reads, blocked) } }
+        var result: (reads: Int, lockWasHeld: Bool) { state.withLock { (reads, lockWasHeld) } }
 
         func willRead() {
-            let isSettled = state.withLock {
+            let isHeld = isLockHeld
+            state.withLock {
                 reads += 1
-                return blocked
-            }
-            guard probes, !isSettled else { return }
-            let acquired = DispatchSemaphore(value: 0)
-            Thread.detachNewThread {
-                RasterDrawLock.withLock {}
-                acquired.signal()
-            }
-            if acquired.wait(timeout: .now() + 5) == .timedOut {
-                state.withLock { blocked = true }
+                lockWasHeld = lockWasHeld || isHeld
             }
         }
 
@@ -105,7 +101,7 @@ import UniformTypeIdentifiers
 
     /// An opaque gray image with 1, 2 or 4 bits per pixel.
     private static func packedGray(_ width: Int, _ height: Int, bits: Int) -> CGImage {
-        packedGray(ProbedSource(samples((width * bits + 7) / 8, height, channels: 1), probes: false), width, height, bits: bits)
+        packedGray(ProbedSource(samples((width * bits + 7) / 8, height, channels: 1)), width, height, bits: bits)
     }
 
     private static func packedGray(_ source: ProbedSource, _ width: Int, _ height: Int, bits: Int) -> CGImage {
@@ -132,13 +128,13 @@ import UniformTypeIdentifiers
 
     private static func opaque(_ width: Int, _ height: Int) -> CGImage {
         image(
-            ProbedSource(samples(width, height, channels: 4), probes: false).provider(), width, height, channels: 4,
+            ProbedSource(samples(width, height, channels: 4)).provider(), width, height, channels: 4,
             space: srgb, alpha: .noneSkipLast)
     }
 
     private static func gray(_ width: Int, _ height: Int) -> CGImage {
         image(
-            ProbedSource(samples(width, height, channels: 1), probes: false).provider(), width, height, channels: 1,
+            ProbedSource(samples(width, height, channels: 1)).provider(), width, height, channels: 1,
             space: CGColorSpaceCreateDeviceGray(), alpha: .none)
     }
 
@@ -208,41 +204,114 @@ import UniformTypeIdentifiers
         }
     }
 
-    @Test(arguments: Path.allCases)
-    func imageProviderIsNotReadUnderTheRasterLock(_ path: Path) {
-        let source = ProbedSource(Self.samples(200, 100, channels: 4), probes: true)
-        let output = path.render(
-            Self.image(source.provider(), 200, 100, channels: 4, space: Self.srgb, alpha: .noneSkipLast))
-        #expect(output.width > 1)
-        #expect(source.result.reads > 0)
-        #expect(!source.result.lockWasHeld)
+    // RasterDrawLock records its holder only in debug builds.
+    #if DEBUG
+        @Test(arguments: Path.allCases)
+        func imageProviderIsNotReadUnderTheRasterLock(_ path: Path) {
+            let source = ProbedSource(Self.samples(200, 100, channels: 4))
+            let output = path.render(
+                Self.image(source.provider(), 200, 100, channels: 4, space: Self.srgb, alpha: .noneSkipLast))
+            #expect(output.width > 1)
+            #expect(source.result.reads > 0)
+            #expect(!source.result.lockWasHeld)
+        }
+
+        /// Images that are drawn once at the output's size instead of copied.
+        @Test(arguments: Path.allCases, [false, true])
+        func packedProviderIsNotReadUnderTheRasterLock(_ path: Path, isStencil: Bool) throws {
+            let source = ProbedSource(Self.samples(100, 100, channels: 1))
+            let image =
+                isStencil
+                ? try #require(
+                    CGImage(
+                        maskWidth: 200, height: 100, bitsPerComponent: 4, bitsPerPixel: 4, bytesPerRow: 100,
+                        provider: source.provider(), decode: nil, shouldInterpolate: true))
+                : Self.packedGray(source, 200, 100, bits: 4)
+            let output = path.render(image)
+            #expect(output.width > 1)
+            #expect(source.result.reads > 0)
+            #expect(!source.result.lockWasHeld)
+        }
+
+        @Test(arguments: Path.allCases)
+        func maskProviderIsNotReadUnderTheRasterLock(_ path: Path) throws {
+            let source = ProbedSource(Self.samples(50, 25, channels: 1))
+            let mask = Self.image(source.provider(), 50, 25, channels: 1, space: CGColorSpaceCreateDeviceGray(), alpha: .none)
+            let output = path.render(try #require(Self.opaque(200, 100).masking(mask)))
+            #expect(output.width > 1)
+            #expect(source.result.reads > 0)
+            #expect(!source.result.lockWasHeld)
+        }
+
+        /// The probe itself: it reports a read under its own thread's lock, and not one that runs
+        /// while another thread holds the lock.
+        @Test func probeReportsOnlyItsOwnThreadsLock() {
+            let source = ProbedSource([1, 2, 3, 4])
+            let isLocked = DispatchSemaphore(value: 0)
+            let mayUnlock = DispatchSemaphore(value: 0)
+            Thread.detachNewThread {
+                RasterDrawLock.withLock {
+                    isLocked.signal()
+                    mayUnlock.wait()
+                }
+            }
+            isLocked.wait()
+            _ = source.provider().data
+            mayUnlock.signal()
+            #expect(source.result.reads > 0)
+            #expect(!source.result.lockWasHeld)
+
+            RasterDrawLock.withLock { _ = source.provider().data }
+            #expect(source.result.lockWasHeld)
+        }
+    #endif
+
+    // MARK: - Unused bytes
+
+    /// A hard mask that covers every cell shows none of the fallback, so a mask-ground render
+    /// does not read it. One uncovered cell or a soft mask does.
+    @Test func fullyCoveredMaskGroundDoesNotReadItsFallback() {
+        for (isHard, hole, isRead) in [(true, false, false), (true, true, true), (false, false, true)] {
+            let source = ProbedSource(Self.samples(200, 100, channels: 4))
+            let image = Self.image(source.provider(), 200, 100, channels: 4, space: Self.srgb, alpha: .noneSkipLast)
+            let cells = (0..<9).map { row in
+                (0..<24).map { column in
+                    ASCIICell(
+                        character: "#", displayColor: SIMD3(0.9, 0.5, 0.2), alpha: 0.5, brightness: 0.5,
+                        coverage: hole && row == 4 && column == 7 ? 0 : 1)
+                }
+            }
+            let grid = ASCIIGrid(
+                cells: cells, colorSpace: .sRGB, maskFallback: .originalImage(image, sizing: .fill),
+                maskGroundColor: CGColor(gray: 0.2, alpha: 1), maskUsesHardEdges: isHard)
+            let scaled = grid.renderImage(font: Self.font, backgroundColor: Self.background, scale: 1)
+            let fixed = grid.renderImage(font: Self.font, backgroundColor: Self.background, targetPixelWidth: 120)
+            #expect(scaled.width > 1 && fixed.width > 1)
+            #expect((source.result.reads > 0) == isRead, "hard \(isHard), hole \(hole)")
+        }
     }
 
-    /// Images that are drawn once at the output's size instead of copied.
-    @Test(arguments: Path.allCases, [false, true])
-    func packedProviderIsNotReadUnderTheRasterLock(_ path: Path, isStencil: Bool) throws {
-        let source = ProbedSource(Self.samples(100, 100, channels: 1), probes: true)
-        let image =
-            isStencil
-            ? try #require(
-                CGImage(
-                    maskWidth: 200, height: 100, bitsPerComponent: 4, bitsPerPixel: 4, bytesPerRow: 100,
-                    provider: source.provider(), decode: nil, shouldInterpolate: true))
-            : Self.packedGray(source, 200, 100, bits: 4)
-        let output = path.render(image)
-        #expect(output.width > 1)
-        #expect(source.result.reads > 0)
-        #expect(!source.result.lockWasHeld)
-    }
-
-    @Test(arguments: Path.allCases)
-    func maskProviderIsNotReadUnderTheRasterLock(_ path: Path) throws {
-        let source = ProbedSource(Self.samples(50, 25, channels: 1), probes: true)
-        let mask = Self.image(source.provider(), 50, 25, channels: 1, space: CGColorSpaceCreateDeviceGray(), alpha: .none)
-        let output = path.render(try #require(Self.opaque(200, 100).masking(mask)))
-        #expect(output.width > 1)
-        #expect(source.result.reads > 0)
-        #expect(!source.result.lockWasHeld)
+    /// Why the fallback can be skipped: under a hard mask that covers every cell, the blend
+    /// returns the same bytes whatever the inactive branch holds.
+    @Test func fullyCoveredBlendIgnoresTheInactiveBranch() throws {
+        let extent = CGRect(x: 0, y: 0, width: 347, height: 211)
+        let covered = ASCIIGrid(
+            cells: Array(
+                repeating: Array(
+                    repeating: ASCIICell(character: "#", displayColor: .zero, alpha: 1, brightness: 0, coverage: 1), count: 24),
+                count: 9),
+            colorSpace: .sRGB, maskUsesHardEdges: true)
+        let mask = CoverageImageBuilder.makeASCII(grid: covered, extent: extent, useHardEdges: true)
+        let provider = CGDataProvider(data: Data(Self.samples(347, 211, channels: 4, alpha: true)) as CFData)!
+        let active = Self.image(provider, 347, 211, channels: 4, space: Self.srgb, alpha: .premultipliedLast)
+        let blends = try [CIColor.clear, .black, .white, .red].map { color in
+            let blend = MaskCompositor.blendWithMask(
+                source: CIImage(cgImage: active), background: CIImage(color: color).cropped(to: extent), mask: mask, extent: extent)
+            let output = try #require(
+                EffectsRenderEngine.shared.context.createCGImage(blend, from: extent, format: .RGBA8, colorSpace: Self.srgb))
+            return try #require(output.dataProvider?.data as Data?)
+        }
+        for blend in blends { #expect(blend == blends[0]) }
     }
 
     // MARK: - Pixels
@@ -250,8 +319,9 @@ import UniformTypeIdentifiers
     enum Source: String, CaseIterable, Sendable {
         // Copied in their own layout; a JPEG only when it is not drawn smaller than its size.
         case opaque, displayP3Alpha, straightAlpha, gray, cropped, croppedGray, jpeg, png, alphaPNG, png16, heic, heic10
+        case indexed, palettePNG, gif
         // Drawn once at the output's size.
-        case stencil, softMasked, colorKeyed, maskedJPEG, packedGray, indexed
+        case stencil, softMasked, colorKeyed, maskedJPEG, packedGray
 
         /// The largest channel difference from a direct draw. A single draw of the whole image
         /// resamples hard color steps differently from per-cell draws when it enlarges the
@@ -261,7 +331,7 @@ import UniformTypeIdentifiers
             switch self {
             case .stencil: return 2
             case .softMasked, .maskedJPEG: return isEnlarged ? 4 : isFitted ? 2 : 0
-            case .colorKeyed, .packedGray, .indexed: return isEnlarged ? 15 : isFitted ? 2 : 0
+            case .colorKeyed, .packedGray: return isEnlarged ? 15 : isFitted ? 2 : 0
             case .jpeg: return isFitted && !isEnlarged ? 2 : 0
             default: return 0
             }
@@ -274,11 +344,19 @@ import UniformTypeIdentifiers
         private static let jpegData = Result { try encoded(opaqueImage(), as: .jpeg) }
         private static let pngData = Result { try encoded(opaqueImage(), as: .png) }
         private static let alphaPNGData = Result { try encoded(displayP3Alpha.make(), as: .png) }
-        private static let heicData = Result { try encoded(opaqueImage(), as: .heic) }
+        private static let palettePNGData = Result { try encoded(Source.indexed.make(), as: .png) }
+        private static let gifData = Result { try encoded(Source.indexed.make(), as: .gif) }
+        private static let heicData = Result { try storedHEIC("fallback-input-8bit") }
         private static let png16Data = Result { try encoded(sixteenBitImage(), as: .png) }
-        private static let heic10Data = Result { try encoded(sixteenBitImage(), as: .heic) }
+        private static let heic10Data = Result { try storedHEIC("fallback-input-10bit") }
 
-        /// ImageIO writes this as a 16-bit PNG and as a 10-bit HEIC.
+        /// `opaqueImage()` and `sixteenBitImage()` as ImageIO encoded them once, so that these
+        /// cases do not depend on the host's HEIC encoder.
+        private static func storedHEIC(_ name: String) throws -> Data {
+            try Data(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending(path: "Goldens/\(name).heic"))
+        }
+
+        /// ImageIO writes this as a 16-bit PNG.
         private static func sixteenBitImage() throws -> CGImage {
             let context = try #require(
                 CGContext(
@@ -290,7 +368,7 @@ import UniformTypeIdentifiers
 
         private static func opaqueImage() -> CGImage {
             image(
-                ProbedSource(opaqueSamples, probes: false).provider(), width, height, channels: 4, space: srgb,
+                ProbedSource(opaqueSamples).provider(), width, height, channels: 4, space: srgb,
                 alpha: .noneSkipLast)
         }
 
@@ -309,11 +387,11 @@ import UniformTypeIdentifiers
                     channels: 4, space: displayP3, alpha: .premultipliedLast)
             case .straightAlpha:
                 return image(
-                    ProbedSource(Self.alphaSamples, probes: false).provider(), width, height, channels: 4, space: srgb,
+                    ProbedSource(Self.alphaSamples).provider(), width, height, channels: 4, space: srgb,
                     alpha: .last)
             case .gray:
                 return image(
-                    ProbedSource(Self.graySamples, probes: false).provider(), width, height, channels: 1,
+                    ProbedSource(Self.graySamples).provider(), width, height, channels: 1,
                     space: CGColorSpaceCreateDeviceGray(), alpha: .none)
             case .croppedGray:
                 return try #require(Self.gray.make().cropping(to: CGRect(x: 33, y: 21, width: 401, height: 300)))
@@ -322,13 +400,13 @@ import UniformTypeIdentifiers
                 let table = (0..<256).flatMap { [UInt8($0), UInt8(255 - $0), UInt8($0 / 2)] }
                 let space = try #require(CGColorSpace(indexedBaseSpace: srgb, last: 255, colorTable: table))
                 return image(
-                    ProbedSource(Self.graySamples, probes: false).provider(), width, height, channels: 1, space: space,
+                    ProbedSource(Self.graySamples).provider(), width, height, channels: 1, space: space,
                     alpha: .none)
             case .stencil:
                 return try #require(
                     CGImage(
                         maskWidth: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
-                        provider: ProbedSource(Self.graySamples, probes: false).provider(), decode: nil,
+                        provider: ProbedSource(Self.graySamples).provider(), decode: nil,
                         shouldInterpolate: true))
             case .cropped:
                 return try #require(
@@ -342,9 +420,20 @@ import UniformTypeIdentifiers
             case .maskedJPEG: return try #require(try Self.jpeg.make().masking(FallbackImageLockTests.gray(200, 100)))
             case .png: return try undecoded(Self.pngData.get())
             case .alphaPNG: return try undecoded(Self.alphaPNGData.get())
-            case .heic: return try undecoded(Self.heicData.get())
+            case .palettePNG:
+                let image = try undecoded(Self.palettePNGData.get())
+                try #require(image.colorSpace?.model == .indexed)
+                return image
+            case .gif: return try undecoded(Self.gifData.get())
+            case .heic:
+                let image = try undecoded(Self.heicData.get())
+                try #require(image.pixelFormatInfo == .packed && image.bitsPerComponent == 8 && image.bitsPerPixel == 32)
+                return image
             case .png16: return try undecoded(Self.png16Data.get())
-            case .heic10: return try undecoded(Self.heic10Data.get())
+            case .heic10:
+                let image = try undecoded(Self.heic10Data.get())
+                try #require(image.pixelFormatInfo == .RGB101010)
+                return image
             }
         }
     }
@@ -529,6 +618,49 @@ import UniformTypeIdentifiers
         }
     }
 
+    /// An 8-bit image with a color table of `last + 1` entries.
+    private static func indexed(
+        _ width: Int, _ height: Int, indices: [UInt8], last: Int = 255, base: CGColorSpace = srgb, interpolates: Bool = true
+    ) throws -> CGImage {
+        let table = (0...last).flatMap { [UInt8($0 * 255 / last), UInt8(255 - $0 * 255 / last), UInt8($0 * 37 % 256)] }
+        let space = try #require(CGColorSpace(indexedBaseSpace: base, last: last, colorTable: table))
+        return image(
+            ProbedSource(indices).provider(), width, height, channels: 1, space: space, alpha: .none, interpolates: interpolates)
+    }
+
+    /// Indexed images are copied with their color table. With `last` 150 some indices are past
+    /// its end.
+    @Test(arguments: [255, 150], [false, true])
+    func copiedIndexedLayoutsEqualDirectDraw(last: Int, interpolates: Bool) throws {
+        let indices = (0..<101 * 67).map { UInt8(truncatingIfNeeded: $0 * 39) }
+        try #require(Set(indices).count == 256)
+        try #require(last == 255 || indices.contains { $0 > last })
+        for base in [Self.srgb, Self.displayP3, CGColorSpaceCreateDeviceRGB()] {
+            let image = try Self.indexed(101, 67, indices: indices, last: last, base: base, interpolates: interpolates)
+            for sizing in [BackgroundSizing.fill, .stretch, .fit] {
+                for scale in [CGFloat(2), 7, 20] {
+                    Self.expectEqual(try Self.tilePair({ image }, sizing: sizing, scale: scale), "\(sizing), \(scale)")
+                }
+            }
+        }
+    }
+
+    /// An indexed crop is drawn at the output's size: a copy of its bytes, enlarged, differs
+    /// from a direct draw by up to 91.
+    @Test(arguments: [false, true])
+    func croppedIndexedFallbackIsNotCopied(isDecoded: Bool) throws {
+        let whole = try Self.indexed(101, 67, indices: Self.samples(101, 67, channels: 1))
+        let image = isDecoded ? try Self.undecoded(Self.encoded(whole, as: .png)) : whole
+        try #require(image.colorSpace?.model == .indexed)
+        let cropped = try #require(image.cropping(to: CGRect(x: 3, y: 4, width: 51, height: 21)))
+        for sizing in [BackgroundSizing.fill, .stretch, .fit] {
+            for scale in [CGFloat(7), 20] {
+                let tile = try Self.tilePair({ cropped }, sizing: sizing, scale: scale)
+                Self.expectEqual(tile, within: 15, "\(sizing), \(scale)")
+            }
+        }
+    }
+
     /// Core Graphics draws no coverage for these images into an alpha-only bitmap although
     /// they are opaque.
     @Test(arguments: [1, 2, 4])
@@ -543,7 +675,7 @@ import UniformTypeIdentifiers
     @Test func maskWithMorePixelsThanItsImageKeepsItsDetail() throws {
         let bytes = (0..<260).flatMap { y in (0..<310).map { x in UInt8((x / 5 + y / 5) % 2 == 0 ? 255 : 10) } }
         let mask = Self.image(
-            ProbedSource(bytes, probes: false).provider(), 310, 260, channels: 1, space: CGColorSpaceCreateDeviceGray(),
+            ProbedSource(bytes).provider(), 310, 260, channels: 1, space: CGColorSpaceCreateDeviceGray(),
             alpha: .none)
         let image = try #require(Self.opaque(31, 26).masking(mask))
         let tile = try Self.tilePair({ image }, sizing: .fill, scale: 12, columns: 31, rows: 26)
@@ -562,7 +694,7 @@ import UniformTypeIdentifiers
     @Test func fallbackKeepsItsInterpolationFlag() throws {
         let bytes = (0..<16).flatMap { y in (0..<16).flatMap { x in [UInt8](repeating: (x + y) % 2 == 0 ? 255 : 0, count: 4) } }
         let image = Self.image(
-            ProbedSource(bytes, probes: false).provider(), 16, 16, channels: 4, space: Self.srgb, alpha: .premultipliedLast,
+            ProbedSource(bytes).provider(), 16, 16, channels: 4, space: Self.srgb, alpha: .premultipliedLast,
             interpolates: false)
         let tile = try Self.tilePair({ image }, sizing: .stretch, scale: 2, columns: 4, rows: 4)
         Self.expectEqual(tile)
