@@ -173,13 +173,28 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   braille dots, mask fallbacks, tiles and tile coverage, and while `RasterizedCharacterSet`
   rasterises its glyphs. Concurrent renders return the same bytes as serial ones, and
   single-threaded output is unchanged. That drawing step now runs one render at a time across
-  the process; conversion, Core Image effects and encoding are not serialised. Two limits
-  remain, both described under "Concurrent rendering" in the Rendering guide: Core Graphics
+  the process; conversion, Core Image effects and encoding are not serialised. One limit
+  remains, described under "Concurrent rendering" in the Rendering guide: Core Graphics
   or Core Text drawing your app does on another thread is outside the lock and can still
-  corrupt either output, and an `.originalImage` mask fallback is drawn while the lock is
-  held, so pass an already-decoded bitmap when rendering from several threads (ASKI-118).
+  corrupt either output. (The `.originalImage` mask fallback no longer does deferred image
+  work under the lock; see the ASKI-118 entry below.)
   This was also the cause of the intermittent one-pixel `MaskSnapshotTests` failure in
   `just check`. No public API changes.
+
+- **`.originalImage` mask fallbacks no longer do image work under the raster lock (ASKI-118).**
+  The image and tile renderers copy the fallback into memory Aski owns once per render,
+  before the process-wide raster lock is taken, and the locked step draws only that copy. An
+  ImageIO decode, a deferred Core Image render or a data-provider callback no longer runs
+  while other renders wait, and a data provider may itself render with Aski. Undecoded JPEG
+  and HEIC fallbacks render several times faster (12 MP, debug build: 135 to 1,017 ms before,
+  18 to 35 ms after for JPEG); a plain RGBA bitmap costs under 0.5 ms more. Unmasked 8-bit
+  gray and 8-, 10- and 16-bit RGB images keep the pixels of the previous direct draw, and
+  existing goldens are unchanged. **Output change for other layouts:** stencils, masked,
+  color-keyed, indexed, packed-gray and floating-point images, and JPEGs drawn smaller than
+  their size, are drawn once at the output's size. A channel can differ from the previous
+  per-cell draw by a few levels, or by more at hard color steps when the image is enlarged
+  (up to 63 of 255 on random 1-bit noise). If the copy cannot be made, the render returns
+  the 1×1 fallback image. See "Concurrent rendering" in the Rendering guide.
 
 - **An ImageIO-backed background renders the same whatever the process holds (ASKI-115).**
   Core Image read a lazily decoded ImageIO image (a JPEG, or a HEIC at photo size, from
