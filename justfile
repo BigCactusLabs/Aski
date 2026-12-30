@@ -100,11 +100,12 @@ release-preflight *args:
     ./Scripts/repo-doctor.sh {{ args }}
 
 # Build a relocatable CLI candidate; output_dir must not already exist.
-# Export the argument so paths are not interpolated as shell code.
+# An optional release_version (X.Y.Z) names the archive and requires tag vX.Y.Z at HEAD.
+# Export the arguments so they are not interpolated as shell code.
 # [no-cd]: a relative output_dir resolves against the invoking directory.
 [no-cd]
-package-cli $output_dir:
-    "{{ justfile_directory() }}/Scripts/package-cli.sh" --output-dir "$output_dir"
+package-cli $output_dir $release_version="":
+    "{{ justfile_directory() }}/Scripts/package-cli.sh" --output-dir "$output_dir" ${release_version:+--version "$release_version"}
 
 # Portable script regression tests (Python 3 standard library; fake Apple tools).
 # Separate from the unchanged, macOS-only acceptance gate.

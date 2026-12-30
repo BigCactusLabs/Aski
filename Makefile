@@ -70,8 +70,9 @@ release-preflight:
 	just release-preflight
 
 package-cli: export ASKI_PACKAGE_DESTINATION := $(value ASKI_PACKAGE_OUTPUT)
+package-cli: export ASKI_PACKAGE_RELEASE := $(value ASKI_PACKAGE_VERSION)
 package-cli:
-	just package-cli "$${ASKI_PACKAGE_DESTINATION:?Set ASKI_PACKAGE_OUTPUT to a new output directory}"
+	just package-cli "$${ASKI_PACKAGE_DESTINATION:?Set ASKI_PACKAGE_OUTPUT to a new output directory}" "$$ASKI_PACKAGE_RELEASE"
 
 test-infra:
 	just test-infra

@@ -99,7 +99,7 @@ holds the frozen research recipe; it is not a public preset API.
 | `just regen-repo-map` / `just repo-map-check` | Generate or validate the top-level declaration map of `Sources/Aski/` | [BuildRepoMap](../../Tools/BuildRepoMap/) |
 | `just docc` | Resolve the public catalog against Aski's symbol graph | [validate-docc.sh](../../Scripts/validate-docc.sh); optional release exports in [CONTRIBUTING](../../CONTRIBUTING.md#pull-requests-and-releases) |
 | `just doctor --check toolchain` / `just release-preflight` | Selected diagnostics / full preflight, including Metal byte comparison | [repo-doctor.sh](../../Scripts/repo-doctor.sh), [failure guide](validation.md#diagnose-a-failure) |
-| `just package-cli <new-output-dir>` | Build and smoke-test a relocatable CLI archive | [package-cli.sh](../../Scripts/package-cli.sh), [distribution guide](../guides/distribution.md) |
+| `just package-cli <new-output-dir> [X.Y.Z]` | Build and smoke-test a relocatable CLI archive and its `.sha256` file; a version names the archive and requires tag `vX.Y.Z` at `HEAD` | [package-cli.sh](../../Scripts/package-cli.sh), [distribution guide](../guides/distribution.md) |
 | `just bench` / `just bench --smoke` | Capture complete evidence from `AskiBenchmarks`; no numeric budget verdict | [validate-benchmarks.py](../../Scripts/validate-benchmarks.py), [benchmark definitions](../../Benchmarks/AskiBenchmarks/), [contract](../benchmark-validation.md) |
 | `just test-infra` | Portable script regression suite with fake Apple tools | [Scripts/tests](../../Scripts/tests/), [validation limits](validation.md#what-can-run-without-a-mac) |
 

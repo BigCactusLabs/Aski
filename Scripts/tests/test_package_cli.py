@@ -216,8 +216,16 @@ class PackageCLITests(unittest.TestCase):
             self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result.stdout + result.stderr
 
-    def package(self, expected=0, **env):
-        return self.run_script("--output-dir", str(self.output), expected=expected, **env)
+    def package(self, *args, expected=0, **env):
+        return self.run_script("--output-dir", str(self.output), *args, expected=expected, **env)
+
+    def assert_checksum_file(self, archive):
+        checksum = archive.with_name(f"{archive.name}.sha256")
+        self.assertEqual({p.name for p in self.output.iterdir()}, {archive.name, checksum.name})
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        self.assertEqual(checksum.read_text(), f"{digest}  {archive.name}\n")
+        subprocess.run(["shasum", "-a", "256", "-c", checksum.name], cwd=self.output,
+                       check=True, capture_output=True, timeout=10)
 
     def events(self, tool):
         log = Path(self.env["MOCK_LOG"])
@@ -232,7 +240,9 @@ class PackageCLITests(unittest.TestCase):
     def test_help_and_invalid_arguments_do_not_build(self):
         self.assertIn("Usage:", self.run_script("--help"))
         for args in ((), ("--output-dir",), ("--unknown",),
-                     ("--output-dir", "one", "--output-dir", "two")):
+                     ("--output-dir", "one", "--output-dir", "two"),
+                     ("--output-dir", "one", "--version"),
+                     ("--output-dir", "one", "--version", "1.2.3", "--version", "1.2.3")):
             with self.subTest(args=args):
                 self.run_script(*args, expected=64)
         self.assertFalse(self.events("xcrun"))
@@ -244,10 +254,7 @@ class PackageCLITests(unittest.TestCase):
                 self.package(MOCK_BUNDLE_LAYOUT=layout)
                 stem = f"aski-{self.commit[:12]}-macos-arm64"
                 archive = self.output / f"{stem}.tar.gz"
-                self.assertEqual({p.name for p in self.output.iterdir()}, {archive.name, "SHA256SUMS"})
-                digest, filename = (self.output / "SHA256SUMS").read_text().split()
-                self.assertEqual(filename, archive.name)
-                self.assertEqual(digest, hashlib.sha256(archive.read_bytes()).hexdigest())
+                self.assert_checksum_file(archive)
                 unpacked = self.home / f"consumer {layout}"
                 unpacked.mkdir()
                 subprocess.run(["tar", "-xzf", str(archive), "-C", str(unpacked)], check=True, timeout=10)
@@ -265,6 +272,7 @@ class PackageCLITests(unittest.TestCase):
                 self.assertEqual((product / prefix / "generated-extra.dat").read_text(), "generated bundle resource")
                 info = (product / "release-info.txt").read_text()
                 self.assertIn(self.commit, info)
+                self.assertNotIn("\nversion: ", info)
                 self.assertIn("architecture: arm64\n", info)
                 self.assertIn(f"resource bundle layout: {'Contents/Resources' if layout == 'contents' else 'flat'})", info)
         builds = [event["args"] for event in self.events("xcrun") if event["args"][:2] == ["swift", "build"]]
@@ -279,6 +287,67 @@ class PackageCLITests(unittest.TestCase):
         self.assertEqual([event["args"][0] for event in smoke], ["--help", "render", "inspect"] * 2)
         self.assertTrue(all(not event["private_paths_remaining"] for event in smoke))
         self.assertTrue(all("/unpacked/" in event["path"] for event in smoke))
+
+    def test_version_names_archive_directory_and_checksum(self):
+        self.git("tag", "v1.2.3")
+        self.git("-c", "user.name=Packaging Test", "-c", "user.email=packaging@example.invalid",
+                 "-c", "tag.gpgsign=false", "tag", "-a", "v1.2.4", "-m", "annotated fixture")
+        for kind, version in (("lightweight", "1.2.3"), ("annotated", "1.2.4")):
+            with self.subTest(tag=kind):
+                self.output = self.home / f"release output {kind}"
+                printed = self.package("--version", version)
+                stem = f"aski-{version}-macos-arm64"
+                archive = self.output / f"{stem}.tar.gz"
+                self.assertIn(f"{archive}\n{archive}.sha256\n", printed)
+                self.assert_checksum_file(archive)
+                unpacked = self.home / f"consumer {kind}"
+                unpacked.mkdir()
+                subprocess.run(["tar", "-xzf", str(archive), "-C", str(unpacked)], check=True, timeout=10)
+                self.assertEqual([p.name for p in unpacked.iterdir()], [stem])
+                info = (unpacked / stem / "release-info.txt").read_text()
+                self.assertIn(f"\nversion: {version}\nsource-commit: {self.commit}\n", info)
+
+    def test_version_requires_its_tag_on_the_packaged_commit(self):
+        # A branch with the tag's name must not satisfy the tag lookup.
+        self.git("branch", "v1.2.3")
+        self.assertIn("tag v1.2.3 does not exist", self.package("--version", "1.2.3", expected=1))
+        self.git("tag", "v1.2.4")
+        self.git("-c", "user.name=Packaging Test", "-c", "user.email=packaging@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "later")
+        self.assertIn("tag v1.2.4 points at", self.package("--version", "1.2.4", expected=1))
+        self.assertFalse(self.events("xcrun"))
+        self.assertFalse(self.output.exists())
+
+    def test_tag_moved_during_build_blocks_publication(self):
+        self.git("tag", "v1.2.3")
+        later = self.git("-c", "user.name=Packaging Test", "-c", "user.email=packaging@example.invalid",
+                         "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "later").stdout.strip()
+        ready, release = self.home / "ready", self.home / "release"
+        process = subprocess.Popen(
+            self.command("--output-dir", str(self.output), "--version", "1.2.3"), cwd=self.home,
+            env={**self.env, "MOCK_READY": str(ready), "MOCK_STOPPED": str(self.home / "stopped"),
+                 "MOCK_RELEASE": str(release)},
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, start_new_session=True)
+        try:
+            deadline = time.monotonic() + 10
+            while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.02)
+            self.assertTrue(ready.exists(), "mock build did not start")
+            self.git("tag", "-f", "v1.2.3", later)
+        finally:
+            release.touch()
+            output = process.communicate(timeout=60)[0]
+        self.assertEqual(process.returncode, 1, output)
+        self.assertIn("tag v1.2.3 points at", output)
+        self.assertFalse(self.output.exists())
+
+    def test_malformed_version_is_rejected_before_build(self):
+        for version in ("", "1.2", "1.2.3.4", "v1.2.3", "01.2.3", "1.2.x", "1..3", "1.2.3-", "1.2.3-beta.1",
+                        "1.2.3+build", "1.2.3 ", "1.2.3\n", "../1.2.3", "--help"):
+            with self.subTest(version=version):
+                self.package("--version", version, expected=64)
+        self.assertFalse(self.events("xcrun"))
+        self.assertFalse(self.output.exists())
 
     def test_existing_output_and_symlink_are_never_overwritten(self):
         self.output.mkdir()

@@ -162,9 +162,12 @@ Current checkouts no longer use the shared `/tmp/aski-docc-markdown` location re
 in the historical v0.7.0 notes.
 
 For a relocatable CLI candidate, run `just package-cli /tmp/aski-cli-candidate` from a
-clean checkout after those gates, using a new destination. The
+clean checkout after those gates, using a new destination. On the tagged release commit,
+`just package-cli /tmp/aski-cli-X.Y.Z X.Y.Z` names the archive after the version. The
 [distribution guide](docs/guides/distribution.md) covers resource packaging, the extracted
-smoke test, metadata, Swift Package Index configuration, and remaining release steps.
+smoke test, metadata, Swift Package Index configuration, and the
+[release checklist](docs/guides/distribution.md#release-checklist) for verifying and
+uploading the archive and its `.sha256` file.
 These commands do not publish a release. Packaging and earlier commits' checks do not
 establish that the current commit passed the acceptance gate.
 

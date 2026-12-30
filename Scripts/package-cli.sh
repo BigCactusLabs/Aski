@@ -5,11 +5,13 @@ unset CDPATH
 
 usage() {
     cat <<'USAGE'
-Usage: Scripts/package-cli.sh --output-dir NEW_DIRECTORY
+Usage: Scripts/package-cli.sh --output-dir NEW_DIRECTORY [--version X.Y.Z]
 
 Build a macOS CLI release candidate from the clean, committed checkout.
 The output directory must not exist; its parent must already exist.
-It receives an archive and SHA256SUMS only after an extracted render smoke check.
+It receives <stem>.tar.gz and <stem>.tar.gz.sha256 only after an extracted render
+smoke check. The stem is aski-<commit prefix>-macos-arm64, or aski-X.Y.Z-macos-arm64
+with --version, which requires the tag vX.Y.Z to exist and point at the checked-out commit.
 
 Requires an Apple silicon Mac, full Xcode with the package's Swift toolchain, and Git.
 The candidate is arm64-only; it is not a universal binary.
@@ -20,6 +22,7 @@ USAGE
 
 die() { printf 'package-cli: %s\n' "$*" >&2; exit 1; }
 output_arg=""
+release_version=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --output-dir)
@@ -28,6 +31,13 @@ while [ "$#" -gt 0 ]; do
                 exit 64
             fi
             output_arg="$2"; shift 2 ;;
+        --version)
+            if [ "$#" -lt 2 ] || [ -n "$release_version" ] ||
+                [[ ! "$2" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+                printf 'package-cli: supply --version once as X.Y.Z, without a leading v\n' >&2
+                exit 64
+            fi
+            release_version="$2"; shift 2 ;;
         -h|--help) usage; exit 0 ;;
         *) printf 'package-cli: unknown argument: %s\n' "$1" >&2; exit 64 ;;
     esac
@@ -58,6 +68,14 @@ require_clean() {
 }
 require_clean
 source_commit="$(git -C "$repo_root" rev-parse --verify HEAD)"
+require_release_tag() {
+    [ -n "$release_version" ] || return 0
+    local tag="v$release_version" tag_commit
+    tag_commit="$(git -C "$repo_root" rev-parse --verify --quiet "refs/tags/$tag^{commit}")" ||
+        die "tag $tag does not exist or is not a commit; create it before packaging this version"
+    [ "$tag_commit" = "$source_commit" ] || die "tag $tag points at $tag_commit, not the checked-out $source_commit"
+}
+require_release_tag
 xcode_version="$(xcodebuild -version)" || die "select a full Xcode installation"
 swift_version="$(xcrun swift --version)" || die "selected Xcode has no Swift toolchain"
 build_os="$(sw_vers -productVersion)"
@@ -69,8 +87,8 @@ owned_output=""
 stop_build() {
     if [ -n "$build_pid" ]; then
         kill -TERM -- "-$build_pid" 2>/dev/null || true
-        local attempt
-        for attempt in 1 2 3 4 5; do
+        local _
+        for _ in 1 2 3 4 5; do
             kill -0 -- "-$build_pid" 2>/dev/null || break
             sleep 0.1
         done
@@ -120,7 +138,7 @@ case "$bin_dir" in "$work_root/build"/*) ;; *) die "binary directory escaped the
 [ -d "$bin_dir/Aski_Aski.bundle" ] && [ ! -L "$bin_dir/Aski_Aski.bundle" ] || die "Aski_Aski.bundle is missing"
 architecture="$(xcrun lipo -archs "$bin_dir/aski")"
 [ "$architecture" = arm64 ] || die "expected an arm64-only executable, got: $architecture"
-stem="aski-${source_commit:0:12}-macos-$architecture"
+stem="aski-${release_version:-${source_commit:0:12}}-macos-$architecture"
 package_dir="$work_root/stage/$stem"
 mkdir "$package_dir"
 cp "$bin_dir/aski" "$package_dir/aski"
@@ -150,9 +168,11 @@ for resource in Fonts/CourierPrime-Regular.ttf Fonts/OFL.txt Kernels/default.met
     [ -s "$resources/$resource" ] || die "missing resource: $resource"
 done
 cmp -s "$source_root/Sources/Aski/PrivacyInfo.xcprivacy" "$resources/PrivacyInfo.xcprivacy" || die "privacy manifest changed"
+identity="source-commit: $source_commit"
+[ -z "$release_version" ] || identity="version: $release_version"$'\n'"$identity"
 cat > "$package_dir/release-info.txt" <<INFO
 Aski CLI release candidate
-source-commit: $source_commit
+$identity
 architecture: $architecture
 build-macos: $build_os
 configuration: release
@@ -197,13 +217,14 @@ smoke_cli="$work_root/unpacked/$stem/aski"
 )
 require_clean
 [ "$(git -C "$repo_root" rev-parse --verify HEAD)" = "$source_commit" ] || die "HEAD changed during packaging"
+require_release_tag
 (
     cd "$work_root/output"
-    shasum -a 256 "$stem.tar.gz" > SHA256SUMS
+    shasum -a 256 "$stem.tar.gz" > "$stem.tar.gz.sha256"
 )
 # mkdir reserves the new destination without replacing a concurrent creation.
 mkdir "$output_dir" || die "could not create the new output directory"
 owned_output="$output_dir"
-cp "$archive" "$work_root/output/SHA256SUMS" "$output_dir/"
+cp "$archive" "$archive.sha256" "$output_dir/"
 owned_output=""
-printf '%s\n' "$output_dir/$stem.tar.gz" "$output_dir/SHA256SUMS"
+printf '%s\n' "$output_dir/$stem.tar.gz" "$output_dir/$stem.tar.gz.sha256"
