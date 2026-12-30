@@ -30,13 +30,25 @@ The script can also be called directly:
 ./Scripts/package-cli.sh --output-dir /tmp/aski-cli-candidate
 ```
 
+On a tagged release commit, add the version (without the leading `v`) to name the
+archive after the release:
+
+```bash
+just package-cli /tmp/aski-cli-X.Y.Z X.Y.Z
+```
+
+The script form is `--version X.Y.Z`. The packager then refuses to build unless the
+tag `vX.Y.Z` exists in the local repository and points at the checked-out commit.
+It accepts three plain numbers only; no release tag so far has a pre-release suffix.
+
 Use one invocation, with a fresh destination for each candidate. Paths containing
 spaces are supported when quoted, and a relative path resolves against the
-directory you run the command from. The Makefile wrapper accepts the destination as
-an environment/make variable:
+directory you run the command from. The Makefile wrapper accepts the destination and
+the optional version as environment/make variables:
 
 ```bash
 make package-cli ASKI_PACKAGE_OUTPUT=/tmp/aski-cli-candidate
+make package-cli ASKI_PACKAGE_OUTPUT=/tmp/aski-cli-X.Y.Z ASKI_PACKAGE_VERSION=X.Y.Z
 ```
 
 The packager is separate from `just check`: it does not run the full test suite,
@@ -53,12 +65,13 @@ a fresh build but gives the packaging smoke test a stronger isolation boundary.
 
 On success, the new output directory contains:
 
-- `aski-<commit-prefix>-macos-arm64.tar.gz`
-- `SHA256SUMS`
+- `aski-<commit-prefix>-macos-arm64.tar.gz`, or `aski-X.Y.Z-macos-arm64.tar.gz`
+  when a version was given
+- the same name with `.sha256` appended: the archive's checksum in `shasum -a 256` format
 
-The placeholder above describes the filename; it is not literal shell input.
+The placeholders above describe the filenames; they are not literal shell input.
 The architecture is read from the built executable and must be `arm64`. The archive holds one
-directory containing the executable, its adjacent `Aski_Aski.bundle`, project and
+directory, named like the archive without `.tar.gz`, containing the executable, its adjacent `Aski_Aski.bundle`, project and
 font license notices, and `release-info.txt`.
 
 Keep the executable and its resource bundle together. The bundle contains the
@@ -78,8 +91,8 @@ The script checks the required resources against the source snapshot before
 creating the archive. That check matters because some runtime paths can fall back
 to a system font or a different rendering implementation when a resource is absent.
 
-`release-info.txt` records the full source commit and the actual build toolchain,
-OS, and architecture. Use that file to identify the candidate. The CLI's current
+`release-info.txt` records the release version when one was given, the full source
+commit, and the actual build toolchain, OS, and architecture. Use that file to identify the candidate. The CLI's current
 `--version` probes Git in the **working directory**: outside a repository it can
 say `unknown`, and inside another repository it can report that repository's
 commit. It is not a build-version attestation.
@@ -108,6 +121,66 @@ Primary implementation references:
 - [SwiftPM resource bundle naming](https://github.com/swiftlang/swift-package-manager/blob/main/Sources/PackageLoading/PackageBuilder.swift)
 - [Aski resource declarations](../../Package.swift)
 
+## Release checklist
+
+Attach a CLI archive to a GitHub Release in this order. Replace `X.Y.Z` throughout.
+
+### 1. Build
+
+1. Commit the changelog entry and `docs/release-notes/vX.Y.Z.md`. State in the notes'
+   Assets section whether a CLI archive will be attached.
+2. Run the [release gates](../../CONTRIBUTING.md#pull-requests-and-releases) on that
+   commit, then tag it `vX.Y.Z`.
+3. With that commit checked out and the tree clean, build the archive:
+
+   ```bash
+   just package-cli /tmp/aski-cli-X.Y.Z X.Y.Z
+   ```
+
+### 2. Verify
+
+The packager has already compared the bundled resources with the source, extracted the
+archive into a temporary directory after deleting its build, and checked `--help`, a text
+and PNG render, and JSON inspection from there. It does not check the checksum file or
+look at the picture. Repeat these steps by hand on the files you will upload:
+
+1. Check the checksum from the output directory:
+
+   ```bash
+   cd /tmp/aski-cli-X.Y.Z
+   shasum -a 256 -c aski-X.Y.Z-macos-arm64.tar.gz.sha256
+   ```
+
+2. Extract into a new temporary directory outside the checkout and render an image of
+   your own. Open both outputs, and check the version and commit in `release-info.txt`:
+
+   ```bash
+   smoke_dir="$(mktemp -d)"
+   tar -xzf aski-X.Y.Z-macos-arm64.tar.gz -C "$smoke_dir"
+   cd "$smoke_dir"
+   cat aski-X.Y.Z-macos-arm64/release-info.txt
+   ./aski-X.Y.Z-macos-arm64/aski render /path/to/photo.jpg \
+     --columns 80 --output result.txt --render-png result.png
+   ```
+
+3. Copy both files to another Apple silicon Mac without the source checkout and repeat
+   steps 1 and 2 there. The packager cannot do this.
+4. Settle the signing question. The archive is neither Developer ID signed nor notarized;
+   whether to publish it that way is still open. See
+   [Publication and Homebrew](#publication-and-homebrew) for what Gatekeeper blocks.
+
+### 3. Upload
+
+The GitHub Release for the pushed tag must already exist. From the output directory, which
+is outside the checkout, so the command names the repository:
+
+```bash
+gh release upload vX.Y.Z --repo BigCactusLabs/Aski \
+  aski-X.Y.Z-macos-arm64.tar.gz aski-X.Y.Z-macos-arm64.tar.gz.sha256
+```
+
+Upload the bytes you verified. A rebuild needs a new checksum and the same verification.
+
 ## Publication and Homebrew
 
 The packager creates a local candidate. It does not create a tag, sign or notarize
@@ -122,10 +195,9 @@ formula installs, are not quarantined. Until Developer ID signing and
 notarization exist, point users at the formula or a `curl` download rather than
 a browser link.
 
-Before publication, record native gate results for the final commit, test the
-archive on another Mac without the source checkout, choose and verify the signing
-and distribution approach, and commit the matching changelog and release notes.
-Keep the archive checksum paired with the exact final bytes; any packaging or
+Before publication, record native gate results for the final commit and complete the
+[release checklist](#release-checklist), including the second-Mac test and the signing
+decision. Keep the archive checksum paired with the exact final bytes; any packaging or
 signing change requires a new checksum and validation.
 
 The existing [BigCactusLabs tap](https://github.com/BigCactusLabs/homebrew-tap) can

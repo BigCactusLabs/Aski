@@ -186,6 +186,35 @@ the revision that built the executable or a semantic-version release string. For
 relocatable package with recorded build identity, see the repository's
 [distribution guide](https://github.com/BigCactusLabs/Aski/blob/main/docs/guides/distribution.md).
 
+## Install with Mint
+
+[Mint](https://github.com/yonaskolb/Mint) can build a tagged release and link an
+`aski` command without a checkout. Checked with Mint 0.18.0, Swift 6.4.4, and Aski `v0.8.0`
+on an Apple silicon Mac:
+
+```bash
+mint install BigCactusLabs/Aski@v0.8.0 aski
+aski render photo.jpg --columns 80
+```
+
+Add Mint's link directory, `~/.mint/bin` by default, to `PATH` for the second command.
+To run the pinned version without linking it:
+
+```bash
+mint run BigCactusLabs/Aski@v0.8.0 aski render photo.jpg --columns 80
+```
+
+- Mint compiles from source using the `swift` on your `PATH`, so the requirements above
+  still apply. It builds every executable product, not only `aski`; allow a minute or more.
+- Keep the trailing `aski`. Without it, `mint install` also links the lab executables,
+  and `mint run` asks which executable to use.
+- The installed binary targets the macOS version of the Mac that built it. Do not copy it
+  to a Mac running an older version.
+- The linked command and its resource bundle are symlinks into Mint's package directory
+  (`~/.mint/packages` by default). Moving or deleting that directory breaks the command;
+  use `mint uninstall Aski` to remove it.
+- A tagged release can lack commands and options that this guide describes for `main`.
+
 ## Explore the lab
 
 ```bash

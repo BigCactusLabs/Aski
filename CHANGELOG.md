@@ -42,6 +42,13 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Changed
 
+- **CLI packaging names release archives by version (ASKI-119).** `just package-cli <new-dir> X.Y.Z`
+  (`Scripts/package-cli.sh --version X.Y.Z`, or `ASKI_PACKAGE_VERSION` with `make`) names the
+  archive `aski-X.Y.Z-macos-arm64.tar.gz` and refuses unless tag `vX.Y.Z` points at the
+  packaged commit. **Output break:** each archive now comes with `<archive>.sha256` instead of
+  `SHA256SUMS`; verify it with `shasum -a 256 -c`. The distribution guide has a release
+  checklist for building, verifying and uploading the archive.
+
 - The `ASCIIGIFEncoder` docs state that GIF rounds frame delays to hundredths of a second
   (ASKI-64).
 
@@ -322,6 +329,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   portraits now decode at this portrait size and are sampled at the intended cell width too.
 
 ### Documentation
+
+- Documented installing the `aski` CLI with Mint from a pinned release tag
+  (`mint install BigCactusLabs/Aski@v0.8.0 aski`), including its source-build and relocation
+  limits (ASKI-122; checked with Mint 0.18.0).
 
 - **Swift Package Index listing.** Aski is listed on
   [Swift Package Index](https://swiftpackageindex.com/BigCactusLabs/Aski), which hosts the

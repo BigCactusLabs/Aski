@@ -61,6 +61,17 @@ xcrun swift run aski inspect photo.jpg --format json --output inspection.json
 `render` is the default command. Plain text has **no color**; PNG and attributed-string
 output preserve per-cell color. The CLI uses source-faithful aspect by default.
 
+To install the `aski` command without keeping a checkout, use
+[Mint](https://github.com/yonaskolb/Mint) with a pinned release tag. Mint builds from
+source, so it needs the same Xcode and Swift 6.3+ toolchain:
+
+```bash
+mint install BigCactusLabs/Aski@v0.8.0 aski
+```
+
+Keep the trailing `aski`; without it, Mint also links the lab executables. See
+[Install with Mint](Sources/Aski/Aski.docc/CommandLine.md#install-with-mint) for details.
+
 CLI discovery, masks, exact-width exports, manifests, reusable builds, and troubleshooting:
 [Command-line guide](Sources/Aski/Aski.docc/CommandLine.md).
 
