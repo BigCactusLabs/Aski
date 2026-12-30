@@ -103,7 +103,7 @@ internal enum OwnedBitmapImage {
     }
 
     /// The coverage Core Graphics draws for the image, one byte per pixel.
-    static func coverageContext(of image: CGImage) -> CGContext? {
+    private static func coverageContext(of image: CGImage) -> CGContext? {
         guard
             image.width > 0, image.height > 0,
             let context = CGContext(

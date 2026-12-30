@@ -1,3 +1,4 @@
+import Accelerate
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -12,13 +13,16 @@ import UniformTypeIdentifiers
     private static let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
     private static let displayP3 = CGColorSpace(name: CGColorSpace.displayP3)!
     private static let background = CGColor(red: 0.1, green: 0.4, blue: 0.7, alpha: 1)
+    /// A stencil is painted in the background color, so it shows only over a translucent one.
+    private static let translucentBackground = CGColor(red: 0.9, green: 0.2, blue: 0.1, alpha: 0.5)
     private static let font = ASCIIFont.system(size: 10)
 
     // MARK: - Data providers
 
-    /// Bytes served through a data-provider callback. On its first read it checks whether
-    /// another thread can take RasterDrawLock while the callback is still running: if the
-    /// render holds the lock across the callback, that thread cannot.
+    /// Bytes served through a data-provider callback. Every read checks whether another
+    /// thread can take RasterDrawLock while the callback is still running: if the render
+    /// holds the lock across the callback, that thread cannot. One such read settles the
+    /// result, so later reads do not wait again.
     private final class ProbedSource: @unchecked Sendable {
         let bytes: [UInt8]
         let probes: Bool
@@ -34,11 +38,11 @@ import UniformTypeIdentifiers
         var result: (reads: Int, lockWasHeld: Bool) { state.withLock { (reads, blocked) } }
 
         func willRead() {
-            let first = state.withLock {
+            let isSettled = state.withLock {
                 reads += 1
-                return reads == 1
+                return blocked
             }
-            guard first, probes else { return }
+            guard probes, !isSettled else { return }
             let acquired = DispatchSemaphore(value: 0)
             Thread.detachNewThread {
                 RasterDrawLock.withLock {}
@@ -90,12 +94,33 @@ import UniformTypeIdentifiers
     }
 
     private static func image(
-        _ provider: CGDataProvider, _ width: Int, _ height: Int, channels: Int, space: CGColorSpace, alpha: CGImageAlphaInfo
+        _ provider: CGDataProvider, _ width: Int, _ height: Int, channels: Int, space: CGColorSpace, alpha: CGImageAlphaInfo,
+        interpolates: Bool = true
     ) -> CGImage {
         CGImage(
             width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8 * channels, bytesPerRow: width * channels,
-            space: space, bitmapInfo: CGBitmapInfo(rawValue: alpha.rawValue), provider: provider, decode: nil,
+            space: space, bitmapInfo: CGBitmapInfo(rawValue: alpha.rawValue), provider: provider,
+            decode: nil, shouldInterpolate: interpolates, intent: .defaultIntent)!
+    }
+
+    /// An opaque gray image with 1, 2 or 4 bits per pixel.
+    private static func packedGray(_ width: Int, _ height: Int, bits: Int) -> CGImage {
+        packedGray(ProbedSource(samples((width * bits + 7) / 8, height, channels: 1), probes: false), width, height, bits: bits)
+    }
+
+    private static func packedGray(_ source: ProbedSource, _ width: Int, _ height: Int, bits: Int) -> CGImage {
+        CGImage(
+            width: width, height: height, bitsPerComponent: bits, bitsPerPixel: bits, bytesPerRow: (width * bits + 7) / 8,
+            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [], provider: source.provider(), decode: nil,
             shouldInterpolate: true, intent: .defaultIntent)!
+    }
+
+    private static func packedStencil(_ width: Int, _ height: Int, bits: Int) -> CGImage {
+        let rowBytes = (width * bits + 7) / 8
+        let bytes = Data((0..<rowBytes * height).map { UInt8(truncatingIfNeeded: $0 * 39) })
+        return CGImage(
+            maskWidth: width, height: height, bitsPerComponent: bits, bitsPerPixel: bits, bytesPerRow: rowBytes,
+            provider: CGDataProvider(data: bytes as CFData)!, decode: nil, shouldInterpolate: true)!
     }
 
     private static func opaque(_ width: Int, _ height: Int) -> CGImage {
@@ -186,6 +211,16 @@ import UniformTypeIdentifiers
         #expect(!source.result.lockWasHeld)
     }
 
+    /// An image that is drawn once at the output's size instead of copied.
+    @Test(arguments: Path.allCases)
+    func packedGrayProviderIsNotReadUnderTheRasterLock(_ path: Path) {
+        let source = ProbedSource(Self.samples(100, 100, channels: 1), probes: true)
+        let output = path.render(Self.packedGray(source, 200, 100, bits: 4))
+        #expect(output.width > 1)
+        #expect(source.result.reads > 0)
+        #expect(!source.result.lockWasHeld)
+    }
+
     @Test(arguments: Path.allCases)
     func maskProviderIsNotReadUnderTheRasterLock(_ path: Path) throws {
         let source = ProbedSource(Self.samples(50, 25, channels: 1), probes: true)
@@ -199,8 +234,24 @@ import UniformTypeIdentifiers
     // MARK: - Pixels
 
     enum Source: String, CaseIterable, Sendable {
-        case opaque, displayP3Alpha, straightAlpha, gray, stencil, cropped, softMasked, colorKeyed
-        case jpeg, maskedJPEG, png, alphaPNG, heic
+        // Copied in their own layout; a JPEG only when it is not drawn smaller than its size.
+        case opaque, displayP3Alpha, straightAlpha, gray, cropped, croppedGray, jpeg, png, alphaPNG, png16, heic, heic10
+        // Drawn once at the output's size.
+        case stencil, softMasked, colorKeyed, maskedJPEG, packedGray, indexed
+
+        /// The largest channel difference from a direct draw. A single draw of the whole image
+        /// resamples hard color steps differently from per-cell draws when it enlarges the
+        /// image, which scale 9 does, and rounds the partial pixels at a fitted image's edges.
+        func tolerance(scale: CGFloat, isFitted: Bool) -> Int {
+            let isEnlarged = scale == 9
+            switch self {
+            case .stencil: return 2
+            case .softMasked, .maskedJPEG: return isEnlarged ? 4 : isFitted ? 2 : 0
+            case .colorKeyed, .packedGray, .indexed: return isEnlarged ? 15 : isFitted ? 2 : 0
+            case .jpeg: return isFitted && !isEnlarged ? 2 : 0
+            default: return 0
+            }
+        }
 
         private static let (width, height) = (731, 517)
         private static let opaqueSamples = samples(width, height, channels: 4)
@@ -210,12 +261,26 @@ import UniformTypeIdentifiers
         private static let pngData = Result { try encoded(opaqueImage(), as: .png) }
         private static let alphaPNGData = Result { try encoded(displayP3Alpha.make(), as: .png) }
         private static let heicData = Result { try encoded(opaqueImage(), as: .heic) }
+        private static let png16Data = Result { try encoded(sixteenBitImage(), as: .png) }
+        private static let heic10Data = Result { try encoded(sixteenBitImage(), as: .heic) }
+
+        /// ImageIO writes this as a 16-bit PNG and as a 10-bit HEIC.
+        private static func sixteenBitImage() throws -> CGImage {
+            let context = try #require(
+                CGContext(
+                    data: nil, width: width, height: height, bitsPerComponent: 16, bytesPerRow: width * 8, space: displayP3,
+                    bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue | CGBitmapInfo.byteOrder16Little.rawValue))
+            context.draw(opaqueImage(), in: CGRect(x: 0, y: 0, width: width, height: height))
+            return try #require(context.makeImage())
+        }
 
         private static func opaqueImage() -> CGImage {
             image(
                 ProbedSource(opaqueSamples, probes: false).provider(), width, height, channels: 4, space: srgb,
                 alpha: .noneSkipLast)
         }
+
+        var background: CGColor { self == .stencil ? translucentBackground : FallbackImageLockTests.background }
 
         func make() throws -> CGImage {
             let (width, height) = (Self.width, Self.height)
@@ -236,6 +301,15 @@ import UniformTypeIdentifiers
                 return image(
                     ProbedSource(Self.graySamples, probes: false).provider(), width, height, channels: 1,
                     space: CGColorSpaceCreateDeviceGray(), alpha: .none)
+            case .croppedGray:
+                return try #require(Self.gray.make().cropping(to: CGRect(x: 33, y: 21, width: 401, height: 300)))
+            case .packedGray: return FallbackImageLockTests.packedGray(width, height, bits: 4)
+            case .indexed:
+                let table = (0..<256).flatMap { [UInt8($0), UInt8(255 - $0), UInt8($0 / 2)] }
+                let space = try #require(CGColorSpace(indexedBaseSpace: srgb, last: 255, colorTable: table))
+                return image(
+                    ProbedSource(Self.graySamples, probes: false).provider(), width, height, channels: 1, space: space,
+                    alpha: .none)
             case .stencil:
                 return try #require(
                     CGImage(
@@ -255,6 +329,8 @@ import UniformTypeIdentifiers
             case .png: return try undecoded(Self.pngData.get())
             case .alphaPNG: return try undecoded(Self.alphaPNGData.get())
             case .heic: return try undecoded(Self.heicData.get())
+            case .png16: return try undecoded(Self.png16Data.get())
+            case .heic10: return try undecoded(Self.heic10Data.get())
             }
         }
     }
@@ -263,7 +339,7 @@ import UniformTypeIdentifiers
     /// renderers' sequence before ASKI-118, and the pixels they still have to produce.
     private static func directOverlay(
         width: Int, height: Int, space: CGColorSpace, transform: CGAffineTransform, cells: [(rect: CGRect, coverage: Float)],
-        draw: (CGContext) -> Void
+        background: CGColor, draw: (CGContext) -> Void
     ) throws -> [UInt8] {
         let context = try #require(
             CGContext(
@@ -290,15 +366,26 @@ import UniformTypeIdentifiers
         return [UInt8](data)
     }
 
-    private static func largestDifference(_ lhs: [UInt8], _ rhs: [UInt8]) -> Int {
-        guard lhs != rhs else { return 0 }
-        guard lhs.count == rhs.count else { return .max }
-        return zip(lhs, rhs).reduce(0) { max($0, abs(Int($1.0) - Int($1.1))) }
+    /// Expects no channel of (render, direct) to differ by more than `tolerance`.
+    private static func expectEqual(
+        _ pair: ([UInt8], [UInt8]), within tolerance: Int = 0, _ label: String = "",
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        guard pair.0 != pair.1 else { return }
+        guard pair.0.count == pair.1.count else {
+            Issue.record("\(label) sizes differ", sourceLocation: sourceLocation)
+            return
+        }
+        let render = vDSP.integerToFloatingPoint(pair.0, floatingPointType: Float.self)
+        let direct = vDSP.integerToFloatingPoint(pair.1, floatingPointType: Float.self)
+        let largest = Int(vDSP.maximumMagnitude(vDSP.subtract(render, direct)))
+        #expect(largest <= tolerance, "\(label) differs by \(largest)", sourceLocation: sourceLocation)
     }
 
     /// (render, direct) bytes of the image path.
     private static func asciiPair(
-        _ make: () throws -> CGImage, sizing: BackgroundSizing, scale: CGFloat, colorSpace: RenderColorSpace
+        _ make: () throws -> CGImage, sizing: BackgroundSizing, scale: CGFloat, colorSpace: RenderColorSpace,
+        background: CGColor = background
     ) throws -> ([UInt8], [UInt8]) {
         let image = try make()
         let grid = grid(.originalImage(image, sizing: sizing), colorSpace: colorSpace)
@@ -323,17 +410,18 @@ import UniformTypeIdentifiers
         }
         let expected = try directOverlay(
             width: output.width, height: output.height, space: colorSpace == .sRGB ? srgb : displayP3,
-            transform: CGAffineTransform(scaleX: scale, y: scale), cells: cells
+            transform: CGAffineTransform(scaleX: scale, y: scale), cells: cells, background: background
         ) { $0.draw(fresh, in: rect) }
         return (try bytes(output), expected)
     }
 
     /// (render, direct) bytes of the tile path.
     private static func tilePair(
-        _ make: () throws -> CGImage, sizing: BackgroundSizing, scale: CGFloat, colorSpace: RenderColorSpace
+        _ make: () throws -> CGImage, sizing: BackgroundSizing, scale: CGFloat, colorSpace: RenderColorSpace = .sRGB,
+        background: CGColor = background, columns: Int = 24, rows: Int = 16
     ) throws -> ([UInt8], [UInt8]) {
         let image = try make()
-        let grid = tiles(.originalImage(image, sizing: sizing), colorSpace: colorSpace)
+        let grid = tiles(.originalImage(image, sizing: sizing), colorSpace: colorSpace, columns: columns, rows: rows)
         let output = grid.renderImage(mode: .pixelArt, cellShape: .square, scale: scale, backgroundColor: background)
         let rect = ASCIIGrid.fallbackImageRect(
             image: image, sizing: sizing, canvas: CGRect(x: 0, y: 0, width: output.width, height: output.height))
@@ -345,7 +433,8 @@ import UniformTypeIdentifiers
         }
         let expected = try directOverlay(
             width: output.width, height: output.height, space: colorSpace == .sRGB ? srgb : displayP3,
-            transform: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(output.height)), cells: cells
+            transform: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(output.height)), cells: cells,
+            background: background
         ) { context in
             context.translateBy(x: 0, y: rect.maxY + rect.minY)
             context.scaleBy(x: 1, y: -1)
@@ -356,25 +445,28 @@ import UniformTypeIdentifiers
 
     @Test(arguments: Source.allCases, [CGFloat(1), 2.5, 9])
     func overlayEqualsDirectDraw(_ source: Source, scale: CGFloat) throws {
+        let tolerance = source.tolerance(scale: scale, isFitted: false)
         for colorSpace in [RenderColorSpace.sRGB, .displayP3] {
             for sizing in [BackgroundSizing.fill, .stretch] {
-                let ascii = try Self.asciiPair(source.make, sizing: sizing, scale: scale, colorSpace: colorSpace)
-                #expect(Self.largestDifference(ascii.0, ascii.1) == 0, "image path, \(sizing), \(colorSpace)")
-                let tile = try Self.tilePair(source.make, sizing: sizing, scale: scale * 6, colorSpace: colorSpace)
-                #expect(Self.largestDifference(tile.0, tile.1) == 0, "tile path, \(sizing), \(colorSpace)")
+                let ascii = try Self.asciiPair(
+                    source.make, sizing: sizing, scale: scale, colorSpace: colorSpace, background: source.background)
+                Self.expectEqual(ascii, within: tolerance, "image path, \(sizing), \(colorSpace)")
+                let tile = try Self.tilePair(
+                    source.make, sizing: sizing, scale: scale * 6, colorSpace: colorSpace, background: source.background)
+                Self.expectEqual(tile, within: tolerance, "tile path, \(sizing), \(colorSpace)")
             }
         }
     }
 
-    /// With `.fit` the image can end inside a pixel. Only a JPEG drawn smaller than its size,
-    /// which is resampled before the lock, may differ there, by at most two levels.
+    /// With `.fit` the image can end inside a pixel.
     @Test(arguments: Source.allCases, [CGFloat(1), 2.5, 9])
     func fittedOverlayEqualsDirectDraw(_ source: Source, scale: CGFloat) throws {
-        let tolerance = source == .jpeg || source == .maskedJPEG ? 2 : 0
-        let ascii = try Self.asciiPair(source.make, sizing: .fit, scale: scale, colorSpace: .sRGB)
-        #expect(Self.largestDifference(ascii.0, ascii.1) <= tolerance, "image path")
-        let tile = try Self.tilePair(source.make, sizing: .fit, scale: scale * 6, colorSpace: .sRGB)
-        #expect(Self.largestDifference(tile.0, tile.1) <= tolerance, "tile path")
+        let tolerance = source.tolerance(scale: scale, isFitted: true)
+        let ascii = try Self.asciiPair(
+            source.make, sizing: .fit, scale: scale, colorSpace: .sRGB, background: source.background)
+        Self.expectEqual(ascii, within: tolerance, "image path")
+        let tile = try Self.tilePair(source.make, sizing: .fit, scale: scale * 6, background: source.background)
+        Self.expectEqual(tile, within: tolerance, "tile path")
     }
 
     /// An image with its own alpha and an attached mask is redrawn, which may round a
@@ -383,8 +475,93 @@ import UniformTypeIdentifiers
         let image = try #require(Source.displayP3Alpha.make().masking(Self.gray(200, 100)))
         for sizing in [BackgroundSizing.fill, .fit] {
             let ascii = try Self.asciiPair({ image }, sizing: sizing, scale: 1, colorSpace: .sRGB)
-            #expect(Self.largestDifference(ascii.0, ascii.1) <= 2)
+            Self.expectEqual(ascii, within: 2)
         }
+    }
+
+    /// The layouts OwnedFallbackImage copies, except RGB101010 (`Source.heic10`), enlarged,
+    /// reduced and fitted. A copy matches exactly.
+    @Test(arguments: [CGImageAlphaInfo.none, .noneSkipFirst, .noneSkipLast, .premultipliedFirst, .premultipliedLast, .first, .last])
+    func copiedLayoutsEqualDirectDraw(_ alpha: CGImageAlphaInfo) throws {
+        let (width, height) = (101, 67)
+        let layouts: [(bits: Int, channels: Int, order: CGBitmapInfo)] =
+            alpha == .none
+            ? [(8, 1, []), (8, 3, []), (16, 3, .byteOrder16Little)]
+            : [(8, 4, []), (8, 4, .byteOrder32Big), (8, 4, .byteOrder32Little), (16, 4, .byteOrder16Little)]
+        for (bits, channels, order) in layouts {
+            // Channels in memory order, alpha last; layouts that store alpha first rotate it there.
+            var bytes = Self.samples(width, height, channels: channels, alpha: true)
+            let isAlphaFirst = [.noneSkipFirst, .premultipliedFirst, .first].contains(alpha)
+            if channels == 4, isAlphaFirst != (order == .byteOrder32Little) {
+                for pixel in stride(from: 0, to: bytes.count, by: 4) {
+                    bytes[pixel..<pixel + 4] = [bytes[pixel + 3], bytes[pixel], bytes[pixel + 1], bytes[pixel + 2]]
+                }
+            }
+            if bits == 16 { bytes = bytes.flatMap { [$0, $0] } }
+            let image = try #require(
+                CGImage(
+                    width: width, height: height, bitsPerComponent: bits, bitsPerPixel: bits * channels,
+                    bytesPerRow: width * channels * bits / 8,
+                    space: channels == 1 ? CGColorSpaceCreateDeviceGray() : Self.srgb,
+                    bitmapInfo: CGBitmapInfo(rawValue: alpha.rawValue | order.rawValue),
+                    provider: CGDataProvider(data: Data(bytes) as CFData)!, decode: nil, shouldInterpolate: true,
+                    intent: .defaultIntent))
+            for sizing in [BackgroundSizing.fill, .stretch, .fit] {
+                for scale in [CGFloat(2), 7, 20] {
+                    let tile = try Self.tilePair({ image }, sizing: sizing, scale: scale)
+                    Self.expectEqual(tile, "\(bits) bits, \(channels) channels, order \(order.rawValue), \(sizing), \(scale)")
+                }
+            }
+        }
+    }
+
+    /// Core Graphics draws no coverage for these images into an alpha-only bitmap although
+    /// they are opaque.
+    @Test(arguments: [1, 2, 4])
+    func packedGrayFallbackIsDrawn(bits: Int) throws {
+        let image = Self.packedGray(64, 32, bits: bits)
+        for scale in [CGFloat(8), 2] {
+            let tile = try Self.tilePair({ image }, sizing: .stretch, scale: scale, columns: 8, rows: 4)
+            Self.expectEqual(tile, "output scale \(scale)")
+        }
+    }
+
+    @Test func maskWithMorePixelsThanItsImageKeepsItsDetail() throws {
+        let bytes = (0..<260).flatMap { y in (0..<310).map { x in UInt8((x / 5 + y / 5) % 2 == 0 ? 255 : 10) } }
+        let mask = Self.image(
+            ProbedSource(bytes, probes: false).provider(), 310, 260, channels: 1, space: CGColorSpaceCreateDeviceGray(),
+            alpha: .none)
+        let image = try #require(Self.opaque(31, 26).masking(mask))
+        let tile = try Self.tilePair({ image }, sizing: .fill, scale: 12, columns: 31, rows: 26)
+        Self.expectEqual(tile, within: 6)
+    }
+
+    /// The crop starts inside a byte.
+    @Test(arguments: [1, 2, 4])
+    func croppedPackedStencilPaintsTheSamePixels(bits: Int) throws {
+        let image = try #require(
+            Self.packedStencil(37, 27, bits: bits).cropping(to: CGRect(x: 1, y: 4, width: 24, height: 16)))
+        let tile = try Self.tilePair({ image }, sizing: .stretch, scale: 4, background: Self.translucentBackground, columns: 6, rows: 4)
+        Self.expectEqual(tile, within: 1)
+    }
+
+    @Test func fallbackKeepsItsInterpolationFlag() throws {
+        let bytes = (0..<16).flatMap { y in (0..<16).flatMap { x in [UInt8](repeating: (x + y) % 2 == 0 ? 255 : 0, count: 4) } }
+        let image = Self.image(
+            ProbedSource(bytes, probes: false).provider(), 16, 16, channels: 4, space: Self.srgb, alpha: .premultipliedLast,
+            interpolates: false)
+        let tile = try Self.tilePair({ image }, sizing: .stretch, scale: 2, columns: 4, rows: 4)
+        Self.expectEqual(tile)
+    }
+
+    /// The fitted image is half a pixel high.
+    @Test func jpegFittedBelowOnePixelEqualsDirectDraw() throws {
+        let white = Self.image(
+            CGDataProvider(data: Data(repeating: 255, count: 4000) as CFData)!, 100, 10, channels: 4, space: Self.srgb,
+            alpha: .noneSkipLast)
+        let jpeg = try Self.encoded(white, as: .jpeg)
+        let tile = try Self.tilePair({ try Self.undecoded(jpeg) }, sizing: .fit, scale: 1, columns: 5, rows: 5)
+        Self.expectEqual(tile)
     }
 
     // MARK: - Concurrency

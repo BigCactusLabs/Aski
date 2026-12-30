@@ -111,11 +111,14 @@ public extension TileGrid {
         context.translateBy(x: 0, y: CGFloat(pixelHeight))
         context.scaleBy(x: 1, y: -1)
 
+        let overlayFallback = overlayFallback
         var fallbackImage: OwnedFallbackImage?
-        if maskContainsCoverageBelowOne(self), case .originalImage(let image, let sizing) = maskFallback {
+        if case .originalImage(let image, let sizing) = overlayFallback {
             // Outside the lock: this runs whatever work the caller's image deferred.
             let canvas = CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight)
-            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context, isFlipped: true)
+            guard
+                let owned = OwnedFallbackImage(
+                    image, sizing: sizing, canvas: canvas, context: context, stencilColor: backgroundColor, isFlipped: true)
             else {
                 return Self.emptyImage()
             }
@@ -131,10 +134,7 @@ public extension TileGrid {
                 context.fill(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
             }
 
-            if let fallback = maskFallback,
-                !fallback.isTransparentFallback,
-                maskContainsCoverageBelowOne(self)
-            {
+            if let fallback = overlayFallback {
                 drawTileFallbackOverlay(
                     fallback,
                     image: fallbackImage,
@@ -149,6 +149,12 @@ public extension TileGrid {
         }
 
         return context.makeImage() ?? Self.emptyImage()
+    }
+
+    /// The mask fallback when some cell shows it. It scans the grid only if there is a fallback.
+    private var overlayFallback: MaskFallback? {
+        guard let maskFallback, !maskFallback.isTransparentFallback, maskContainsCoverageBelowOne(self) else { return nil }
+        return maskFallback
     }
 
     private func drawTileFallbackOverlay(

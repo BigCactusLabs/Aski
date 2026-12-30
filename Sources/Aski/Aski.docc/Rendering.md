@@ -147,13 +147,18 @@ such as a first ImageIO decode, a Core Image render or a data-provider callback,
 not hold up other renders, and a data provider may itself render with Aski. If the copy cannot
 be made, the render returns the 1×1 fallback image.
 
-The copy lasts for one render and has a cost. It can hold the decoded image at full size, or,
-for a JPEG drawn smaller than its size, a bitmap the size of the output. Each render of an
-undecoded image can decode it again, so decode it once yourself when you render it many times. The
-copy keeps the pixels of a direct draw with these exceptions, where a channel can differ by a
-few levels: the edge of a reduced JPEG that ends inside a pixel, an image with both its own
-alpha and an attached mask, an enlarged premultiplied image whose bytes come from a provider
-callback, and a deferred Core Image render, whose result depends on the regions requested.
+The copy lasts for one render and has a cost. For unmasked 8-bit gray and 8-, 10- or 16-bit RGB
+images it holds the decoded image at full size and keeps the pixels of a direct draw. For
+anything else (a stencil, a masked or color-keyed image, an indexed, 1-bit or floating-point
+image, or a JPEG drawn smaller than its size) it is a bitmap the size of the output, drawn once.
+Each render of an undecoded image can decode it again, so decode it once yourself when you render
+it many times.
+
+The output-sized bitmap can differ from a direct draw by a few levels at antialiased edges and
+in translucent pixels, and by more at hard color steps when it enlarges the image: up to 63 of
+255 for random 1-bit gray pixels in Aski's measurement. Two other images can differ whichever
+copy is made: an enlarged premultiplied image whose bytes come from a provider callback, and a
+deferred Core Image render, whose result depends on the regions requested.
 
 Affected releases: Aski measured the defect on macOS 27.2.1. Apple developer forum thread
 [851778](https://developer.apple.com/forums/thread/851778) reports it on macOS 26.5.1 and

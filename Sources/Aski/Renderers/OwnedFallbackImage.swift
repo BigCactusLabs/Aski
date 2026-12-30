@@ -8,21 +8,31 @@ import UniformTypeIdentifiers
 /// deferred Core Image render, a data-provider callback). Creating this value, once per
 /// render and before the lock is taken, does that work; `draw(in:)` reads only owned bytes.
 /// Core Graphics does not report whether an image is already plain memory, so every image is
-/// prepared. For one backed by `CFData`, reading the bytes costs next to nothing.
+/// prepared, in one of two ways:
 ///
-/// The prepared image has to reproduce the pixels of drawing the caller's image directly:
+/// - A copy of the image's bytes in its own size and layout, which the per-cell draws resample
+///   as they would the original. Only for the layouts below, which have parity tests in
+///   `FallbackImageLockTests`, and never for a stencil (`isMask`), an image with a decode
+///   array, or an image with an attached mask or masking color.
 ///
-/// - Usually it keeps the image's size and pixel layout, so the per-cell draws resample the
-///   same samples. A mask attached to the image is not part of its bytes and is read
-///   separately.
-/// - ImageIO decodes a JPEG at reduced resolution when Core Graphics draws it at half its
-///   size or less, and no API exposes that decode. A JPEG drawn smaller than its size is
-///   therefore resampled once onto the output's pixel grid.
+///   | Color model | Bits per component / pixel | Alpha | Byte order |
+///   | --- | --- | --- | --- |
+///   | Gray | 8 / 8 | none | default |
+///   | RGB | 8 / 24 | none | default |
+///   | RGB | 8 / 32 | skipped, premultiplied or straight; first or last | default, 32-bit big or little |
+///   | RGB, integer | 16 / 48 | none | 16-bit little |
+///   | RGB, integer | 16 / 64 | skipped, premultiplied or straight; first or last | 16-bit little |
+///   | RGB101010 (10-bit HEIC) | 10 / 32 | skipped first | 32-bit little |
+/// - Otherwise Core Graphics draws the image once, with the overlay's transform, into a bitmap
+///   of the output's size, so that it applies masks, crops, decode arrays and the
+///   interpolation flag itself. A JPEG drawn smaller than its size also goes this way:
+///   ImageIO decodes it at reduced resolution when Core Graphics draws it at half its size
+///   or less, and no API exposes that decode.
 internal struct OwnedFallbackImage {
     private enum Storage {
         /// The whole image, drawn into `drawRect`.
         case source(CGImage)
-        /// The image already resampled into a bitmap that matches the output pixel for pixel.
+        /// The image already drawn into a bitmap that matches the output pixel for pixel.
         case output(CGImage)
     }
 
@@ -36,17 +46,29 @@ internal struct OwnedFallbackImage {
     /// - Parameters:
     ///   - canvas: The rectangle `sizing` places the image in, in the context's user space.
     ///   - context: The context the overlay will draw into, with its final transform.
+    ///   - stencilColor: The context's fill color during the overlay, which paints a stencil.
     ///   - isFlipped: Whether that transform has its origin at the top left.
-    init?(_ image: CGImage, sizing: BackgroundSizing, canvas: CGRect, context: CGContext, isFlipped: Bool = false) {
+    init?(
+        _ image: CGImage,
+        sizing: BackgroundSizing,
+        canvas: CGRect,
+        context: CGContext,
+        stencilColor: CGColor,
+        isFlipped: Bool = false
+    ) {
         let drawRect = ASCIIGrid.fallbackImageRect(image: image, sizing: sizing, canvas: canvas)
         let storage: Storage? = autoreleasepool {
             let outputSize = drawRect.applying(context.ctm).size
-            if image.utType == UTType.jpeg.identifier as CFString,
-                outputSize.width < CGFloat(image.width), outputSize.height < CGFloat(image.height)
+            let isReducedJPEG =
+                image.utType == UTType.jpeg.identifier as CFString
+                && outputSize.width < CGFloat(image.width) && outputSize.height < CGFloat(image.height)
+            if !isReducedJPEG, Self.hasCopyableLayout(image), !Self.hasAttachedMask(image),
+                let copy = OwnedBitmapImage.providerCopy(of: image)
             {
-                return Self.resampled(image, in: drawRect, isFlipped: isFlipped, for: context).map(Storage.output)
+                return .source(copy)
             }
-            return Self.sourceCopy(of: image).map(Storage.source)
+            return Self.rasterized(image, in: drawRect, isFlipped: isFlipped, stencilColor: stencilColor, for: context)
+                .map(Storage.output)
         }
         guard let storage else { return nil }
         self.storage = storage
@@ -62,7 +84,7 @@ internal struct OwnedFallbackImage {
         case .source(let image):
             Self.draw(image, in: drawRect, isFlipped: isFlipped, context: context)
         case .output(let image):
-            context.clip(to: drawRect)
+            // No clip to `drawRect`: the bitmap already holds the coverage of its edges.
             context.concatenate(context.ctm.inverted())
             context.interpolationQuality = .none
             context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
@@ -77,10 +99,52 @@ internal struct OwnedFallbackImage {
         context.draw(image, in: rect)
     }
 
+    /// Whether the image has one of the layouts listed in the type's documentation.
+    private static func hasCopyableLayout(_ image: CGImage) -> Bool {
+        guard !image.isMask, image.decode == nil, !image.bitmapInfo.contains(.floatComponents) else { return false }
+        let alpha = image.alphaInfo
+        let order = image.byteOrderInfo
+        if image.pixelFormatInfo == .RGB101010 {
+            return image.colorSpace?.model == .rgb && image.bitsPerPixel == 32 && alpha == .noneSkipFirst && order == .order32Little
+        }
+        guard image.pixelFormatInfo == .packed else { return false }
+        let hasFourthComponent = alpha != .none && alpha != .alphaOnly
+        switch (image.colorSpace?.model, image.bitsPerComponent, image.bitsPerPixel) {
+        case (.monochrome, 8, 8), (.rgb, 8, 24):
+            return alpha == .none && order == .orderDefault
+        case (.rgb, 8, 32):
+            return hasFourthComponent && [.orderDefault, .order32Big, .order32Little].contains(order)
+        case (.rgb, 16, 48):
+            return alpha == .none && order == .order16Little
+        case (.rgb, 16, 64):
+            return hasFourthComponent && order == .order16Little
+        default:
+            return false
+        }
+    }
+
+    /// Whether the image has a mask or masking color, which its bytes do not include. CGImage
+    /// has no property for it, but an image that has either cannot be masked again:
+    /// `masking(_:)` returns nil. Any other reason for nil also counts as a mask here.
+    private static func hasAttachedMask(_ image: CGImage) -> Bool {
+        let context = CGContext(
+            data: nil,
+            width: 1,
+            height: 1,
+            bitsPerComponent: 8,
+            bytesPerRow: 1,
+            space: CGColorSpaceCreateDeviceGray(),
+            bitmapInfo: CGImageAlphaInfo.none.rawValue
+        )
+        guard let mask = context?.makeImage() else { return true }
+        return image.masking(mask) == nil
+    }
+
     /// The image drawn once with the overlay's transform into a bitmap of the output's size
-    /// and color space. Edges are not antialiased here: `draw(in:)` clips to `drawRect` under
-    /// the lock, which antialiases them.
-    private static func resampled(_ image: CGImage, in rect: CGRect, isFlipped: Bool, for output: CGContext) -> CGImage? {
+    /// and color space.
+    private static func rasterized(
+        _ image: CGImage, in rect: CGRect, isFlipped: Bool, stencilColor: CGColor, for output: CGContext
+    ) -> CGImage? {
         guard
             let colorSpace = output.colorSpace,
             let context = CGContext(
@@ -96,115 +160,8 @@ internal struct OwnedFallbackImage {
             return nil
         }
         context.concatenate(output.ctm)
-        context.setShouldAntialias(false)
+        context.setFillColor(stencilColor)
         draw(image, in: rect, isFlipped: isFlipped, context: context)
-        return context.makeImage()
-    }
-
-    /// A copy with the image's size that draws the same colors and coverage.
-    private static func sourceCopy(of image: CGImage) -> CGImage? {
-        if image.isMask {
-            return stencilCopy(of: image)
-        }
-        guard let copy = OwnedBitmapImage.providerCopy(of: image) else {
-            return bitmapCopy(of: image)
-        }
-        guard let drawn = OwnedBitmapImage.coverageContext(of: image), let coverage = drawn.data else {
-            return nil
-        }
-        let byteCount = drawn.bytesPerRow * drawn.height
-        if isOpaque(coverage, count: byteCount) {
-            return copy
-        }
-        switch image.alphaInfo {
-        case .none, .noneSkipFirst, .noneSkipLast:
-            // Without alpha of its own, the image's coverage is the attached mask.
-            guard
-                let data = CFDataCreate(nil, coverage.assumingMemoryBound(to: UInt8.self), byteCount),
-                let provider = CGDataProvider(data: data),
-                let mask = CGImage(
-                    width: image.width,
-                    height: image.height,
-                    bitsPerComponent: 8,
-                    bitsPerPixel: 8,
-                    bytesPerRow: drawn.bytesPerRow,
-                    space: CGColorSpaceCreateDeviceGray(),
-                    bitmapInfo: [],
-                    provider: provider,
-                    decode: nil,
-                    shouldInterpolate: image.shouldInterpolate,
-                    intent: .defaultIntent
-                )
-            else {
-                return nil
-            }
-            return copy.masking(mask)
-        default:
-            // The image's own alpha is in the copied bytes; any other coverage is a mask.
-            guard let copied = OwnedBitmapImage.coverageContext(of: copy), let copiedCoverage = copied.data else {
-                return nil
-            }
-            let isSame = hasSameCoverage(coverage, copiedCoverage, rowBytes: drawn.bytesPerRow, rows: drawn.height)
-            return isSame ? copy : bitmapCopy(of: image)
-        }
-    }
-
-    /// Whether every byte is 255: the first is, and each equals the one after it.
-    private static func isOpaque(_ coverage: UnsafeMutableRawPointer, count: Int) -> Bool {
-        coverage.load(as: UInt8.self) == 255 && memcmp(coverage, coverage + 1, count - 1) == 0
-    }
-
-    /// Whether no byte differs by more than one level. Core Graphics can round one alpha
-    /// sample differently for a callback provider and for a copy of the same bytes.
-    private static func hasSameCoverage(
-        _ lhs: UnsafeMutableRawPointer, _ rhs: UnsafeMutableRawPointer, rowBytes: Int, rows: Int
-    ) -> Bool {
-        (0..<rows).allSatisfy { row in
-            let offset = row * rowBytes
-            if memcmp(lhs + offset, rhs + offset, rowBytes) == 0 { return true }
-            return (offset..<offset + rowBytes).allSatisfy { index in
-                abs(Int(lhs.load(fromByteOffset: index, as: UInt8.self)) - Int(rhs.load(fromByteOffset: index, as: UInt8.self))) <= 1
-            }
-        }
-    }
-
-    private static func stencilCopy(of image: CGImage) -> CGImage? {
-        guard let data = image.dataProvider?.data, let provider = CGDataProvider(data: data) else { return nil }
-        return CGImage(
-            maskWidth: image.width,
-            height: image.height,
-            bitsPerComponent: image.bitsPerComponent,
-            bitsPerPixel: image.bitsPerPixel,
-            bytesPerRow: image.bytesPerRow,
-            provider: provider,
-            decode: image.decode,
-            shouldInterpolate: image.shouldInterpolate
-        )
-    }
-
-    /// The image drawn at its own size into a half-float bitmap: for an image with both its
-    /// own alpha and an attached mask, and for one whose bytes Core Graphics does not expose.
-    /// Premultiplying again can move an output channel by a level or two.
-    private static func bitmapCopy(of image: CGImage) -> CGImage? {
-        let sourceSpace = image.colorSpace.flatMap { $0.model == .rgb ? $0 : nil }
-        guard
-            let colorSpace = sourceSpace ?? CGColorSpace(name: CGColorSpace.extendedSRGB),
-            let context = CGContext(
-                data: nil,
-                width: image.width,
-                height: image.height,
-                bitsPerComponent: 16,
-                bytesPerRow: image.width * 8,
-                space: colorSpace,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                    | CGBitmapInfo.floatComponents.rawValue
-                    | CGBitmapInfo.byteOrder16Little.rawValue
-            )
-        else {
-            return nil
-        }
-        context.interpolationQuality = .none
-        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
         return context.makeImage()
     }
 }
