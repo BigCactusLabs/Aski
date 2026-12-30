@@ -141,11 +141,19 @@ be corrupted on an affected release; in Aski's measurement, translucent text dra
 renders changed about 2% of them. Keep such drawing off the threads that render with Aski at
 the same moment, or serialise it with your renders.
 
-An `.originalImage` mask fallback is drawn while the lock is held. When you render from
-several threads, pass an already-decoded bitmap as that image. A deferred or lazily decoded
-image, such as one that still needs its first ImageIO decode or a Core Image render, does that
-work while other Aski renders wait. An image whose data provider calls back into Aski
-rendering is not supported.
+An `.originalImage` mask fallback is copied into memory Aski owns once per render, before the
+lock is taken; the locked step draws only that copy. Work the image puts off until it is drawn,
+such as a first ImageIO decode, a Core Image render or a data-provider callback, therefore does
+not hold up other renders, and a data provider may itself render with Aski. If the copy cannot
+be made, the render returns the 1×1 fallback image.
+
+The copy lasts for one render and has a cost. It can hold the decoded image at full size, or,
+for a JPEG drawn smaller than its size, a bitmap the size of the output. Each render of an
+undecoded image can decode it again, so decode it once yourself when you render it many times. The
+copy keeps the pixels of a direct draw with these exceptions, where a channel can differ by a
+few levels: the edge of a reduced JPEG that ends inside a pixel, an image with both its own
+alpha and an attached mask, an enlarged premultiplied image whose bytes come from a provider
+callback, and a deferred Core Image render, whose result depends on the regions requested.
 
 Affected releases: Aski measured the defect on macOS 27.2.1. Apple developer forum thread
 [851778](https://developer.apple.com/forums/thread/851778) reports it on macOS 26.5.1 and

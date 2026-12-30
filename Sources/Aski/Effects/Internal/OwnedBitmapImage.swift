@@ -41,7 +41,9 @@ internal enum OwnedBitmapImage {
         return copy
     }
 
-    private static func providerCopy(of image: CGImage) -> CGImage? {
+    /// The image's own layout over a copy of the bytes its data provider returns, without
+    /// any attached mask; nil when Core Graphics exposes no bytes or no color space.
+    static func providerCopy(of image: CGImage) -> CGImage? {
         guard
             let colorSpace = image.colorSpace,
             let data = image.dataProvider?.data,
@@ -101,7 +103,7 @@ internal enum OwnedBitmapImage {
     }
 
     /// The coverage Core Graphics draws for the image, one byte per pixel.
-    private static func coverageContext(of image: CGImage) -> CGContext? {
+    static func coverageContext(of image: CGImage) -> CGContext? {
         guard
             image.width > 0, image.height > 0,
             let context = CGContext(

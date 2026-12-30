@@ -113,6 +113,7 @@ Auto-generated index of top-level declarations in `Sources/Aski/`, grouped by di
 
 - `AttributedStringRenderer.swift` — extension ASCIIGrid, struct AttributedMaskFallback, struct RenderedAttributedCell, struct ResolvedTextColor
 - `ImageRenderer.swift` — extension ASCIIGrid, enum CellGroundGeometry, struct CellLineCache, struct EmissionOptions, protocol EmissiveCharacterSet, protocol EmissivePalette, struct GlyphEmissionSpec, enum RenderPixelBounds, enum TargetWidthResample
+- `OwnedFallbackImage.swift` — struct OwnedFallbackImage
 - `PlainTextRenderer.swift` — extension ASCIIGrid
 - `RasterDrawLock.swift` — enum RasterDrawLock
 

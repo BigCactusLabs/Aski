@@ -1,0 +1,466 @@
+import CoreGraphics
+import Foundation
+import ImageIO
+import Testing
+import UniformTypeIdentifiers
+@testable import Aski
+
+/// ASKI-118: an `.originalImage` mask fallback is prepared before RasterDrawLock is taken,
+/// so work the caller's image defers to draw time never runs under the lock, and the
+/// overlay keeps the pixels of drawing that image directly.
+@Suite(.serialized) struct FallbackImageLockTests {
+    private static let srgb = CGColorSpace(name: CGColorSpace.sRGB)!
+    private static let displayP3 = CGColorSpace(name: CGColorSpace.displayP3)!
+    private static let background = CGColor(red: 0.1, green: 0.4, blue: 0.7, alpha: 1)
+    private static let font = ASCIIFont.system(size: 10)
+
+    // MARK: - Data providers
+
+    /// Bytes served through a data-provider callback. On its first read it checks whether
+    /// another thread can take RasterDrawLock while the callback is still running: if the
+    /// render holds the lock across the callback, that thread cannot.
+    private final class ProbedSource: @unchecked Sendable {
+        let bytes: [UInt8]
+        let probes: Bool
+        private let state = NSLock()
+        private var reads = 0
+        private var blocked = false
+
+        init(_ bytes: [UInt8], probes: Bool) {
+            self.bytes = bytes
+            self.probes = probes
+        }
+
+        var result: (reads: Int, lockWasHeld: Bool) { state.withLock { (reads, blocked) } }
+
+        func willRead() {
+            let first = state.withLock {
+                reads += 1
+                return reads == 1
+            }
+            guard first, probes else { return }
+            let acquired = DispatchSemaphore(value: 0)
+            Thread.detachNewThread {
+                RasterDrawLock.withLock {}
+                acquired.signal()
+            }
+            if acquired.wait(timeout: .now() + 5) == .timedOut {
+                state.withLock { blocked = true }
+            }
+        }
+
+        func provider() -> CGDataProvider {
+            var callbacks = CGDataProviderDirectCallbacks(
+                version: 0, getBytePointer: nil, releaseBytePointer: nil,
+                getBytesAtPosition: { info, buffer, position, count in
+                    let source = Unmanaged<ProbedSource>.fromOpaque(info!).takeUnretainedValue()
+                    source.willRead()
+                    let available = min(count, source.bytes.count - Int(position))
+                    guard available > 0 else { return 0 }
+                    source.bytes.withUnsafeBytes { buffer.copyMemory(from: $0.baseAddress! + Int(position), byteCount: available) }
+                    return available
+                },
+                releaseInfo: { Unmanaged<ProbedSource>.fromOpaque($0!).release() })
+            return CGDataProvider(
+                directInfo: Unmanaged.passRetained(self).toOpaque(), size: off_t(bytes.count), callbacks: &callbacks)!
+        }
+    }
+
+    /// Interleaved samples with detail at every scale; the last of four channels is a
+    /// horizontal alpha ramp when `alpha` is set, premultiplied into the others.
+    private static func samples(_ width: Int, _ height: Int, channels: Int, alpha: Bool = false) -> [UInt8] {
+        var state: UInt64 = 42
+        var bytes = [UInt8](repeating: 0, count: width * height * channels)
+        for y in 0..<height {
+            for x in 0..<width {
+                state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+                let coverage = alpha ? x * 255 / (width - 1) : 255
+                for channel in 0..<channels {
+                    let index = (y * width + x) * channels + channel
+                    if channels == 4, channel == 3 {
+                        bytes[index] = UInt8(coverage)
+                    } else {
+                        let value = (x * (channel + 1) + y * 2) / 7 % 200 + Int(state >> UInt64(20 + 8 * channel) & 31)
+                        bytes[index] = UInt8(value * coverage / 255)
+                    }
+                }
+            }
+        }
+        return bytes
+    }
+
+    private static func image(
+        _ provider: CGDataProvider, _ width: Int, _ height: Int, channels: Int, space: CGColorSpace, alpha: CGImageAlphaInfo
+    ) -> CGImage {
+        CGImage(
+            width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8 * channels, bytesPerRow: width * channels,
+            space: space, bitmapInfo: CGBitmapInfo(rawValue: alpha.rawValue), provider: provider, decode: nil,
+            shouldInterpolate: true, intent: .defaultIntent)!
+    }
+
+    private static func opaque(_ width: Int, _ height: Int) -> CGImage {
+        image(
+            ProbedSource(samples(width, height, channels: 4), probes: false).provider(), width, height, channels: 4,
+            space: srgb, alpha: .noneSkipLast)
+    }
+
+    private static func gray(_ width: Int, _ height: Int) -> CGImage {
+        image(
+            ProbedSource(samples(width, height, channels: 1), probes: false).provider(), width, height, channels: 1,
+            space: CGColorSpaceCreateDeviceGray(), alpha: .none)
+    }
+
+    private static func encoded(_ image: CGImage, as type: UTType) throws -> Data {
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, nil)
+        try #require(CGImageDestinationFinalize(destination))
+        return data as Data
+    }
+
+    /// A fresh ImageIO image that has not been decoded.
+    private static func undecoded(_ data: Data) throws -> CGImage {
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        return try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    }
+
+    // MARK: - Grids
+
+    private static func coverage(_ row: Int, _ column: Int) -> Float { [0, 0.25, 0.75, 1][(row + column) % 4] }
+
+    private static func grid(
+        _ fallback: MaskFallback, colorSpace: RenderColorSpace = .sRGB, alpha: Float = 0, ground: CGColor? = nil,
+        columns: Int = 24, rows: Int = 9
+    ) -> ASCIIGrid {
+        let cells = (0..<rows).map { row in
+            (0..<columns).map { column in
+                ASCIICell(
+                    character: "#", displayColor: SIMD3(0.9, 0.5, 0.2), alpha: alpha, brightness: 0.5,
+                    coverage: coverage(row, column))
+            }
+        }
+        return ASCIIGrid(cells: cells, colorSpace: colorSpace, maskFallback: fallback, maskGroundColor: ground)
+    }
+
+    private static func tiles(
+        _ fallback: MaskFallback, colorSpace: RenderColorSpace = .sRGB, columns: Int = 24, rows: Int = 16
+    ) -> TileGrid {
+        let cells = (0..<rows).map { row in
+            (0..<columns).map { column in
+                TileCell(displayColor: SIMD3(0.9, 0.5, 0.2), alpha: 0, brightness: 0.5, coverage: coverage(row, column))
+            }
+        }
+        return TileGrid(cells: cells, colorSpace: colorSpace, maskFallback: fallback)
+    }
+
+    // MARK: - The lock
+
+    enum Path: String, CaseIterable, Sendable {
+        case scale, exactWidth, maskGround, pixelArt, brick
+
+        func render(_ image: CGImage) -> CGImage {
+            let fallback = MaskFallback.originalImage(image, sizing: .fill)
+            switch self {
+            case .scale:
+                return grid(fallback).renderImage(font: font, backgroundColor: background, scale: 1)
+            case .exactWidth:
+                return grid(fallback).renderImage(font: font, backgroundColor: background, targetPixelWidth: 120)
+            case .maskGround:
+                return grid(fallback, ground: CGColor(gray: 0.2, alpha: 1))
+                    .renderImage(font: font, backgroundColor: background, scale: 1)
+            case .pixelArt:
+                return tiles(fallback).renderImage(mode: .pixelArt, cellShape: .square, scale: 6, backgroundColor: background)
+            case .brick:
+                return tiles(fallback).renderImage(mode: .brick, cellShape: .hex, scale: 6, backgroundColor: background)
+            }
+        }
+    }
+
+    @Test(arguments: Path.allCases)
+    func imageProviderIsNotReadUnderTheRasterLock(_ path: Path) {
+        let source = ProbedSource(Self.samples(200, 100, channels: 4), probes: true)
+        let output = path.render(
+            Self.image(source.provider(), 200, 100, channels: 4, space: Self.srgb, alpha: .noneSkipLast))
+        #expect(output.width > 1)
+        #expect(source.result.reads > 0)
+        #expect(!source.result.lockWasHeld)
+    }
+
+    @Test(arguments: Path.allCases)
+    func maskProviderIsNotReadUnderTheRasterLock(_ path: Path) throws {
+        let source = ProbedSource(Self.samples(50, 25, channels: 1), probes: true)
+        let mask = Self.image(source.provider(), 50, 25, channels: 1, space: CGColorSpaceCreateDeviceGray(), alpha: .none)
+        let output = path.render(try #require(Self.opaque(200, 100).masking(mask)))
+        #expect(output.width > 1)
+        #expect(source.result.reads > 0)
+        #expect(!source.result.lockWasHeld)
+    }
+
+    // MARK: - Pixels
+
+    enum Source: String, CaseIterable, Sendable {
+        case opaque, displayP3Alpha, straightAlpha, gray, stencil, cropped, softMasked, colorKeyed
+        case jpeg, maskedJPEG, png, alphaPNG, heic
+
+        private static let (width, height) = (731, 517)
+        private static let opaqueSamples = samples(width, height, channels: 4)
+        private static let alphaSamples = samples(width, height, channels: 4, alpha: true)
+        private static let graySamples = samples(width, height, channels: 1)
+        private static let jpegData = Result { try encoded(opaqueImage(), as: .jpeg) }
+        private static let pngData = Result { try encoded(opaqueImage(), as: .png) }
+        private static let alphaPNGData = Result { try encoded(displayP3Alpha.make(), as: .png) }
+        private static let heicData = Result { try encoded(opaqueImage(), as: .heic) }
+
+        private static func opaqueImage() -> CGImage {
+            image(
+                ProbedSource(opaqueSamples, probes: false).provider(), width, height, channels: 4, space: srgb,
+                alpha: .noneSkipLast)
+        }
+
+        func make() throws -> CGImage {
+            let (width, height) = (Self.width, Self.height)
+            switch self {
+            case .opaque: return Self.opaqueImage()
+            case .displayP3Alpha:
+                // Not callback-backed: Core Graphics resamples an enlarged premultiplied image
+                // through another path when its bytes come from a callback, so a few samples
+                // of such an image differ from a draw of the same bytes in memory.
+                return image(
+                    CGDataProvider(data: Data(Self.alphaSamples) as CFData)!, width, height,
+                    channels: 4, space: displayP3, alpha: .premultipliedLast)
+            case .straightAlpha:
+                return image(
+                    ProbedSource(Self.alphaSamples, probes: false).provider(), width, height, channels: 4, space: srgb,
+                    alpha: .last)
+            case .gray:
+                return image(
+                    ProbedSource(Self.graySamples, probes: false).provider(), width, height, channels: 1,
+                    space: CGColorSpaceCreateDeviceGray(), alpha: .none)
+            case .stencil:
+                return try #require(
+                    CGImage(
+                        maskWidth: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
+                        provider: ProbedSource(Self.graySamples, probes: false).provider(), decode: nil,
+                        shouldInterpolate: true))
+            case .cropped:
+                return try #require(
+                    Self.opaqueImage().cropping(to: CGRect(x: 33, y: 21, width: 400, height: 300)))
+            case .softMasked:
+                return try #require(Self.opaqueImage().masking(FallbackImageLockTests.gray(200, 100)))
+            case .colorKeyed:
+                return try #require(
+                    Self.opaqueImage().copy(maskingColorComponents: [0, 90, 0, 255, 0, 255]))
+            case .jpeg: return try undecoded(Self.jpegData.get())
+            case .maskedJPEG: return try #require(try Self.jpeg.make().masking(FallbackImageLockTests.gray(200, 100)))
+            case .png: return try undecoded(Self.pngData.get())
+            case .alphaPNG: return try undecoded(Self.alphaPNGData.get())
+            case .heic: return try undecoded(Self.heicData.get())
+            }
+        }
+    }
+
+    /// The overlay as one direct draw of the caller's image per cell, under the lock: the
+    /// renderers' sequence before ASKI-118, and the pixels they still have to produce.
+    private static func directOverlay(
+        width: Int, height: Int, space: CGColorSpace, transform: CGAffineTransform, cells: [(rect: CGRect, coverage: Float)],
+        draw: (CGContext) -> Void
+    ) throws -> [UInt8] {
+        let context = try #require(
+            CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.concatenate(transform)
+        RasterDrawLock.withLock {
+            context.setFillColor(background)
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height).applying(transform.inverted()))
+            for cell in cells where cell.coverage < 1 {
+                context.saveGState()
+                context.clip(to: cell.rect)
+                context.setAlpha(CGFloat(1 - cell.coverage))
+                draw(context)
+                context.restoreGState()
+            }
+        }
+        return try bytes(#require(context.makeImage()))
+    }
+
+    private static func bytes(_ image: CGImage) throws -> [UInt8] {
+        let data = try #require(image.dataProvider?.data as Data?)
+        try #require(data.count == image.width * image.height * 4)
+        return [UInt8](data)
+    }
+
+    private static func largestDifference(_ lhs: [UInt8], _ rhs: [UInt8]) -> Int {
+        guard lhs != rhs else { return 0 }
+        guard lhs.count == rhs.count else { return .max }
+        return zip(lhs, rhs).reduce(0) { max($0, abs(Int($1.0) - Int($1.1))) }
+    }
+
+    /// (render, direct) bytes of the image path.
+    private static func asciiPair(
+        _ make: () throws -> CGImage, sizing: BackgroundSizing, scale: CGFloat, colorSpace: RenderColorSpace
+    ) throws -> ([UInt8], [UInt8]) {
+        let image = try make()
+        let grid = grid(.originalImage(image, sizing: sizing), colorSpace: colorSpace)
+        let output = grid.renderImage(font: font, backgroundColor: background, scale: scale)
+        let geometry = try #require(
+            ASCIIGrid.renderGeometry(
+                columns: grid.columns, rows: grid.rows, font: font, scale: scale, preserveSourceAspect: false))
+        let (glyphWidth, glyphHeight) = (geometry.glyphWidth, geometry.glyphHeight)
+        let rect = ASCIIGrid.fallbackImageRect(
+            image: image, sizing: sizing,
+            canvas: CGRect(x: 0, y: 0, width: CGFloat(grid.columns) * glyphWidth, height: CGFloat(grid.rows) * glyphHeight))
+        let fresh = try make()
+        let cells = grid.cells.enumerated().flatMap { row, line in
+            line.enumerated().map { column, cell in
+                (
+                    rect: CGRect(
+                        x: CGFloat(column) * glyphWidth, y: CGFloat(grid.rows - row - 1) * glyphHeight,
+                        width: glyphWidth, height: glyphHeight),
+                    coverage: cell.coverage
+                )
+            }
+        }
+        let expected = try directOverlay(
+            width: output.width, height: output.height, space: colorSpace == .sRGB ? srgb : displayP3,
+            transform: CGAffineTransform(scaleX: scale, y: scale), cells: cells
+        ) { $0.draw(fresh, in: rect) }
+        return (try bytes(output), expected)
+    }
+
+    /// (render, direct) bytes of the tile path.
+    private static func tilePair(
+        _ make: () throws -> CGImage, sizing: BackgroundSizing, scale: CGFloat, colorSpace: RenderColorSpace
+    ) throws -> ([UInt8], [UInt8]) {
+        let image = try make()
+        let grid = tiles(.originalImage(image, sizing: sizing), colorSpace: colorSpace)
+        let output = grid.renderImage(mode: .pixelArt, cellShape: .square, scale: scale, backgroundColor: background)
+        let rect = ASCIIGrid.fallbackImageRect(
+            image: image, sizing: sizing, canvas: CGRect(x: 0, y: 0, width: output.width, height: output.height))
+        let fresh = try make()
+        let cells = grid.cells.enumerated().flatMap { row, line in
+            line.enumerated().map { column, cell in
+                (rect: cellBounds(column: column, row: row, shape: .square, scale: scale), coverage: cell.coverage)
+            }
+        }
+        let expected = try directOverlay(
+            width: output.width, height: output.height, space: colorSpace == .sRGB ? srgb : displayP3,
+            transform: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(output.height)), cells: cells
+        ) { context in
+            context.translateBy(x: 0, y: rect.maxY + rect.minY)
+            context.scaleBy(x: 1, y: -1)
+            context.draw(fresh, in: rect)
+        }
+        return (try bytes(output), expected)
+    }
+
+    @Test(arguments: Source.allCases, [CGFloat(1), 2.5, 9])
+    func overlayEqualsDirectDraw(_ source: Source, scale: CGFloat) throws {
+        for colorSpace in [RenderColorSpace.sRGB, .displayP3] {
+            for sizing in [BackgroundSizing.fill, .stretch] {
+                let ascii = try Self.asciiPair(source.make, sizing: sizing, scale: scale, colorSpace: colorSpace)
+                #expect(Self.largestDifference(ascii.0, ascii.1) == 0, "image path, \(sizing), \(colorSpace)")
+                let tile = try Self.tilePair(source.make, sizing: sizing, scale: scale * 6, colorSpace: colorSpace)
+                #expect(Self.largestDifference(tile.0, tile.1) == 0, "tile path, \(sizing), \(colorSpace)")
+            }
+        }
+    }
+
+    /// With `.fit` the image can end inside a pixel. Only a JPEG drawn smaller than its size,
+    /// which is resampled before the lock, may differ there, by at most two levels.
+    @Test(arguments: Source.allCases, [CGFloat(1), 2.5, 9])
+    func fittedOverlayEqualsDirectDraw(_ source: Source, scale: CGFloat) throws {
+        let tolerance = source == .jpeg || source == .maskedJPEG ? 2 : 0
+        let ascii = try Self.asciiPair(source.make, sizing: .fit, scale: scale, colorSpace: .sRGB)
+        #expect(Self.largestDifference(ascii.0, ascii.1) <= tolerance, "image path")
+        let tile = try Self.tilePair(source.make, sizing: .fit, scale: scale * 6, colorSpace: .sRGB)
+        #expect(Self.largestDifference(tile.0, tile.1) <= tolerance, "tile path")
+    }
+
+    /// An image with its own alpha and an attached mask is redrawn, which may round a
+    /// channel by up to two levels; losing the mask or the alpha would change far more.
+    @Test func maskedAlphaImageKeepsBothCoverages() throws {
+        let image = try #require(Source.displayP3Alpha.make().masking(Self.gray(200, 100)))
+        for sizing in [BackgroundSizing.fill, .fit] {
+            let ascii = try Self.asciiPair({ image }, sizing: sizing, scale: 1, colorSpace: .sRGB)
+            #expect(Self.largestDifference(ascii.0, ascii.1) <= 2)
+        }
+    }
+
+    // MARK: - Concurrency
+
+    /// The preparation draws outside the lock, so it runs here beside renders that draw
+    /// translucent glyphs, the content that corrupts concurrent Core Graphics drawing.
+    @Test func concurrentFallbackRendersEqualSerialRenders() throws {
+        let jpeg = try Self.encoded(Self.opaque(731, 517), as: .jpeg)
+        let masked = Self.opaque(731, 517).masking(Self.gray(200, 100))!
+        let draws: [@Sendable () throws -> [UInt8]] = [
+            {
+                let grid = Self.grid(.originalImage(try Self.undecoded(jpeg), sizing: .fit), alpha: 0.55)
+                return try Self.bytes(grid.renderImage(font: Self.font, backgroundColor: Self.background, scale: 1))
+            },
+            {
+                let grid = Self.grid(.originalImage(masked, sizing: .fill), alpha: 0.55)
+                return try Self.bytes(grid.renderImage(font: Self.font, backgroundColor: Self.background, scale: 1))
+            },
+        ]
+        let expected = try draws.map { try $0() }
+        let state = NSLock()
+        nonisolated(unsafe) var mismatches = 0
+        DispatchQueue.concurrentPerform(iterations: 160) { iteration in
+            autoreleasepool {
+                let arm = iteration % draws.count
+                let output = try? draws[arm]()
+                if output != expected[arm] { state.withLock { mismatches += 1 } }
+            }
+        }
+        #expect(mismatches == 0)
+    }
+
+    // MARK: - Cost
+
+    /// Prints the median render time with a 12-megapixel fallback. Run with
+    /// ASKI118_TIMING=1; it asserts no budget.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["ASKI118_TIMING"] != nil))
+    func photoSizedFallbackTiming() throws {
+        let (width, height) = (4000, 3000)
+        let bytes = Data(Self.samples(width, height, channels: 4))
+        let skipAlpha = Self.image(
+            CGDataProvider(data: bytes as CFData)!, width, height, channels: 4, space: Self.srgb, alpha: .noneSkipLast)
+        let bitmap = CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: Self.srgb,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        bitmap.draw(skipAlpha, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let context = bitmap.makeImage()!
+        let jpeg = try Self.encoded(skipAlpha, as: .jpeg)
+        let heic = try Self.encoded(skipAlpha, as: .heic)
+        let sources: [(String, () throws -> CGImage)] = [
+            ("data-backed RGBX", { skipAlpha }), ("bitmap-context RGBA", { context }),
+            ("undecoded JPEG", { try Self.undecoded(jpeg) }), ("undecoded HEIC", { try Self.undecoded(heic) }),
+        ]
+        for (name, make) in sources {
+            for scale in [CGFloat(1), 4] {
+                for tiled in [false, true] {
+                    var times: [Double] = []
+                    for _ in 0..<12 {
+                        try autoreleasepool {
+                            let fallback = MaskFallback.originalImage(try make(), sizing: .fill)
+                            let grid = Self.grid(fallback, alpha: 0.8, columns: 80, rows: 30)
+                            let tiles = Self.tiles(fallback, columns: 80, rows: 60)
+                            let start = DispatchTime.now().uptimeNanoseconds
+                            let output =
+                                tiled
+                                ? tiles.renderImage(mode: .pixelArt, cellShape: .square, scale: 6 * scale, backgroundColor: Self.background)
+                                : grid.renderImage(font: Self.font, backgroundColor: Self.background, scale: scale)
+                            times.append(Double(DispatchTime.now().uptimeNanoseconds - start) / 1e6)
+                            #expect(output.width > 1)
+                        }
+                    }
+                    // The first two renders warm caches.
+                    let median = times.dropFirst(2).sorted()[5]
+                    print("ASKI118 \(name), \(tiled ? "tile" : "image") path, output scale \(scale): median \(median) ms")
+                }
+            }
+        }
+    }
+}
