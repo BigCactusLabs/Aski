@@ -289,17 +289,25 @@ public extension ASCIIGrid {
             context.scaleBy(x: scale, y: scale)
             let pointWidth = CGFloat(geometry.pixelWidth) / scale
             let pointHeight = CGFloat(geometry.pixelHeight) / scale
+            let overlayFallback = overlayFallback
+            var fallbackImage: OwnedFallbackImage?
+            if case .originalImage(let image, let sizing) = overlayFallback {
+                // Outside the lock: this runs whatever work the caller's image deferred.
+                let canvas = fallbackCanvas(geometry: geometry)
+                guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context) else {
+                    return Self.emptyImage()
+                }
+                fallbackImage = owned
+            }
             RasterDrawLock.withLock {
                 context.setFillColor(backgroundColor)
                 context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
                 context.textMatrix = .identity
 
-                if let fallback = maskFallback,
-                    !fallback.isTransparentFallback,
-                    maskContainsCoverageBelowOne(self)
-                {
+                if let fallback = overlayFallback {
                     drawMaskFallbackOverlay(
                         fallback,
+                        image: fallbackImage,
                         font: font,
                         scale: scale,
                         glyphWidth: geometry.glyphWidth,
@@ -469,16 +477,24 @@ public extension ASCIIGrid {
             context.setShouldSubpixelQuantizeFonts(false)
         }
 
+        let overlayFallback = overlayFallback
+        var fallbackImage: OwnedFallbackImage?
+        if case .originalImage(let image, let sizing) = overlayFallback {
+            // Outside the lock: this runs whatever work the caller's image deferred.
+            let canvas = fallbackCanvas(geometry: geometry)
+            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context) else {
+                return Self.emptyImage()
+            }
+            fallbackImage = owned
+        }
         RasterDrawLock.withLock {
             context.setFillColor(backgroundColor)
             context.fill(CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight))
 
-            if let fallback = maskFallback,
-                !fallback.isTransparentFallback,
-                maskContainsCoverageBelowOne(self)
-            {
+            if let fallback = overlayFallback {
                 drawMaskFallbackOverlay(
                     fallback,
+                    image: fallbackImage,
                     font: font,
                     scale: scale,
                     glyphWidth: geometry.glyphWidth,
@@ -1086,6 +1102,15 @@ public extension ASCIIGrid {
             cellSize: CGSize(width: geometry.glyphWidth * scale, height: geometry.glyphHeight * scale),
             extent: extent
         )
+        var fallbackImage: OwnedFallbackImage?
+        if case .originalImage(let image, let sizing) = maskFallback {
+            // Outside the lock: this runs whatever work the caller's image deferred.
+            let canvas = fallbackCanvas(geometry: geometry)
+            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: inactiveContext) else {
+                return Self.emptyImage()
+            }
+            fallbackImage = owned
+        }
         let canvasImage: CGImage? = RasterDrawLock.withLock {
             activeContext.setFillColor(backgroundColor)
             activeContext.fill(canvas)
@@ -1106,6 +1131,7 @@ public extension ASCIIGrid {
             if let fallback = maskFallback, !fallback.isTransparentFallback {
                 drawMaskFallbackOverlay(
                     fallback,
+                    image: fallbackImage,
                     font: font,
                     scale: scale,
                     glyphWidth: geometry.glyphWidth,
@@ -1175,6 +1201,7 @@ public extension ASCIIGrid {
 
     private func drawMaskFallbackOverlay(
         _ fallback: MaskFallback,
+        image: OwnedFallbackImage?,
         font: ASCIIFont,
         scale _: CGFloat,
         glyphWidth: CGFloat,
@@ -1183,8 +1210,6 @@ public extension ASCIIGrid {
         completedBranch: Bool = false,
         in context: CGContext
     ) {
-        let pointWidth = CGFloat(columns) * glyphWidth
-        let pointHeight = CGFloat(rows) * glyphHeight
         var lineCache = CellLineCache(font: font)
         for (rowIndex, row) in cells.enumerated() {
             let rectY = CGFloat(rows - rowIndex - 1) * glyphHeight
@@ -1204,16 +1229,11 @@ public extension ASCIIGrid {
                 case .solid(let color):
                     context.setFillColor(color.copy(alpha: color.alpha * CGFloat(inverse)) ?? color)
                     context.fill(rect)
-                case .originalImage(let image, let sizing):
+                case .originalImage:
                     context.saveGState()
                     context.clip(to: rect)
                     context.setAlpha(CGFloat(inverse))
-                    let drawRect = Self.fallbackImageRect(
-                        image: image,
-                        sizing: sizing,
-                        canvas: CGRect(x: 0, y: 0, width: pointWidth, height: pointHeight)
-                    )
-                    context.draw(image, in: drawRect)
+                    image?.draw(in: context)
                     context.restoreGState()
                 case .character(let character, let color):
                     let fallbackColor: CGColor
@@ -1229,6 +1249,17 @@ public extension ASCIIGrid {
                 }
             }
         }
+    }
+
+    /// The mask fallback when some cell shows it. It scans the grid only if there is a fallback.
+    private var overlayFallback: MaskFallback? {
+        guard let maskFallback, !maskFallback.isTransparentFallback, maskContainsCoverageBelowOne(self) else { return nil }
+        return maskFallback
+    }
+
+    /// The grid's cells in points: the rectangle an image fallback is sized against.
+    private func fallbackCanvas(geometry: RenderGeometry) -> CGRect {
+        CGRect(x: 0, y: 0, width: CGFloat(columns) * geometry.glyphWidth, height: CGFloat(rows) * geometry.glyphHeight)
     }
 
     internal static func fallbackImageRect(image: CGImage, sizing: BackgroundSizing, canvas: CGRect) -> CGRect {

@@ -1959,7 +1959,7 @@
 
       ],
       "date" : "2026-12-07",
-      "next_action" : "None for the flake: three consecutive just check runs passed on the integrated batch branch, the test and tool helpers that drew glyphs outside the lock now take it, and blotter cut bl_00a656873d4745d045cc is resolved. ASKI-118 owns the remaining limit: an .originalImage mask fallback is drawn while the lock is held.",
+      "next_action" : "None for the flake: three consecutive just check runs passed on the integrated batch branch, the test and tool helpers that drew glyphs outside the lock now take it, and blotter cut bl_00a656873d4745d045cc is resolved. ASKI-118 has since removed the remaining limit: an .originalImage mask fallback is copied into memory Aski owns before the lock is taken.",
       "path" : "docs/Research/2026-12-07-aski112-mask-snapshot-flake-diagnosis.md",
       "related_specs" : [
         "Tests/AskiTests/MaskSnapshotTests.swift",

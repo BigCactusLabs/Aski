@@ -111,6 +111,18 @@ public extension TileGrid {
         context.translateBy(x: 0, y: CGFloat(pixelHeight))
         context.scaleBy(x: 1, y: -1)
 
+        let overlayFallback = overlayFallback
+        var fallbackImage: OwnedFallbackImage?
+        if case .originalImage(let image, let sizing) = overlayFallback {
+            // Outside the lock: this runs whatever work the caller's image deferred.
+            let canvas = CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight)
+            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context, isFlipped: true)
+            else {
+                return Self.emptyImage()
+            }
+            fallbackImage = owned
+        }
+
         RasterDrawLock.withLock {
             context.setFillColor(backgroundColor)
             context.fill(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
@@ -120,17 +132,13 @@ public extension TileGrid {
                 context.fill(CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight))
             }
 
-            if let fallback = maskFallback,
-                !fallback.isTransparentFallback,
-                maskContainsCoverageBelowOne(self)
-            {
+            if let fallback = overlayFallback {
                 drawTileFallbackOverlay(
                     fallback,
+                    image: fallbackImage,
                     mode: mode,
                     cellShape: cellShape,
                     scale: scale,
-                    pixelWidth: pixelWidth,
-                    pixelHeight: pixelHeight,
                     in: context
                 )
             }
@@ -141,13 +149,18 @@ public extension TileGrid {
         return context.makeImage() ?? Self.emptyImage()
     }
 
+    /// The mask fallback when some cell shows it. It scans the grid only if there is a fallback.
+    private var overlayFallback: MaskFallback? {
+        guard let maskFallback, !maskFallback.isTransparentFallback, maskContainsCoverageBelowOne(self) else { return nil }
+        return maskFallback
+    }
+
     private func drawTileFallbackOverlay(
         _ fallback: MaskFallback,
+        image: OwnedFallbackImage?,
         mode: TileGridMode,
         cellShape: TileCellShape,
         scale: CGFloat,
-        pixelWidth: Int,
-        pixelHeight: Int,
         in context: CGContext
     ) {
         switch mode.representation {
@@ -158,10 +171,9 @@ public extension TileGrid {
             // `renderCell`, so they intentionally sit on top of the fallback.
             drawTileFallbackOverlayForShapedCells(
                 fallback,
+                image: image,
                 cellShape: cellShape,
                 scale: scale,
-                pixelWidth: pixelWidth,
-                pixelHeight: pixelHeight,
                 in: context
             )
         }
@@ -169,10 +181,9 @@ public extension TileGrid {
 
     private func drawTileFallbackOverlayForShapedCells(
         _ fallback: MaskFallback,
+        image: OwnedFallbackImage?,
         cellShape: TileCellShape,
         scale: CGFloat,
-        pixelWidth: Int,
-        pixelHeight: Int,
         in context: CGContext
     ) {
         for (rowIndex, row) in cells.enumerated() {
@@ -190,18 +201,9 @@ public extension TileGrid {
                 case .solid(let color):
                     context.setFillColor(color.copy(alpha: color.alpha * CGFloat(inverse)) ?? color)
                     context.fill(rect)
-                case .originalImage(let image, let sizing):
+                case .originalImage:
                     context.setAlpha(CGFloat(inverse))
-                    let drawRect = ASCIIGrid.fallbackImageRect(
-                        image: image,
-                        sizing: sizing,
-                        canvas: CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight)
-                    )
-                    context.saveGState()
-                    context.translateBy(x: 0, y: drawRect.maxY + drawRect.minY)
-                    context.scaleBy(x: 1, y: -1)
-                    context.draw(image, in: drawRect)
-                    context.restoreGState()
+                    image?.draw(in: context)
                 case .character:
                     MaskLogger.warnOnceTileCharacterFallbackIgnored()
                 }
