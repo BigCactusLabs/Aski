@@ -153,10 +153,12 @@ mosaic tiles, and tiles with a mask ground color) do not make that copy: Core Im
 fallback outside the lock, from a decoded copy if ImageIO created the image and the copy can
 reproduce it, otherwise from your image itself.
 
-The direct copy lasts for one render and has a cost. For unmasked 8-bit gray and 8-, 10- or 16-bit
-RGB images it holds the decoded image at full size, including any other bytes its data provider
-serves, and keeps the pixels of a direct draw. For anything else (a stencil, a masked or
-color-keyed image, an indexed, 1-bit or floating-point image, or a JPEG drawn smaller than its
+The direct copy lasts for one render and has a cost. For the layouts ImageIO and `CGContext`
+normally produce (8-bit gray; 8-bit RGB with or without alpha; 16-bit little-endian RGB; 10-bit
+RGB as HEIC decodes it), with no mask and no decode array, it holds the decoded image at full
+size, including any other bytes its data provider serves, and keeps the pixels of a direct draw.
+For anything else (a stencil, a masked or color-keyed image, an image with a decode array, an
+indexed, 1-bit, 16-bit big-endian or floating-point image, or a JPEG drawn smaller than its
 size) it is a bitmap the size of the output, drawn once. Each render of an undecoded image can
 decode it again, so decode it once yourself when you render it many times.
 

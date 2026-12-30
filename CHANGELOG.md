@@ -188,8 +188,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
   while other renders wait, and a data provider may itself render with Aski. Undecoded JPEG
   and HEIC fallbacks render several times faster (12 MP, debug build: 135 to 1,017 ms before,
   18 to 35 ms after for JPEG); a plain RGBA bitmap costs under 0.5 ms more. Unmasked 8-bit
-  gray and 8-, 10- and 16-bit RGB images keep the pixels of the previous direct draw, and
-  existing goldens are unchanged. **Output change for other layouts:** stencils, masked,
+  gray, 8-bit RGB, 16-bit little-endian RGB and 10-bit HEIC-decoded images without a decode
+  array keep the pixels of the previous direct draw, and existing goldens are unchanged. This
+  applies to synchronous `renderImage` calls without composition, lighting or effects; renders
+  composed by Core Image already read the fallback outside the lock. **Output change for other layouts:** stencils, masked,
   color-keyed, indexed, packed-gray and floating-point images, and JPEGs drawn smaller than
   their size, are drawn once at the output's size. A channel can differ from the previous
   per-cell draw by a few levels, or by more at hard color steps when the image is enlarged
