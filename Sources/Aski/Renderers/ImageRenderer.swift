@@ -294,10 +294,7 @@ public extension ASCIIGrid {
             if case .originalImage(let image, let sizing) = overlayFallback {
                 // Outside the lock: this runs whatever work the caller's image deferred.
                 let canvas = fallbackCanvas(geometry: geometry)
-                guard
-                    let owned = OwnedFallbackImage(
-                        image, sizing: sizing, canvas: canvas, context: context, stencilColor: backgroundColor)
-                else {
+                guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context) else {
                     return Self.emptyImage()
                 }
                 fallbackImage = owned
@@ -485,10 +482,7 @@ public extension ASCIIGrid {
         if case .originalImage(let image, let sizing) = overlayFallback {
             // Outside the lock: this runs whatever work the caller's image deferred.
             let canvas = fallbackCanvas(geometry: geometry)
-            guard
-                let owned = OwnedFallbackImage(
-                    image, sizing: sizing, canvas: canvas, context: context, stencilColor: backgroundColor)
-            else {
+            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context) else {
                 return Self.emptyImage()
             }
             fallbackImage = owned
@@ -1112,10 +1106,7 @@ public extension ASCIIGrid {
         if case .originalImage(let image, let sizing) = maskFallback {
             // Outside the lock: this runs whatever work the caller's image deferred.
             let canvas = fallbackCanvas(geometry: geometry)
-            guard
-                let owned = OwnedFallbackImage(
-                    image, sizing: sizing, canvas: canvas, context: inactiveContext, stencilColor: backgroundColor)
-            else {
+            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: inactiveContext) else {
                 return Self.emptyImage()
             }
             fallbackImage = owned

@@ -141,18 +141,24 @@ be corrupted on an affected release; in Aski's measurement, translucent text dra
 renders changed about 2% of them. Keep such drawing off the threads that render with Aski at
 the same moment, or serialise it with your renders.
 
-An `.originalImage` mask fallback is copied into memory Aski owns once per render, before the
-lock is taken; the locked step draws only that copy. Work the image puts off until it is drawn,
-such as a first ImageIO decode, a Core Image render or a data-provider callback, therefore does
-not hold up other renders, and a data provider may itself render with Aski. If the copy cannot
-be made, the render returns the 1×1 fallback image.
+A synchronous `renderImage` call without composition, lighting or effects draws an
+`.originalImage` mask fallback from a copy in memory Aski owns, made once per render before the
+lock is taken. Work the image puts off until it is drawn, such as a first ImageIO decode, a Core
+Image render or a data-provider callback, therefore does not hold up other renders, and a data
+provider may itself render with Aski. If the copy cannot be made, the render returns the 1×1
+fallback image.
 
-The copy lasts for one render and has a cost. For unmasked 8-bit gray and 8-, 10- or 16-bit RGB
-images it holds the decoded image at full size and keeps the pixels of a direct draw. For
-anything else (a stencil, a masked or color-keyed image, an indexed, 1-bit or floating-point
-image, or a JPEG drawn smaller than its size) it is a bitmap the size of the output, drawn once.
-Each render of an undecoded image can decode it again, so decode it once yourself when you render
-it many times.
+Renders composed by Core Image (async rendering, `renderCIImage`, a composition, lighting or effects, masked
+mosaic tiles, and tiles with a mask ground color) do not make that copy: Core Image reads the
+fallback outside the lock, from a decoded copy if ImageIO created the image and the copy can
+reproduce it, otherwise from your image itself.
+
+The direct copy lasts for one render and has a cost. For unmasked 8-bit gray and 8-, 10- or 16-bit
+RGB images it holds the decoded image at full size, including any other bytes its data provider
+serves, and keeps the pixels of a direct draw. For anything else (a stencil, a masked or
+color-keyed image, an indexed, 1-bit or floating-point image, or a JPEG drawn smaller than its
+size) it is a bitmap the size of the output, drawn once. Each render of an undecoded image can
+decode it again, so decode it once yourself when you render it many times.
 
 The output-sized bitmap can differ from a direct draw by a few levels at antialiased edges and
 in translucent pixels, and by more at hard color steps when it enlarges the image: up to 63 of

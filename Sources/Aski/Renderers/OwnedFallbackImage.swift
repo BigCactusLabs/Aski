@@ -25,7 +25,8 @@ import UniformTypeIdentifiers
 ///   | RGB101010 (10-bit HEIC) | 10 / 32 | skipped first | 32-bit little |
 /// - Otherwise Core Graphics draws the image once, with the overlay's transform, into a bitmap
 ///   of the output's size, so that it applies masks, crops, decode arrays and the
-///   interpolation flag itself. A JPEG drawn smaller than its size also goes this way:
+///   interpolation flag itself. For a stencil that bitmap holds only its coverage, and
+///   `draw(in:)` paints the color. A JPEG drawn smaller than its size also goes this way:
 ///   ImageIO decodes it at reduced resolution when Core Graphics draws it at half its size
 ///   or less, and no API exposes that decode.
 internal struct OwnedFallbackImage {
@@ -46,14 +47,12 @@ internal struct OwnedFallbackImage {
     /// - Parameters:
     ///   - canvas: The rectangle `sizing` places the image in, in the context's user space.
     ///   - context: The context the overlay will draw into, with its final transform.
-    ///   - stencilColor: The context's fill color during the overlay, which paints a stencil.
     ///   - isFlipped: Whether that transform has its origin at the top left.
     init?(
         _ image: CGImage,
         sizing: BackgroundSizing,
         canvas: CGRect,
         context: CGContext,
-        stencilColor: CGColor,
         isFlipped: Bool = false
     ) {
         let drawRect = ASCIIGrid.fallbackImageRect(image: image, sizing: sizing, canvas: canvas)
@@ -67,8 +66,11 @@ internal struct OwnedFallbackImage {
             {
                 return .source(copy)
             }
-            return Self.rasterized(image, in: drawRect, isFlipped: isFlipped, stencilColor: stencilColor, for: context)
-                .map(Storage.output)
+            let output =
+                image.isMask
+                ? Self.stencilCoverage(image, in: drawRect, isFlipped: isFlipped, for: context)
+                : Self.rasterized(image, in: drawRect, isFlipped: isFlipped, for: context)
+            return output.map(Storage.output)
         }
         guard let storage else { return nil }
         self.storage = storage
@@ -76,7 +78,8 @@ internal struct OwnedFallbackImage {
         self.isFlipped = isFlipped
     }
 
-    /// Draws the image with the context's current clip and alpha.
+    /// Draws the image with the context's current clip and alpha, and a stencil with its
+    /// current fill color.
     func draw(in context: CGContext) {
         context.saveGState()
         defer { context.restoreGState() }
@@ -143,7 +146,7 @@ internal struct OwnedFallbackImage {
     /// The image drawn once with the overlay's transform into a bitmap of the output's size
     /// and color space.
     private static func rasterized(
-        _ image: CGImage, in rect: CGRect, isFlipped: Bool, stencilColor: CGColor, for output: CGContext
+        _ image: CGImage, in rect: CGRect, isFlipped: Bool, for output: CGContext
     ) -> CGImage? {
         guard
             let colorSpace = output.colorSpace,
@@ -160,8 +163,45 @@ internal struct OwnedFallbackImage {
             return nil
         }
         context.concatenate(output.ctm)
-        context.setFillColor(stencilColor)
         draw(image, in: rect, isFlipped: isFlipped, context: context)
         return context.makeImage()
+    }
+
+    /// The stencil's coverage at the output's size, as a stencil that `draw(in:)` paints with
+    /// the overlay's fill color. Painting a translucent color here, outside the lock, would
+    /// corrupt pixels beside other renders (ASKI-112), so this paints opaque black on white:
+    /// a stencil sample of 0 is painted and one of 255 is not.
+    private static func stencilCoverage(
+        _ image: CGImage, in rect: CGRect, isFlipped: Bool, for output: CGContext
+    ) -> CGImage? {
+        guard
+            let context = CGContext(
+                data: nil,
+                width: output.width,
+                height: output.height,
+                bitsPerComponent: 8,
+                bytesPerRow: output.width,
+                space: CGColorSpaceCreateDeviceGray(),
+                bitmapInfo: CGImageAlphaInfo.none.rawValue
+            )
+        else {
+            return nil
+        }
+        context.setFillColor(gray: 1, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: output.width, height: output.height))
+        context.concatenate(output.ctm)
+        context.setFillColor(gray: 0, alpha: 1)
+        draw(image, in: rect, isFlipped: isFlipped, context: context)
+        guard let provider = context.makeImage()?.dataProvider else { return nil }
+        return CGImage(
+            maskWidth: output.width,
+            height: output.height,
+            bitsPerComponent: 8,
+            bitsPerPixel: 8,
+            bytesPerRow: output.width,
+            provider: provider,
+            decode: nil,
+            shouldInterpolate: false
+        )
     }
 }

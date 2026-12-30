@@ -116,9 +116,7 @@ public extension TileGrid {
         if case .originalImage(let image, let sizing) = overlayFallback {
             // Outside the lock: this runs whatever work the caller's image deferred.
             let canvas = CGRect(x: 0, y: 0, width: pixelWidth, height: pixelHeight)
-            guard
-                let owned = OwnedFallbackImage(
-                    image, sizing: sizing, canvas: canvas, context: context, stencilColor: backgroundColor, isFlipped: true)
+            guard let owned = OwnedFallbackImage(image, sizing: sizing, canvas: canvas, context: context, isFlipped: true)
             else {
                 return Self.emptyImage()
             }

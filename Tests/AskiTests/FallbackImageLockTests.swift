@@ -123,6 +123,13 @@ import UniformTypeIdentifiers
             provider: CGDataProvider(data: bytes as CFData)!, decode: nil, shouldInterpolate: true)!
     }
 
+    private static func byteStencil(_ width: Int, _ height: Int) -> CGImage {
+        let bytes = Data((0..<width * height).map { UInt8(truncatingIfNeeded: $0 * 39) })
+        return CGImage(
+            maskWidth: width, height: height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: width,
+            provider: CGDataProvider(data: bytes as CFData)!, decode: nil, shouldInterpolate: true)!
+    }
+
     private static func opaque(_ width: Int, _ height: Int) -> CGImage {
         image(
             ProbedSource(samples(width, height, channels: 4), probes: false).provider(), width, height, channels: 4,
@@ -211,11 +218,18 @@ import UniformTypeIdentifiers
         #expect(!source.result.lockWasHeld)
     }
 
-    /// An image that is drawn once at the output's size instead of copied.
-    @Test(arguments: Path.allCases)
-    func packedGrayProviderIsNotReadUnderTheRasterLock(_ path: Path) {
+    /// Images that are drawn once at the output's size instead of copied.
+    @Test(arguments: Path.allCases, [false, true])
+    func packedProviderIsNotReadUnderTheRasterLock(_ path: Path, isStencil: Bool) throws {
         let source = ProbedSource(Self.samples(100, 100, channels: 1), probes: true)
-        let output = path.render(Self.packedGray(source, 200, 100, bits: 4))
+        let image =
+            isStencil
+            ? try #require(
+                CGImage(
+                    maskWidth: 200, height: 100, bitsPerComponent: 4, bitsPerPixel: 4, bytesPerRow: 100,
+                    provider: source.provider(), decode: nil, shouldInterpolate: true))
+            : Self.packedGray(source, 200, 100, bits: 4)
+        let output = path.render(image)
         #expect(output.width > 1)
         #expect(source.result.reads > 0)
         #expect(!source.result.lockWasHeld)
@@ -592,6 +606,62 @@ import UniformTypeIdentifiers
             }
         }
         #expect(mismatches == 0)
+    }
+
+    /// Images whose preparation draws, each paired with translucent circle tiles on the other
+    /// threads. A stencil is painted in the translucent background color.
+    enum ConcurrentImage: String, CaseIterable, Sendable {
+        case stencil, softMasked, alphaMasked, fittedColorKeyed, fittedJPEG
+
+        func make() throws -> CGImage {
+            switch self {
+            case .stencil: return FallbackImageLockTests.byteStencil(47, 51)
+            case .softMasked: return try Source.softMasked.make()
+            case .alphaMasked: return try #require(Source.displayP3Alpha.make().masking(FallbackImageLockTests.gray(200, 100)))
+            case .fittedColorKeyed: return try Source.colorKeyed.make()
+            case .fittedJPEG: return try Source.jpeg.make()
+            }
+        }
+
+        var sizing: BackgroundSizing { self == .fittedColorKeyed || self == .fittedJPEG ? .fit : .stretch }
+    }
+
+    /// Set ASKI118_CONCURRENT_RENDERS to a count for a longer run than the default.
+    @Test(arguments: ConcurrentImage.allCases, [false, true])
+    func preparationBesideTranslucentTilesEqualsSerial(_ image: ConcurrentImage, isTiled: Bool) throws {
+        let renders = ProcessInfo.processInfo.environment["ASKI118_CONCURRENT_RENDERS"].flatMap(Int.init) ?? 512
+        let fallback = MaskFallback.originalImage(try image.make(), sizing: image.sizing)
+        let circles = TileGrid(
+            cells: (0..<12).map { row in
+                (0..<24).map { column in
+                    TileCell(
+                        displayColor: SIMD3(0.2, 0.4, Float(column) / 24), alpha: Float((row + column) % 7) / 7, brightness: 0.3)
+                }
+            }, colorSpace: .sRGB)
+        let drawCircles: @Sendable () -> [UInt8]? = {
+            try? Self.bytes(circles.renderImage(mode: .pixelArt, cellShape: .circle, scale: 6.4))
+        }
+        let drawFallback: @Sendable () -> [UInt8]? = {
+            try? Self.bytes(
+                isTiled
+                    ? Self.tiles(fallback, columns: 1, rows: 1)
+                        .renderImage(mode: .pixelArt, cellShape: .square, scale: 160, backgroundColor: Self.translucentBackground)
+                    : Self.grid(fallback).renderImage(font: Self.font, backgroundColor: Self.translucentBackground, scale: 1))
+        }
+        let expectedCircles = try #require(drawCircles())
+        let expected = try #require(drawFallback())
+        let state = NSLock()
+        nonisolated(unsafe) var mismatches = (fallback: 0, circles: 0)
+        DispatchQueue.concurrentPerform(iterations: renders) { iteration in
+            autoreleasepool {
+                if iteration % 8 == 0 {
+                    if drawCircles() != expectedCircles { state.withLock { mismatches.circles += 1 } }
+                } else if drawFallback() != expected {
+                    state.withLock { mismatches.fallback += 1 }
+                }
+            }
+        }
+        #expect(mismatches == (0, 0), "of \(renders) renders, 1 in 8 of them circles: \(mismatches)")
     }
 
     // MARK: - Cost
