@@ -171,10 +171,12 @@ look at the picture. Repeat these steps by hand on the files you will upload:
 
 ### 3. Upload
 
-The GitHub Release for the pushed tag must already exist. From the output directory:
+The GitHub Release for the pushed tag must already exist. From the output directory, which
+is outside the checkout, so the command names the repository:
 
 ```bash
-gh release upload vX.Y.Z aski-X.Y.Z-macos-arm64.tar.gz aski-X.Y.Z-macos-arm64.tar.gz.sha256
+gh release upload vX.Y.Z --repo BigCactusLabs/Aski \
+  aski-X.Y.Z-macos-arm64.tar.gz aski-X.Y.Z-macos-arm64.tar.gz.sha256
 ```
 
 Upload the bytes you verified. A rebuild needs a new checksum and the same verification.
